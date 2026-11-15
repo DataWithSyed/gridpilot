@@ -2,7 +2,22 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.5.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.6.0**. **Paper trading only** throughout.
+
+## 0.6.0 — 2026-11-15
+
+### Added
+
+- Inter-day water value. `solve_day_lp_with_costs`, `day_lp_objective` and `water_value_on_path` accept `terminal_value_eur_mwh` (default 0, so earlier results are unchanged). New `next_day_index` (DST-aware), `extended_horizon_schedule` (lock day D of a 48-h LP) and `multiday_water_values` (water values on [P50 D, proxy D+1]). `evaluate_day(..., p50_next=...)` adds `schedule_48h` and `water_value_bid_48h`.
+- `packages/forecast/scripts/run_multiday_water_value.py` with results in `MULTIDAY_WATER_VALUE.md` / `multiday_water_value.json`. Same climatology window (8,736 h), sourced fees, and an ORACLE realised-D+1 upper-bound arm.
+- 4 unit tests (`test_multiday_water_value.py`).
+
+### Results (honest negative)
+
+- The 24-h baselines reproduce exactly (lock 60,379 €, water-value bids 30,675 €).
+- 48-h lock 60,349 € (−0.08 [−0.25, 0.00] €/day). 48-h water-value bids 30,689 € (+0.04 [−1.79, 1.81] €/day, 178 vs 212 cycles).
+- ORACLE realised D+1 lock 56,613 € (−10.35 [−18.81, −4.24] €/day).
+- The lock ends every day at the SoC floor either way. Terminal SoC is not the source of the bid-vs-lock gap. Decision: the price-taking lock stays the default DA policy.
 
 ## 0.5.0 — 2026-11-14
 

@@ -31,6 +31,21 @@ def cycle_addend_eur_per_mwh(costs: ExecutionCosts) -> float:
 THROUGHPUT_TIEBREAK_EUR_PER_MWH = 1e-4  # breaks zero-profit cycle degeneracy in water-value LPs
 
 
+def _with_terminal_value(c_obj: np.ndarray, T: int, battery: BatteryConfig, tv: float) -> np.ndarray:
+    """Subtract ``tv * E_end`` from a [charge | discharge] LP cost vector.
+
+    E_end = E_0 + sum(eta_c * g_in) - sum(g_out / eta_d), so each charged MWh
+    earns ``tv * eta_c`` and each discharged MWh gives up ``tv / eta_d``.
+    """
+    tv = float(tv)
+    if tv == 0.0:
+        return c_obj
+    c = c_obj.copy()
+    c[:T] -= tv * battery.eta_charge
+    c[T:] += tv / battery.eta_discharge
+    return c
+
+
 def solve_day_lp_with_costs(
     prices: pd.Series,
     battery: BatteryConfig,
@@ -40,6 +55,7 @@ def solve_day_lp_with_costs(
     dt_h: float = 1.0,
     note: str = "cost_aware_lp",
     throughput_penalty: float = 0.0,
+    terminal_value_eur_mwh: float = 0.0,
 ) -> dict[pd.Timestamp, Decision]:
     """Daily LP with buy/sell worsened by fee + slippage + degradation.
 
@@ -50,6 +66,9 @@ def solve_day_lp_with_costs(
     ``throughput_penalty`` is an optional tiny addend used by water-value
     plans to break zero-profit cycle ties; default 0 leaves the locked
     schedule unchanged.
+    ``terminal_value_eur_mwh`` credits energy left in the battery at the end
+    of the horizon (inter-day water value, €/MWh of stored energy); the
+    default 0 keeps the published end-of-day-has-no-value convention.
     """
     prices = prices.astype(float)
     T = len(prices)
@@ -58,7 +77,9 @@ def solve_day_lp_with_costs(
     n = 2 * T
     c_price = prices.to_numpy()
     add = cycle_addend_eur_per_mwh(costs) + float(throughput_penalty)
-    c_obj = np.concatenate([c_price + add, -c_price + add])
+    c_obj = _with_terminal_value(
+        np.concatenate([c_price + add, -c_price + add]), T, battery, terminal_value_eur_mwh
+    )
     e0 = state.soc * battery.energy_mwh
     e_min = battery.soc_min * battery.energy_mwh
     e_max = battery.soc_max * battery.energy_mwh
@@ -107,22 +128,27 @@ def day_lp_objective(
     *,
     dt_h: float = 1.0,
     throughput_penalty: float = THROUGHPUT_TIEBREAK_EUR_PER_MWH,
+    terminal_value_eur_mwh: float = 0.0,
 ) -> float | None:
     """Return the cost-aware LP objective (lower is more paper cash), or None on failure.
 
     Objective is ``sum_t g_in (π+a) + g_out (-π+a)`` plus a tiny throughput
     penalty that breaks zero-profit cycle degeneracy. The 1e-4 €/MWh default
     is well inside finite-difference tolerance. Used for water values.
+    With ``terminal_value_eur_mwh`` > 0 the objective is
+    ``-(cash + terminal_value * E_end)``, including the stored-energy term
+    for the starting energy, so finite differences in SoC stay consistent.
     """
     prices = prices.astype(float)
+    tv = float(terminal_value_eur_mwh)
+    soc = float(min(max(soc, battery.soc_min), battery.soc_max))
     T = len(prices)
     if T == 0:
-        return 0.0
+        return -tv * soc * battery.energy_mwh
     n = 2 * T
     c_price = prices.to_numpy()
     add = cycle_addend_eur_per_mwh(costs) + float(throughput_penalty)
-    c_obj = np.concatenate([c_price + add, -c_price + add])
-    soc = float(min(max(soc, battery.soc_min), battery.soc_max))
+    c_obj = _with_terminal_value(np.concatenate([c_price + add, -c_price + add]), T, battery, tv)
     e0 = soc * battery.energy_mwh
     e_min = battery.soc_min * battery.energy_mwh
     e_max = battery.soc_max * battery.energy_mwh
@@ -147,7 +173,7 @@ def day_lp_objective(
     res = linprog(c_obj, A_ub=np.asarray(A_ub), b_ub=np.asarray(b_ub), bounds=bounds, method="highs")
     if not res.success:
         return None
-    return float(res.fun)
+    return float(res.fun) - tv * e0
 
 
 def arriving_soc_path(
@@ -182,6 +208,7 @@ def water_value_on_path(
     *,
     dt_h: float = 1.0,
     soc_delta: float = 0.02,
+    terminal_value_eur_mwh: float = 0.0,
 ) -> pd.Series:
     """Hourly opportunity cost of stored energy (€/MWh of SoC energy) on a price path.
 
@@ -191,9 +218,12 @@ def water_value_on_path(
     not treated as its own refill opportunity when deciding whether to sell.
     The arriving SoC comes from the same-path locked plan (with a tiny
     throughput tie-break). Energy left at the end of the horizon has no
-    terminal value (same convention as the daily LP), so the last hour's
-    water value is 0 and any sale above the cycle addend is reserved.
+    terminal value by default (same convention as the daily LP), so the last
+    hour's water value is 0 and any sale above the cycle addend is reserved.
+    ``terminal_value_eur_mwh`` sets an inter-day value for energy left at the
+    end of the path; the last hour's water value is then that value.
     """
+    tv = float(terminal_value_eur_mwh)
     prices = prices.astype(float)
     if len(prices) == 0:
         return pd.Series(dtype=float)
@@ -201,6 +231,7 @@ def water_value_on_path(
     plan = solve_day_lp_with_costs(
         prices, battery, st, costs, dt_h=dt_h, note="water_value_plan",
         throughput_penalty=THROUGHPUT_TIEBREAK_EUR_PER_MWH,
+        terminal_value_eur_mwh=tv,
     )
     arrive = arriving_soc_path(plan, prices, battery, st.soc, dt_h=dt_h)
     ds = float(soc_delta)
@@ -210,7 +241,7 @@ def water_value_on_path(
     for t, ts in enumerate(prices.index):
         rem = prices.iloc[t + 1 :]
         if len(rem) == 0:
-            vals.append(0.0)
+            vals.append(tv)
             continue
         s = float(arrive.iloc[t])
         step = ds
@@ -219,8 +250,8 @@ def water_value_on_path(
         if s + step < battery.soc_min - 1e-12 or s + step > battery.soc_max + 1e-12:
             vals.append(0.0)
             continue
-        f0 = day_lp_objective(rem, battery, s, costs, dt_h=dt_h)
-        f1 = day_lp_objective(rem, battery, s + step, costs, dt_h=dt_h)
+        f0 = day_lp_objective(rem, battery, s, costs, dt_h=dt_h, terminal_value_eur_mwh=tv)
+        f1 = day_lp_objective(rem, battery, s + step, costs, dt_h=dt_h, terminal_value_eur_mwh=tv)
         dE = step * battery.energy_mwh
         if f0 is None or f1 is None or abs(dE) < 1e-12:
             vals.append(0.0)

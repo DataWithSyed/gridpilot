@@ -83,6 +83,8 @@ At 12:00 Europe/Berlin on D-1, P10/P50/P90 are turned into a default three-step 
 
 Water-value curves keep that fan width but centre limits on the opportunity cost of stored energy. At hour `t`, `wv` is a finite difference of *subsequent-hour* (`t+1, t+2, …`) cost-aware LP cash on the P50 path versus energy on hand. Buy limits centre at `η_c · wv − add`; sell limits at `wv / η_d + add`. There is no terminal value for leftover end-of-day SoC (same convention as the daily LP), so the last hour's water value is 0. Details: [BIDDING.md](BIDDING.md).
 
+Inter-day variant (2026-11-15): the same LPs take a `terminal_value_eur_mwh` credit on energy left at the end of the horizon (objective `−(cash + tv · E_end)`). The 48-h receding-horizon form solves over [P50 D, climatology proxy D+1] and locks only day D. On the 12-month climatology window it changed nothing material (lock −0.08, bids +0.04 €/day). See [RESULTS.md](RESULTS.md) §5b.
+
 ## Post-DA re-optimisation and imbalance
 
 After DA prices are published, the delivery day can be re-solved and the delta booked as an intraday trade. Energy-Charts has **no public ID or ID-index series** (checked 2026-11-10). Official reBAP requires Netztransparenz OAuth and was **not fetchable**. The published layer therefore uses labelled proxies **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (both legs equal the realised DA price). That measures the value of reshaping after DA publication assuming ID trades occur at DA, with **no ID–DA spread**. It is not a measured ID-index or official reBAP backtest. Details: [INTRADAY.md](INTRADAY.md).

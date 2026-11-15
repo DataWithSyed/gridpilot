@@ -49,6 +49,10 @@ a sell tie). There is **no terminal value** for leftover end-of-day
 SoC — the same convention as the locked daily LP — so the last hour's
 water value is 0 and a sale is reserved at the cycle addend only.
 This is intra-day water value, not a multi-day storage valuation.
+Since 2026-11-15 the LPs accept `terminal_value_eur_mwh` (credit for
+energy left at the end of the horizon), and `multiday_water_values` /
+`extended_horizon_schedule` compute water values and a locked plan on a
+48-h path [P50 D, ex-ante proxy D+1]. See *Inter-day water value* below.
 A tiny throughput penalty (`1e-4` €/MWh) breaks zero-profit cycle
 ties in the water-value LPs only; it does not change the locked
 schedule.
@@ -102,6 +106,27 @@ terminal value. The 2026-11-10 ML price-only fan was **not** re-run
 here and is still a negative vs its own lock (quantile **3,566** vs
 **75,102**). None of these bidding figures replace the published
 cost-aware ML **65,473** € path.
+
+## Inter-day water value (2026-11-15)
+
+Script: `packages/forecast/scripts/run_multiday_water_value.py`. Result:
+[`MULTIDAY_WATER_VALUE.md`](../packages/forecast/results/MULTIDAY_WATER_VALUE.md).
+Same climatology fan and window. The D+1 path is the climatology P50 on D+1's
+hours, which is ex-ante. The 24-h policies reproduce 60,379 € and 30,675 € exactly.
+
+- 48-h lock **60,349** € vs 60,379 (**−0.08 [−0.25, 0.00]** €/day). Every
+  day still ends at the SoC floor.
+- 48-h water-value bids **30,689** € vs 30,675 (**+0.04 [−1.79, 1.81]**
+  €/day), with 178 instead of 212 cycles. The mean last-hour water value
+  rises from 0 to 112.98 €/MWh.
+- ORACLE (realised D+1 prices): the lock gets **worse** (56,613 €,
+  −10.35 [−18.81, −4.24] €/day) and the bids are not significantly
+  better (31,298 €, +1.71 [−0.56, 3.84] €/day).
+
+**Did not improve.** Terminal SoC value is not what separates bids
+from the lock on this fan. The gap is intra-day: the reservations miss
+fills when realised prices leave the P50 shape. The price-taking lock
+remains the default DA policy.
 
 ## What this is not
 

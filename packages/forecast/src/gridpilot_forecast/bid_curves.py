@@ -486,6 +486,58 @@ def policy_summary(actions: pd.DataFrame, costs: ExecutionCosts, initial_cash: f
     return out
 
 
+def next_day_index(day_index: pd.DatetimeIndex) -> pd.DatetimeIndex:
+    """Hourly timestamps of the delivery day after ``day_index`` (Europe/Berlin, DST-aware)."""
+    if len(day_index) == 0:
+        return pd.DatetimeIndex([])
+    first = day_index[0].tz_convert(GATE_CLOSURE_TZ)
+    d1 = first.tz_localize(None).normalize() + pd.Timedelta(days=1)  # calendar day, not +24 h
+    start = pd.Timestamp(d1).tz_localize(GATE_CLOSURE_TZ)
+    end = pd.Timestamp(d1 + pd.Timedelta(days=1)).tz_localize(GATE_CLOSURE_TZ)
+    return pd.date_range(start, end, freq="1h", inclusive="left")
+
+
+def extended_horizon_schedule(
+    p50_day: pd.Series,
+    p50_next: pd.Series,
+    battery: BatteryConfig,
+    soc: float,
+    costs: ExecutionCosts,
+    *,
+    dt_h: float = 1.0,
+    note: str = "locked_schedule_48h",
+) -> dict[pd.Timestamp, Decision]:
+    """Cost-aware LP over day D plus an ex-ante proxy of day D+1; lock only day D.
+
+    This is the receding-horizon form of an inter-day water value: energy
+    left at the end of D is worth whatever the D+1 proxy path can earn with
+    it, so the plan no longer has to empty the battery every evening.
+    """
+    path = pd.concat([p50_day.astype(float), p50_next.astype(float)])
+    plan = solve_day_lp_with_costs(path, battery, _new_state(soc), costs, dt_h=dt_h, note=note)
+    return {ts: plan[ts] for ts in p50_day.index}
+
+
+def multiday_water_values(
+    p50_day: pd.Series,
+    p50_next: pd.Series,
+    battery: BatteryConfig,
+    soc: float,
+    costs: ExecutionCosts,
+    *,
+    dt_h: float = 1.0,
+) -> pd.Series:
+    """Water values for day D computed on the 48-h path [P50 D, proxy P50 D+1].
+
+    Same finite-difference definition as :func:`water_value_on_path`; only the
+    horizon is longer, so late-evening hours keep the next-morning value of
+    stored energy instead of falling to 0.
+    """
+    path = pd.concat([p50_day.astype(float), p50_next.astype(float)])
+    wv = water_value_on_path(path, battery, soc, costs, dt_h=dt_h)
+    return wv.loc[p50_day.index]
+
+
 def evaluate_day(
     prices: pd.Series,
     p10: pd.Series,
@@ -500,11 +552,17 @@ def evaluate_day(
     soc_water: float | None = None,
     dt_h: float = 1.0,
     n_steps: int = DEFAULT_N_STEPS,
+    p50_next: pd.Series | None = None,
+    soc_schedule_48h: float | None = None,
+    soc_water_48h: float | None = None,
 ) -> dict[str, pd.DataFrame]:
     """Lock a P50 cost-aware schedule and clear quantile, anchored, and water-value bids.
 
     All policies see the same forecast fan. SoC is tracked separately so the
-    comparison stays fair. Paper trading only.
+    comparison stays fair. Paper trading only. If ``p50_next`` (an ex-ante
+    proxy for day D+1) is given, two multi-day policies are added:
+    ``schedule_48h`` (lock day D of a 48-h LP) and ``water_value_bid_48h``
+    (water values from the 48-h path).
     """
     st_sched = _new_state(soc_schedule)
     plan = solve_day_lp_with_costs(p50, battery, st_sched, costs, dt_h=dt_h, note="locked_schedule")
@@ -520,7 +578,7 @@ def evaluate_day(
         p10, p50, p90, wv, battery, costs, n_steps=n_steps
     )
     w_acts = clear_day_curves(w_curves, prices, battery, soc_water, dt_h=dt_h)
-    return {
+    out = {
         "schedule": sched,
         "quantile_bid": q_acts,
         "anchored_bid": a_acts,
@@ -528,3 +586,14 @@ def evaluate_day(
         "plan": plan,
         "water_values": wv,
     }
+    if p50_next is not None:
+        s48 = soc_schedule if soc_schedule_48h is None else soc_schedule_48h
+        w48 = soc_water if soc_water_48h is None else soc_water_48h
+        plan48 = extended_horizon_schedule(p50, p50_next, battery, s48, costs, dt_h=dt_h)
+        out["schedule_48h"] = settle_locked_schedule(plan48, prices, battery, s48, dt_h=dt_h)
+        wv48 = multiday_water_values(p50, p50_next, battery, w48, costs, dt_h=dt_h)
+        c48 = build_water_value_curves_for_day(p10, p50, p90, wv48, battery, costs, n_steps=n_steps)
+        out["water_value_bid_48h"] = clear_day_curves(c48, prices, battery, w48, dt_h=dt_h)
+        out["plan_48h"] = plan48
+        out["water_values_48h"] = wv48
+    return out

@@ -87,6 +87,21 @@ Climatology cycles: lock **457.8**, quantile **150.7**, anchored **75.4**, water
 
 **Water-value vs the locked schedule: did not improve** (CI excludes 0). **Water-value vs myopic quantile bids: improved** by **+17,594** €, **+48.33 [39.45, 58.87]** €/day (CI excludes 0). Reservations reduce under-cycling relative to the myopic fan (151 → 212 cycles) but still trail the price-taking lock (458 cycles). Design: [BIDDING.md](BIDDING.md).
 
+### 5b. Inter-day water value: 48-h receding horizon (2026-11-15)
+
+Source: [`packages/forecast/results/MULTIDAY_WATER_VALUE.md`](../packages/forecast/results/MULTIDAY_WATER_VALUE.md), `multiday_water_value.json`, script `packages/forecast/scripts/run_multiday_water_value.py`. Same climatology fan, window (8,736 h, 364 days) and sourced fees as section 5. The D+1 path is the same causal climatology P50 on D+1's hours, so it is known at the 12:00 D-1 gate closure. Each policy keeps its own SoC.
+
+| Policy | Paper cash € | Cycles | Δ€/day vs 24-h version (90% CI) |
+|---|---:|---:|---|
+| Locked schedule, 24-h LP (published) | 60,379 | 457.8 | — |
+| Locked schedule, day D of a 48-h LP | 60,349 | 457.8 | −0.08 [−0.25, 0.00] |
+| ORACLE: 48-h LP with **realised** D+1 prices | 56,613 | 471.1 | −10.35 [−18.81, −4.24] |
+| Water-value bids, 24-h water values (published) | 30,675 | 212.0 | — |
+| Water-value bids, 48-h water values | 30,689 | 177.5 | +0.04 [−1.79, 1.81] |
+| ORACLE: water-value bids, realised D+1 path | 31,298 | 191.9 | +1.71 [−0.56, 3.84] |
+
+**Did not improve.** The 24-h baselines reproduce section 5 to the euro. A 48-h horizon raises the mean last-hour water value from 0 to **112.98 €/MWh**, but the 48-h lock still ends **every** day at the SoC floor (0.0 % of days above it). Refilling in the cheap D+1 night beats carrying energy across midnight for a 1 MW / 2 MWh battery on DE-LU prices. The 48-h bids trade fewer cycles (178 vs 212) for the same cash. Realised D+1 prices (ORACLE) do not help the lock either: day D is still planned on P50, and the next day's lock no longer knows why energy was carried. The remaining bid-vs-lock gap (−81.6 €/day) is therefore an **intra-day bid-placement** problem, not a terminal-SoC problem. Decision: the price-taking lock stays the default DA policy. Not comparable to the 65,473 € ML path.
+
 ## 6. Post-DA re-optimisation — proxy-only
 
 Source: [`packages/forecast/results/INTRADAY_IMBALANCE.md`](../packages/forecast/results/INTRADAY_IMBALANCE.md). Same climatology DA lock as the bidding study (60,379 EUR). **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (Energy-Charts has no public ID series; official reBAP was not fetchable). These figures are **not** a measured ID-index or official reBAP backtest.

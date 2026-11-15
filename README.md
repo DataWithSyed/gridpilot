@@ -73,6 +73,7 @@ Figures are copied from committed result files. Full tables, hour counts, and ca
 | **Cost-aware ML vs threshold vs perfect foresight** (sourced fees) | 2025-11-01 → 2026-10-30, **8,735** h | Threshold **32,367** €; cost-aware ML **65,473** € (**79.6%** of cost-aware PF **82,271** €); Δ vs threshold **+90.9 [76.6, 104.7]** €/day | [`sourced_fees_backtest.json`](packages/forecast/results/sourced_fees_backtest.json) |
 | **Live pilot accuracy** | **2026-10-28 → 2026-11-10**, 14 d / 336 h (re-run **2026-11-10**) | MAE **39.20** vs naive **75.68** €/MWh; coverage **52.4%**; ML net **3,351** € (**87.0%** of PF net **3,852**) | [`results/live/LIVE_PILOT.md`](results/live/LIVE_PILOT.md) |
 | **Bid curves + water value** | Same 12-month calendar, **8,736** h, same-fan climatology (re-run **2026-11-14**) | Lock **60,379** vs quantile **13,082** vs water-value **30,675**. Water-value vs lock **−81.60 [−99.12, −61.52]** €/day (**did not beat** the schedule); vs myopic quantile **+48.33 [39.45, 58.87]** €/day (**improved**). Not comparable to the 65,473 € path | [`GATE_CLOSURE_BIDDING.md`](packages/forecast/results/GATE_CLOSURE_BIDDING.md) |
+| **Inter-day water value (48-h horizon)** | Same 12-month calendar, **8,736** h, same climatology fan (run **2026-11-15**) | Baselines reproduced exactly (lock **60,379**, water-value bids **30,675**). 48-h lock **60,349** (**−0.08 [−0.25, 0.00]** €/day); 48-h water-value bids **30,689** (**+0.04 [−1.79, 1.81]**); ORACLE realised D+1 lock **56,613** (**−10.35 [−18.81, −4.24]**). **No gain**: the lock ends every day at the SoC floor either way, so the bid-vs-lock gap is intra-day, not terminal SoC | [`MULTIDAY_WATER_VALUE.md`](packages/forecast/results/MULTIDAY_WATER_VALUE.md) |
 | **Intraday / imbalance — proxy-only** | Same climatology DA lock | Full ID close **83,394** € (**+23,015**; **+63.23 [52.36, 73.28]** €/day) under **PROXY_ID_EQ_DA**. No public ID or official reBAP series | [`INTRADAY_IMBALANCE.md`](packages/forecast/results/INTRADAY_IMBALANCE.md) |
 | **CVaR frontier** | Same calendar, **8,736** h, last 60 causal paths | λ = 0: **69,622** / CVaR **18.56**; λ = 2: **66,718** / **6.34**; **λ = 5 did not beat λ = 2** (CVaR **6.68**). Not a re-run of 65,473 € | [`CVAR_FRONTIER.md`](packages/forecast/results/CVAR_FRONTIER.md) |
 
@@ -140,6 +141,7 @@ The sourced variable fee is **ECC clearing only**. Real all-in exchange costs ma
 - **No public intraday or official reBAP data** in the published runs; the ID result is **proxy-only**.
 - Degradation stays an **ASSUMED 5 €/MWh** and dominates the cost line.
 - Gate-closure bid curves still lose to the locked schedule after water-value reservations (**30,675** vs **60,379** €; **−81.60 [−99.12, −61.52]** €/day). They do beat myopic quantile bids (**+48.33 [39.45, 58.87]** €/day). Both CIs exclude 0.
+- An inter-day (48-h) water value did **not** help: 48-h lock −0.08 [−0.25, 0.00] €/day, 48-h water-value bids +0.04 [−1.79, 1.81] €/day vs their 24-h versions. Even realised D+1 prices (ORACLE) did not help the lock (−10.35 [−18.81, −4.24] €/day).
 - Sourced DA fee omits the unpublished current EPEX trading fee (lower bound).
 - Bid-curve, ID, and CVaR cash are not substitutes for the published cost-aware ML **65,473 €** path.
 - On the CVaR frontier, **λ = 5 did not** improve out-of-sample CVaR versus λ = 2.
@@ -148,7 +150,7 @@ The sourced variable fee is **ECC clearing only**. Real all-in exchange costs ma
 
 - [ ] Public ID-index or official reBAP series, if and when they can be fetched without inventing a proxy.
 - [ ] Calibration work that actually reaches 80% coverage — and a check of whether that changes paper profit (it has not so far).
-- [ ] Bid-curve designs that close the remaining gap to the locked schedule (water-value reservations improved on myopic curves, 13,082 → 30,675 €, but still trail 60,379 €), or a clear decision to keep the price-taking lock.
+- [x] Inter-day terminal-SoC / 48-h water value tested (**2026-11-15**): no gain for the lock or the bids. Decision: the price-taking cost-aware **lock stays the default DA policy**. Bid curves remain a research path (water-value reservations 30,675 € vs lock 60,379 €).
 - [ ] A sourced (not assumed) degradation or wear model if a defensible public figure appears.
 - [ ] Current EPEX DE-LU trading fee, if it is published.
 - [x] Umbrella monorepo, core runtime, data, forecast, risk, strategies, backtest, dashboard, live paper pilot, simulator.
