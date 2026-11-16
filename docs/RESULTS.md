@@ -102,6 +102,20 @@ Source: [`packages/forecast/results/MULTIDAY_WATER_VALUE.md`](../packages/foreca
 
 **Did not improve.** The 24-h baselines reproduce section 5 to the euro. A 48-h horizon raises the mean last-hour water value from 0 to **112.98 €/MWh**, but the 48-h lock still ends **every** day at the SoC floor (0.0 % of days above it). Refilling in the cheap D+1 night beats carrying energy across midnight for a 1 MW / 2 MWh battery on DE-LU prices. The 48-h bids trade fewer cycles (178 vs 212) for the same cash. Realised D+1 prices (ORACLE) do not help the lock either: day D is still planned on P50, and the next day's lock no longer knows why energy was carried. The remaining bid-vs-lock gap (−81.6 €/day) is therefore an **intra-day bid-placement** problem, not a terminal-SoC problem. Decision: the price-taking lock stays the default DA policy. Not comparable to the 65,473 € ML path.
 
+### 5c. Degradation-aware dispatch with SoH feedback (2026-11-16)
+
+Source: [`packages/forecast/results/DEGRADATION_SWEEP.md`](../packages/forecast/results/DEGRADATION_SWEEP.md), `degradation_sweep.json`, script `packages/forecast/scripts/run_degradation_sweep.py`; method in [`docs/DEGRADATION.md`](DEGRADATION.md). Same climatology lock, window and sourced fee as section 5. The LP wear addend is swept, and each value is re-run at SoH 1.0 / 0.9 / 0.8 / 0.7. A fade model calibrated on NREL's 15-year / ~1 cycle-per-day lifetime (50/50 cycle/calendar split ASSUMED) carries SoH across a 15-year horizon (7 % real, price year repeated, no augmentation). Market cash excludes wear, which appears as lost capacity. Addend 5 reproduces the published lock (60,379 €) exactly.
+
+| Addend (€/MWh/side) | Year-1 market cash (€) | Year-1 EFC | SoH after 15 y | 15-y NPV (€) |
+|---|---:|---:|---:|---:|
+| 0 | 74,862 | 627 | 72.7 % | **616,202** |
+| 1.63 (NREL-derived physics value) | 73,051 | 561 | 74.5 % | 605,679 |
+| 5 (published preset) | 69,535 | 458 | 77.4 % | 581,768 |
+| 10 | 66,015 | 346 | 80.5 % | 559,153 |
+| 20 | 54,436 | 212 | 84.2 % | 467,459 |
+
+**The preset is too conservative.** NPV falls monotonically with the addend at cycle shares of 25 %, 50 % and 75 %. Year-1 daily cash, addend 0 vs 5: **+14.63 [8.05, 22.49]** €/day. Addend 1.63 vs 5: **+9.66 [4.26, 15.31]**. There is no interior optimum under linear fade. The practical limit is a warranty throughput cap: about 1 EFC/day needs an addend of ~10 €/MWh (−57.0 k€ NPV vs addend 0). Published figures keep the 5 €/MWh preset for comparability. Not comparable to the 65,473 € ML path.
+
 ## 6. Post-DA re-optimisation — proxy-only
 
 Source: [`packages/forecast/results/INTRADAY_IMBALANCE.md`](../packages/forecast/results/INTRADAY_IMBALANCE.md). Same climatology DA lock as the bidding study (60,379 EUR). **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (Energy-Charts has no public ID series; official reBAP was not fetchable). These figures are **not** a measured ID-index or official reBAP backtest.

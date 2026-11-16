@@ -1,0 +1,101 @@
+"""Degradation-aware dispatch: SoH fade model, physics wear value and lifecycle NPV.
+
+Paper trading only. The cost-aware LP charges ``costs.degradation_eur_per_mwh`` on
+every MWh of grid throughput (charge and discharge). Here that addend becomes a
+decision: each value gives a different cycling rate, the fade model turns cycling
+into state of health (SoH), and SoH scales usable energy in later years.
+
+Sources (retrieved 2026-11-16):
+
+* Cole, Ramasamy & Turan (2025), *Cost Projections for Utility-Scale Battery Storage:
+  2025 Update*, NREL/TP-6A40-93281: 2024 Li-ion battery cabinets **210 $/kWh** of a
+  334 $/kWh 4-h system (Fig. 1); mid normalised cost **0.92** in 2026 (Table 2);
+  lifetime **15 years** at about **one cycle per day** (Sec. 3, Fig. 8); round-trip 85 %.
+* ECB euro reference rate, annual average 2024: **1.0824 USD/EUR** (EXR.A.USD.EUR.SP00.A).
+
+ASSUMED (labelled): end of life at 80 % SoH; the 20 % fade over 15 y × 365 EFC is split
+50/50 between cycling and calendar ageing (sensitivity 25 % / 75 %); fade is linear in
+EFC and time (no DoD, C-rate or temperature dependence); cabinets follow the system
+cost index to 2026; replacement of lost capacity is valued at the cabinet cost.
+EFC follows the gridpilot convention: (grid_in + grid_out) / (2 × energy_mwh).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+NREL_CABINET_USD_PER_KWH_2024 = 210.0
+NREL_MID_INDEX_2026 = 0.92
+NREL_LIFETIME_YEARS = 15.0
+NREL_CYCLES_PER_DAY = 1.0
+ECB_USD_PER_EUR_2024 = 1.0824
+
+
+def cabinet_cost_eur_per_kwh(index: float = NREL_MID_INDEX_2026, usd_per_eur: float = ECB_USD_PER_EUR_2024) -> float:
+    """NREL 2024 cabinet cost scaled to 2026 (mid index), converted to EUR (2024 rate)."""
+    return NREL_CABINET_USD_PER_KWH_2024 * float(index) / float(usd_per_eur)
+
+
+@dataclass(frozen=True)
+class FadeModel:
+    cycle_fade_per_efc: float
+    calendar_fade_per_year: float
+    eol_soh: float = 0.80
+
+    @classmethod
+    def from_lifetime(cls, life_years: float = NREL_LIFETIME_YEARS, efc_per_year: float = 365.0 * NREL_CYCLES_PER_DAY,
+                      eol_soh: float = 0.80, cycle_share: float = 0.5) -> "FadeModel":
+        """Calibrate so that ``life_years`` at ``efc_per_year`` reaches ``eol_soh``."""
+        if not 0.0 <= cycle_share <= 1.0:
+            raise ValueError("cycle_share must be in [0, 1]")
+        total = 1.0 - eol_soh
+        return cls(cycle_fade_per_efc=total * cycle_share / (life_years * efc_per_year),
+                   calendar_fade_per_year=total * (1 - cycle_share) / life_years, eol_soh=eol_soh)
+
+    def soh(self, efc: float, years: float) -> float:
+        return float(max(0.0, 1.0 - self.cycle_fade_per_efc * efc - self.calendar_fade_per_year * years))
+
+
+def physics_wear_addend(fade: FadeModel, cabinet_eur_per_kwh: float) -> float:
+    """Per-side LP addend (€/MWh of grid throughput) equal to the replacement value of cycle fade.
+
+    One EFC moves 2·E MWh through the grid and removes ``cycle_fade_per_efc``·E MWh of
+    capacity worth ``cabinet_eur_per_kwh``·1000 €/MWh, so the addend is k·capex/2.
+    Calendar fade is excluded (it happens whether or not the battery trades).
+    """
+    return float(fade.cycle_fade_per_efc * cabinet_eur_per_kwh * 1000.0 / 2.0)
+
+
+def interp_by_soh(soh_grid: np.ndarray, values: np.ndarray, soh: float) -> float:
+    """Linear interpolation of a per-year result measured at a few SoH levels."""
+    g = np.asarray(soh_grid, float)
+    v = np.asarray(values, float)
+    o = np.argsort(g)
+    return float(np.interp(soh, g[o], v[o]))
+
+
+def lifecycle(soh_grid, cash_by_soh, efc_by_soh, fade: FadeModel, *, horizon_years: int = 15,
+              discount_rate: float = 0.07) -> dict:
+    """Year-by-year SoH trajectory and NPV of market cash (no augmentation, no residual value).
+
+    ``cash_by_soh`` / ``efc_by_soh``: one-year paper results re-run at each SoH in ``soh_grid``
+    (usable energy scaled by SoH). SoH is held at its start-of-year value within a year.
+    Below the lowest grid point values are linearly extrapolated towards SoH 0 → cash 0.
+    """
+    g = np.append(np.asarray(soh_grid, float), 0.0)
+    c = np.append(np.asarray(cash_by_soh, float), 0.0)
+    e = np.append(np.asarray(efc_by_soh, float), 0.0)
+    soh, efc_cum = 1.0, 0.0
+    years, npv, eol_year = [], 0.0, None
+    for y in range(1, horizon_years + 1):
+        cash_y = interp_by_soh(g, c, soh)
+        efc_y = interp_by_soh(g, e, soh)
+        npv += cash_y / (1 + discount_rate) ** y
+        years.append({"year": y, "soh_start": soh, "cash_eur": cash_y, "efc": efc_y})
+        efc_cum += efc_y
+        soh = fade.soh(efc_cum, y)
+        if eol_year is None and soh < fade.eol_soh:
+            eol_year = y
+    return {"npv_eur": float(npv), "soh_end": float(soh), "efc_total": float(efc_cum),
+            "first_year_below_eol": eol_year, "years": years}

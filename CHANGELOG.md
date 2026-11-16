@@ -2,7 +2,21 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.6.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.7.0**. **Paper trading only** throughout.
+
+## 0.7.0 — 2026-11-16
+
+### Added
+
+- Degradation-aware dispatch: `packages/forecast/src/gridpilot_forecast/degradation.py` (`FadeModel.from_lifetime`, `physics_wear_addend`, `cabinet_cost_eur_per_kwh`, `lifecycle`, `interp_by_soh`). Sourced inputs: NREL/TP-6A40-93281 (2025) cabinets 210 $/kWh in 2024, mid index 0.92 for 2026, 15-y lifetime at ~1 cycle/day; ECB 2024 USD/EUR 1.0824. Fade split, EoL 80 %, discount 7 % are ASSUMED.
+- `packages/forecast/scripts/run_degradation_sweep.py` with results in `DEGRADATION_SWEEP.md` / `degradation_sweep.json` / `degradation_sweep.png`. `docs/DEGRADATION.md`.
+- 4 unit tests (`test_degradation.py`).
+
+### Results
+
+- Addend 5 reproduces the published climatology lock exactly (60,379 €).
+- 15-y NPV of market cash with SoH feedback: addend 0 **616,202 €** · physics 1.63 **605,679 €** · preset 5 **581,768 €** · 10 **559,153 €** · 20 **467,459 €**. Year-1 EFC 627 / 561 / 458 / 346 / 212.
+- Year-1 daily cash addend 0 vs 5: +14.63 [8.05, 22.49] €/day. No interior optimum under linear fade. Holding ~1 EFC/day needs ~10 €/MWh. The published preset stays 5 for comparability, and a warranty EFC cap is the next step.
 
 ## 0.6.0 — 2026-11-15
 
