@@ -28,7 +28,44 @@ Every cost-aware result so far charges an ASSUMED **5 €/MWh** wear addend on e
 - **The published 5 €/MWh addend is too conservative for this battery and market.** Even with fade fed back, NPV falls monotonically with the addend. The best value on the grid is the lowest addend, 0 (616.2 k€), which is +34.4 k€ (+5.9 %) over the preset's 581.8 k€. The same holds at cycle shares of 25 % and 75 %. In year 1 the preset leaves **+14.63 €/day [8.05, 22.49]** of market cash on the table compared with addend 0, and **+9.66 [4.26, 15.31]** compared with the physics addend 1.63.
 - **Why:** usable energy is worth about 690 € per year per SoH point (cash scales almost linearly with SoH). The extra cycles bought by a lower addend still earn more than the capacity they burn under linear fade.
 - **The binding constraint in practice is the warranty, not the economics.** At addend 0 the battery runs 627 EFC/yr (1.7/day), well beyond NREL's ~1/day lifetime basis and outside the range where a linear fade model is trustworthy. Holding about 1 cycle/day takes an addend of about **10 €/MWh** (346 EFC/yr). That costs 57.0 k€ of NPV vs addend 0, so a throughput warranty is worth pricing explicitly.
-- **Decision:** published results keep the 5 €/MWh preset, so earlier numbers stay comparable. For new work the recommended setting is the physics addend (~1.6 €/MWh) **plus an explicit EFC cap** taken from the asset's warranty, rather than a single wear number standing in for both.
+- **Decision:** published results keep the 5 €/MWh preset, so earlier numbers stay comparable. For new work the recommended setting is the physics addend (~1.6 €/MWh) **plus an explicit EFC cap** taken from the asset's warranty, rather than a single wear number standing in for both. That cap is implemented and tested below (v0.8.0).
+
+## Warranty EFC cap as an LP constraint (2026-11-17, v0.8.0)
+
+Code: `max_throughput_mwh` on `solve_day_lp_with_costs` (default `None`, so every earlier result is unchanged) and `EfcBudget` in `degradation.py`. Script `packages/forecast/scripts/run_efc_cap.py`; results [`EFC_CAP.md`](../packages/forecast/results/EFC_CAP.md) / `efc_cap.json` / `efc_cap.png`.
+
+**Question.** The sweep above needs an addend of ~10 €/MWh to hold ~1 EFC/day, so one number does two jobs: wear cost and warranty. Does the physics addend (1.63) plus an explicit warranty budget do better than the addend-10 proxy?
+
+**Method.** Same lock, window, fee, SoH re-runs and lifecycle as above. Each day the LP gets one extra constraint, Σ(grid in + grid out) ≤ 2 × usable energy × allowance. The allowance comes from a causal budget (nothing looks ahead):
+
+- `flat`: 365/365 = 1 EFC every day; unused allowance is lost.
+- `bank`: 1 EFC/day accrues and unused EFC carry forward; one day may spend up to 2 EFC.
+- `shadow`: `bank` plus an extra addend λ_max × (1 − bank / 30 EFC), clipped to [0, λ_max]. Cycles are cheap while the bank is full and dear when it is nearly spent. λ_max ∈ {5, 10, 20}.
+- Reference arms: the addend-10 proxy, the uncapped physics addend (breaks the warranty), and a constant addend bisected in-sample to land on 365 EFC (8.77 €/MWh; hindsight).
+
+ASSUMED: 365 EFC/yr and ≤ 2 EFC/day (illustrative warranty terms, not from a real warranty), bank reference 30 EFC, EFC counted on usable energy at the current SoH (same convention as the sweep).
+
+**Results** (15-y NPV of market cash, base fade):
+
+| Policy | Year-1 market cash (€) | Year-1 EFC | ≤ 365 EFC every year | SoH after 15 y | 15-y NPV (€) |
+|---|---:|---:|---|---:|---:|
+| Addend 10, no cap (published proxy) | 66,015 | 346 | yes | 80.5 % | 559,153 |
+| Addend 1.63, no cap (reference, breaks the warranty) | 73,051 | 561 | no | 74.5 % | 605,679 |
+| 1.63 + flat 1 EFC/day cap (unused allowance lost) | 65,641 | 356 | yes | 80.2 % | 554,890 |
+| 1.63 + banked 365 EFC/yr budget, ≤ 2 EFC/day | 66,198 | 364 | yes | 80.0 % | 559,215 |
+| 1.63 + banked budget + shadow addend ≤ 5 | 67,261 | 364 | yes | 80.0 % | **568,009** |
+| 1.63 + banked budget + shadow addend ≤ 10 | 65,773 | 351 | yes | 80.4 % | 556,130 |
+| 1.63 + banked budget + shadow addend ≤ 20 | 65,589 | 344 | yes | 80.6 % | 554,965 |
+| Constant addend 8.77, tuned in-sample to 365 EFC (hindsight) | 66,740 | 365 | no (366–368 in later years) | 80.0 % | 563,929 |
+
+- The proxy row reproduces 559,153 €. The banked cap matches it (559,215 €) and uses the budget exactly. Year-1 daily cash vs proxy +0.50 [−3.33, 4.57] €/day.
+- Shadow ≤ 5 is the best causal variant: **568,009 €** (+8.9 k€, +1.6 %), and it beats the hindsight constant addend (563,929 €). Year-1 daily CI vs proxy +3.42 [−2.13, 8.39] includes 0, and λ_max was picked from three values on this window. Treat it as a lead, not a result.
+- The flat cap is the worst capped option (554,890 €).
+- At cycle shares of 25 % and 75 %, shadow ≤ 5 stays best and the flat cap stays worst. Banked vs proxy is a tie within 0.6 k€ either way: 559,185 vs 558,615 € at 25 %, and 559,245 vs 559,692 € at 75 % (see `EFC_CAP.md`).
+
+**Decision.** For a warranty-bound asset, configure the physics addend plus the `bank` budget. It meets the warranty by construction with no tuning, at the proxy's value. Published results keep the 5 €/MWh preset. A shadow-price rule needs an out-of-sample test (a second year or a held-out λ choice) before it becomes a default.
+
+**Limitations.** The ASSUMED warranty terms are illustrative. Real warranties often count throughput on nameplate energy, and some reset yearly. One price year is repeated. Linear fade. The same climatology fan and paper trading only as above.
 
 ## Limitations
 

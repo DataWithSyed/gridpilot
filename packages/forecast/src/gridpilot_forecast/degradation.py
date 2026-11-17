@@ -99,3 +99,69 @@ def lifecycle(soh_grid, cash_by_soh, efc_by_soh, fade: FadeModel, *, horizon_yea
             eol_year = y
     return {"npv_eur": float(npv), "soh_end": float(soh), "efc_total": float(efc_cum),
             "first_year_below_eol": eol_year, "years": years}
+
+
+# ---------------------------------------------------------------------------
+# Warranty EFC budget (added 2026-11-17, v0.8.0)
+# ---------------------------------------------------------------------------
+
+BUDGET_MODES = ("flat", "bank", "shadow")
+
+
+@dataclass
+class EfcBudget:
+    """Causal allocator of an annual warranty EFC budget across trading days.
+
+    Paper trading only. The allowance for a day is decided before the day is
+    planned, from what has been used so far; nothing looks ahead.
+
+    * ``flat``: every day may use ``annual_efc / days_per_year`` EFC; unused
+      allowance is lost.
+    * ``bank``: allowance accrues pro rata (``annual_efc / days_per_year`` per
+      day, today's share included) and unused EFC carry forward. The day may
+      spend the whole bank, up to ``daily_max_efc``.
+    * ``shadow``: ``bank`` plus an adaptive extra wear addend that rises as the
+      bank empties: ``lambda_max * (1 - bank / bank_ref)`` clipped to
+      ``[0, lambda_max]``, with bank measured before today's accrual. Cycles
+      are cheap while the bank is full and dear when it is nearly spent.
+
+    EFC uses the gridpilot convention (grid_in + grid_out) / (2 * energy_mwh).
+    ``daily_max_efc``, ``lambda_max`` and ``bank_ref_efc`` are ASSUMED.
+    """
+
+    annual_efc: float = 365.0
+    mode: str = "bank"
+    days_per_year: float = 365.0
+    daily_max_efc: float = 2.0
+    lambda_max: float = 10.0
+    bank_ref_efc: float = 30.0
+    used_efc: float = 0.0
+    n_days: int = 0
+
+    def __post_init__(self) -> None:
+        if self.mode not in BUDGET_MODES:
+            raise ValueError(f"mode must be one of {BUDGET_MODES}")
+        if self.annual_efc < 0 or self.daily_max_efc <= 0 or self.bank_ref_efc <= 0:
+            raise ValueError("annual_efc >= 0, daily_max_efc > 0 and bank_ref_efc > 0 required")
+
+    @property
+    def per_day(self) -> float:
+        return self.annual_efc / self.days_per_year
+
+    def bank_before_today(self) -> float:
+        return max(0.0, self.per_day * self.n_days - self.used_efc)
+
+    def allowance_efc(self) -> float:
+        if self.mode == "flat":
+            return min(self.per_day, self.daily_max_efc)
+        return min(self.daily_max_efc, self.bank_before_today() + self.per_day)
+
+    def extra_wear_eur_per_mwh(self) -> float:
+        if self.mode != "shadow":
+            return 0.0
+        frac = 1.0 - self.bank_before_today() / self.bank_ref_efc
+        return float(self.lambda_max * min(1.0, max(0.0, frac)))
+
+    def record(self, efc_used: float) -> None:
+        self.used_efc += max(0.0, float(efc_used))
+        self.n_days += 1

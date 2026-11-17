@@ -116,6 +116,25 @@ Source: [`packages/forecast/results/DEGRADATION_SWEEP.md`](../packages/forecast/
 
 **The preset is too conservative.** NPV falls monotonically with the addend at cycle shares of 25 %, 50 % and 75 %. Year-1 daily cash, addend 0 vs 5: **+14.63 [8.05, 22.49]** €/day. Addend 1.63 vs 5: **+9.66 [4.26, 15.31]**. There is no interior optimum under linear fade. The practical limit is a warranty throughput cap: about 1 EFC/day needs an addend of ~10 €/MWh (−57.0 k€ NPV vs addend 0). Published figures keep the 5 €/MWh preset for comparability. Not comparable to the 65,473 € ML path.
 
+### 5d. Warranty EFC cap as an explicit LP constraint (2026-11-17, v0.8.0)
+
+Source: [`packages/forecast/results/EFC_CAP.md`](../packages/forecast/results/EFC_CAP.md), `efc_cap.json`, `efc_cap.png`, script `packages/forecast/scripts/run_efc_cap.py`; method in [`docs/DEGRADATION.md`](DEGRADATION.md). Same lock, window (364 days, 8,736 h), sourced fee, SoH re-runs and 15-year lifecycle as 5c. The LP keeps the physics addend 1.63 €/MWh and gets a hard daily throughput constraint from a causal annual budget. The 365 EFC/yr budget and the ≤ 2 EFC/day limit are ASSUMED warranty terms. The 364-day window accrues 364 EFC. The addend-10 row reproduces 5c's 559,153 € exactly.
+
+| Policy | Year-1 market cash (€) | Year-1 EFC | ≤ 365 EFC every year | SoH after 15 y | 15-y NPV (€) |
+|---|---:|---:|---|---:|---:|
+| Addend 10, no cap (published proxy) | 66,015 | 346 | yes | 80.5 % | 559,153 |
+| Addend 1.63, no cap (reference, breaks the warranty) | 73,051 | 561 | no | 74.5 % | 605,679 |
+| 1.63 + flat 1 EFC/day cap (unused allowance lost) | 65,641 | 356 | yes | 80.2 % | 554,890 |
+| 1.63 + banked 365 EFC/yr budget, ≤ 2 EFC/day | 66,198 | 364 | yes | 80.0 % | 559,215 |
+| 1.63 + banked budget + shadow addend ≤ 5 | 67,261 | 364 | yes | 80.0 % | **568,009** |
+| 1.63 + banked budget + shadow addend ≤ 10 | 65,773 | 351 | yes | 80.4 % | 556,130 |
+| 1.63 + banked budget + shadow addend ≤ 20 | 65,589 | 344 | yes | 80.6 % | 554,965 |
+| Constant addend 8.77, tuned in-sample to 365 EFC (hindsight) | 66,740 | 365 | no (366–368 in later years) | 80.0 % | 563,929 |
+
+Year-1 daily cash vs the addend-10 proxy (7-day block bootstrap, 90 %): flat cap −1.03 [−4.20, 2.06], banked +0.50 [−3.33, 4.57], shadow ≤5 +3.42 [−2.13, 8.39], shadow ≤10 −0.66 [−4.53, 2.55], shadow ≤20 −1.17 [−5.61, 2.91], hindsight constant +1.99 [0.75, 3.57] €/day.
+
+**No significant gain over the proxy.** Making the warranty explicit works: the banked budget spends it exactly (364 of 364 EFC) and matches the proxy's NPV (+62 €), with no addend to tune. The best causal variant, shadow ≤ 5, adds +8.9 k€ NPV (+1.6 %) over the proxy and beats the in-sample constant addend (563.9 k€), so it moves cycles to high-spread days. But its year-1 daily CI includes 0, and λ_max = 5 was picked from three values on this same window. A flat 1 EFC/day cap is the worst capped option (−4.3 k€), because it cannot carry cycles from low-spread days. The proxy itself under-uses the budget (346 EFC) but front-loads cycles in Nov–Dec. Published figures keep the 5 €/MWh preset. Not comparable to the 65,473 € ML path.
+
 ## 6. Post-DA re-optimisation — proxy-only
 
 Source: [`packages/forecast/results/INTRADAY_IMBALANCE.md`](../packages/forecast/results/INTRADAY_IMBALANCE.md). Same climatology DA lock as the bidding study (60,379 EUR). **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (Energy-Charts has no public ID series; official reBAP was not fetchable). These figures are **not** a measured ID-index or official reBAP backtest.

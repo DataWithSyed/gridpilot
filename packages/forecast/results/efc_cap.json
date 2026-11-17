@@ -1,0 +1,1250 @@
+{
+  "paper_trading_only": true,
+  "window": {
+    "start": "2025-11-01",
+    "end": "2026-10-30",
+    "n_days": 364,
+    "n_hours": 8736
+  },
+  "policy": "locked cost-aware LP on causal 90-day hour-of-day climatology P50, settled at realised DA",
+  "cash_definition": "market cash net of sourced fee (0.015 \u20ac/MWh) and slippage (0); wear not deducted",
+  "physics_wear_addend_eur_per_mwh_side": 1.63,
+  "assumed": {
+    "annual_efc_budget": 365.0,
+    "daily_max_efc": 2.0,
+    "bank_ref_efc": 30.0,
+    "shadow_lambda_max_grid": [
+      5.0,
+      10.0,
+      20.0
+    ],
+    "budget_resets": "never (pro-rata accrual over the year)",
+    "efc_convention": "throughput / (2 x usable energy at current SoH)",
+    "eol_soh": 0.8,
+    "discount_rate_real": 0.07,
+    "horizon_years": 15,
+    "price_year_repeated": true
+  },
+  "hindsight_addend_for_365_efc": 8.77,
+  "policies": {
+    "proxy_addend10": {
+      "wear": 10.0,
+      "label": "addend 10, no cap (published proxy)"
+    },
+    "physics_uncapped": {
+      "wear": 1.63,
+      "label": "addend 1.63, no cap (breaks a 365 EFC/yr warranty)"
+    },
+    "physics_flat_cap": {
+      "wear": 1.63,
+      "label": "addend 1.63 + flat 1 EFC/day cap (unused lost)"
+    },
+    "physics_bank_cap": {
+      "wear": 1.63,
+      "label": "addend 1.63 + banked 365 EFC/yr budget, \u22642 EFC/day"
+    },
+    "physics_shadow_5": {
+      "wear": 1.63,
+      "label": "addend 1.63 + banked budget + adaptive shadow addend \u22645 (bank ref 30 EFC)"
+    },
+    "physics_shadow_10": {
+      "wear": 1.63,
+      "label": "addend 1.63 + banked budget + adaptive shadow addend \u226410 (bank ref 30 EFC)"
+    },
+    "physics_shadow_20": {
+      "wear": 1.63,
+      "label": "addend 1.63 + banked budget + adaptive shadow addend \u226420 (bank ref 30 EFC)"
+    },
+    "hindsight_addend_365": {
+      "wear": 8.77,
+      "label": "constant addend 8.77 tuned IN-SAMPLE to 365 EFC (hindsight)"
+    }
+  },
+  "grid": {
+    "proxy_addend10|1": {
+      "cash_eur": 66014.8496166205,
+      "throughput_mwh": 1384.378296398885,
+      "efc": 346.0945740997228,
+      "max_daily_efc": 1.8023684210526314,
+      "days_at_daily_max": 0
+    },
+    "proxy_addend10|0.9": {
+      "cash_eur": 59839.92521122575,
+      "throughput_mwh": 1250.9175332409886,
+      "efc": 347.4770925669436,
+      "max_daily_efc": 1.8023684210526314,
+      "days_at_daily_max": 0
+    },
+    "proxy_addend10|0.8": {
+      "cash_eur": 53665.00080583102,
+      "throughput_mwh": 1117.4567700831083,
+      "efc": 349.2052406509695,
+      "max_daily_efc": 1.8023684210526314,
+      "days_at_daily_max": 0
+    },
+    "proxy_addend10|0.7": {
+      "cash_eur": 47490.076400436286,
+      "throughput_mwh": 983.9960069252103,
+      "efc": 351.4271453304313,
+      "max_daily_efc": 1.8023684210526316,
+      "days_at_daily_max": 0
+    },
+    "physics_uncapped|1": {
+      "cash_eur": 73050.9659891274,
+      "throughput_mwh": 2244.5401800553896,
+      "efc": 561.1350450138502,
+      "max_daily_efc": 1.8023684210526316,
+      "days_at_daily_max": 0
+    },
+    "physics_uncapped|0.9": {
+      "cash_eur": 66344.89014096951,
+      "throughput_mwh": 2033.7578116343384,
+      "efc": 564.9327254539857,
+      "max_daily_efc": 1.8023684210526316,
+      "days_at_daily_max": 0
+    },
+    "physics_uncapped|0.8": {
+      "cash_eur": 59638.81429281163,
+      "throughput_mwh": 1822.9754432133022,
+      "efc": 569.6798260041551,
+      "max_daily_efc": 1.8023684210526318,
+      "days_at_daily_max": 0
+    },
+    "physics_uncapped|0.7": {
+      "cash_eur": 52932.738444653725,
+      "throughput_mwh": 1612.1930747922365,
+      "efc": 575.78324099723,
+      "max_daily_efc": 1.8023684210526316,
+      "days_at_daily_max": 0
+    },
+    "physics_flat_cap|1": {
+      "cash_eur": 65641.35946326163,
+      "throughput_mwh": 1425.9599999999982,
+      "efc": 356.49,
+      "max_daily_efc": 1.0,
+      "days_at_daily_max": 0
+    },
+    "physics_flat_cap|0.9": {
+      "cash_eur": 59424.85866279618,
+      "throughput_mwh": 1283.3639999999962,
+      "efc": 356.48999999999995,
+      "max_daily_efc": 1.0000000000000002,
+      "days_at_daily_max": 0
+    },
+    "physics_flat_cap|0.8": {
+      "cash_eur": 53206.654366929935,
+      "throughput_mwh": 1140.768000000008,
+      "efc": 356.49,
+      "max_daily_efc": 1.0000000000000002,
+      "days_at_daily_max": 0
+    },
+    "physics_flat_cap|0.7": {
+      "cash_eur": 46988.45007106369,
+      "throughput_mwh": 998.1719999999953,
+      "efc": 356.49,
+      "max_daily_efc": 1.0,
+      "days_at_daily_max": 0
+    },
+    "physics_bank_cap|1": {
+      "cash_eur": 66197.64819962745,
+      "throughput_mwh": 1456.0,
+      "efc": 364.0000000000007,
+      "max_daily_efc": 1.8023684210526314,
+      "days_at_daily_max": 0
+    },
+    "physics_bank_cap|0.9": {
+      "cash_eur": 59939.39682162727,
+      "throughput_mwh": 1310.3999999999999,
+      "efc": 364.00000000000057,
+      "max_daily_efc": 1.8023684210526316,
+      "days_at_daily_max": 0
+    },
+    "physics_bank_cap|0.8": {
+      "cash_eur": 53677.597311553385,
+      "throughput_mwh": 1164.8000000000093,
+      "efc": 364.00000000000057,
+      "max_daily_efc": 1.8023684210526318,
+      "days_at_daily_max": 0
+    },
+    "physics_bank_cap|0.7": {
+      "cash_eur": 47414.691019231635,
+      "throughput_mwh": 1019.1999999999964,
+      "efc": 364.00000000000045,
+      "max_daily_efc": 1.8023684210526316,
+      "days_at_daily_max": 0
+    },
+    "physics_shadow_5|1": {
+      "cash_eur": 67261.37715160951,
+      "throughput_mwh": 1455.13992382271,
+      "efc": 363.7849809556792,
+      "max_daily_efc": 1.8023684210526314,
+      "days_at_daily_max": 0
+    },
+    "physics_shadow_5|0.9": {
+      "cash_eur": 60880.4634154257,
+      "throughput_mwh": 1309.9858781163414,
+      "efc": 363.8849661434292,
+      "max_daily_efc": 1.8023684210526316,
+      "days_at_daily_max": 0
+    },
+    "physics_shadow_5|0.8": {
+      "cash_eur": 54460.480082400594,
+      "throughput_mwh": 1164.800000000011,
+      "efc": 364.0000000000015,
+      "max_daily_efc": 1.8023684210526316,
+      "days_at_daily_max": 0
+    },
+    "physics_shadow_5|0.7": {
+      "cash_eur": 48136.102653769,
+      "throughput_mwh": 1019.2000000000048,
+      "efc": 364.00000000000136,
+      "max_daily_efc": 1.8023684210526316,
+      "days_at_daily_max": 0
+    },
+    "physics_shadow_10|1": {
+      "cash_eur": 65773.0948614573,
+      "throughput_mwh": 1404.9725415512385,
+      "efc": 351.24313538781155,
+      "max_daily_efc": 1.8023684210526314,
+      "days_at_daily_max": 0
+    },
+    "physics_shadow_10|0.9": {
+      "cash_eur": 59501.17617049509,
+      "throughput_mwh": 1267.4470872576119,
+      "efc": 352.0686353493382,
+      "max_daily_efc": 1.8023684210526316,
+      "days_at_daily_max": 0
+    },
+    "physics_shadow_10|0.8": {
+      "cash_eur": 53332.70710952977,
+      "throughput_mwh": 1129.1787562326936,
+      "efc": 352.8683613227147,
+      "max_daily_efc": 1.8023684210526314,
+      "days_at_daily_max": 0
+    },
+    "physics_shadow_10|0.7": {
+      "cash_eur": 47040.6857775111,
+      "throughput_mwh": 989.2562631578968,
+      "efc": 353.3058082706767,
+      "max_daily_efc": 1.6540532251681836,
+      "days_at_daily_max": 0
+    },
+    "physics_shadow_20|1": {
+      "cash_eur": 65589.34337859719,
+      "throughput_mwh": 1376.7934072022076,
+      "efc": 344.1983518005539,
+      "max_daily_efc": 1.4281925207756232,
+      "days_at_daily_max": 0
+    },
+    "physics_shadow_20|0.9": {
+      "cash_eur": 59325.584874857974,
+      "throughput_mwh": 1240.3946966758958,
+      "efc": 344.55408240997224,
+      "max_daily_efc": 1.4867489996922132,
+      "days_at_daily_max": 0
+    },
+    "physics_shadow_20|0.8": {
+      "cash_eur": 53181.60270045393,
+      "throughput_mwh": 1102.8639722991752,
+      "efc": 344.6449913434903,
+      "max_daily_efc": 1.55994459833795,
+      "days_at_daily_max": 0
+    },
+    "physics_shadow_20|0.7": {
+      "cash_eur": 46779.16001987952,
+      "throughput_mwh": 965.4797562326879,
+      "efc": 344.8141986545311,
+      "max_daily_efc": 1.6540532251681836,
+      "days_at_daily_max": 0
+    },
+    "hindsight_addend_365|1": {
+      "cash_eur": 66739.85132614266,
+      "throughput_mwh": 1458.7760595567793,
+      "efc": 364.6940148891965,
+      "max_daily_efc": 1.8023684210526314,
+      "days_at_daily_max": 0
+    },
+    "hindsight_addend_365|0.9": {
+      "cash_eur": 60462.39210916897,
+      "throughput_mwh": 1318.8267700830936,
+      "efc": 366.3407694675284,
+      "max_daily_efc": 1.8023684210526314,
+      "days_at_daily_max": 0
+    },
+    "hindsight_addend_365|0.8": {
+      "cash_eur": 54184.93289219529,
+      "throughput_mwh": 1178.8774806094225,
+      "efc": 368.39921269044316,
+      "max_daily_efc": 1.8023684210526316,
+      "days_at_daily_max": 0
+    },
+    "hindsight_addend_365|0.7": {
+      "cash_eur": 47907.4736752216,
+      "throughput_mwh": 1038.9281911357364,
+      "efc": 371.04578254847644,
+      "max_daily_efc": 1.8023684210526316,
+      "days_at_daily_max": 0
+    }
+  },
+  "lifecycle": {
+    "0.25|proxy_addend10": {
+      "npv_eur": 558615.1159136537,
+      "soh_end": 0.802405302193768,
+      "efc_total": 5211.619409782407,
+      "first_year_below_eol": null
+    },
+    "0.25|physics_uncapped": {
+      "npv_eur": 612073.141428218,
+      "soh_end": 0.7725380423589101,
+      "efc_total": 8482.08436169934,
+      "first_year_below_eol": 14
+    },
+    "0.25|physics_flat_cap": {
+      "npv_eur": 554636.1906894543,
+      "soh_end": 0.8011657534246577,
+      "efc_total": 5347.3499999999985,
+      "first_year_below_eol": null
+    },
+    "0.25|physics_bank_cap": {
+      "npv_eur": 559184.934538627,
+      "soh_end": 0.8001369863013699,
+      "efc_total": 5460.00000000001,
+      "first_year_below_eol": null
+    },
+    "0.25|physics_shadow_5": {
+      "npv_eur": 567973.2118951752,
+      "soh_end": 0.8001532197619965,
+      "efc_total": 5458.222436061401,
+      "first_year_below_eol": null
+    },
+    "0.25|physics_shadow_10": {
+      "npv_eur": 555733.3844161874,
+      "soh_end": 0.8017806661189,
+      "efc_total": 5280.0170599804605,
+      "first_year_below_eol": null
+    },
+    "0.25|physics_shadow_20": {
+      "npv_eur": 554353.9914455812,
+      "soh_end": 0.8028122517880849,
+      "efc_total": 5167.058429204707,
+      "first_year_below_eol": null
+    },
+    "0.25|hindsight_addend_365": {
+      "npv_eur": 563946.5205742966,
+      "soh_end": 0.7998189706609322,
+      "efc_total": 5494.822712627915,
+      "first_year_below_eol": 15
+    },
+    "0.5|proxy_addend10": {
+      "npv_eur": 559153.3050693444,
+      "soh_end": 0.8048157893806449,
+      "efc_total": 5211.335531409691,
+      "first_year_below_eol": null
+    },
+    "0.5|physics_uncapped": {
+      "npv_eur": 605678.9064253353,
+      "soh_end": 0.7449040741477463,
+      "efc_total": 8491.501940410895,
+      "first_year_below_eol": 12
+    },
+    "0.5|physics_flat_cap": {
+      "npv_eur": 554889.6163640823,
+      "soh_end": 0.8023315068493151,
+      "efc_total": 5347.3499999999985,
+      "first_year_below_eol": null
+    },
+    "0.5|physics_bank_cap": {
+      "npv_eur": 559214.9199270642,
+      "soh_end": 0.8002739726027396,
+      "efc_total": 5460.00000000001,
+      "first_year_below_eol": null
+    },
+    "0.5|physics_shadow_5": {
+      "npv_eur": 568008.8692596817,
+      "soh_end": 0.8003064619896503,
+      "efc_total": 5458.221206066648,
+      "first_year_below_eol": null
+    },
+    "0.5|physics_shadow_10": {
+      "npv_eur": 556129.8666174315,
+      "soh_end": 0.8035632106292945,
+      "efc_total": 5279.914218046129,
+      "first_year_below_eol": null
+    },
+    "0.5|physics_shadow_20": {
+      "npv_eur": 554965.4302206137,
+      "soh_end": 0.8056250880037982,
+      "efc_total": 5167.02643179205,
+      "first_year_below_eol": null
+    },
+    "0.5|hindsight_addend_365": {
+      "npv_eur": 563929.2620058649,
+      "soh_end": 0.7996377022925881,
+      "efc_total": 5494.835799480802,
+      "first_year_below_eol": 15
+    },
+    "0.75|proxy_addend10": {
+      "npv_eur": 559692.0865200514,
+      "soh_end": 0.8072314714739928,
+      "efc_total": 5211.0512911992655,
+      "first_year_below_eol": null
+    },
+    "0.75|physics_uncapped": {
+      "npv_eur": 599263.6820996209,
+      "soh_end": 0.7170842471904835,
+      "efc_total": 8501.424977547355,
+      "first_year_below_eol": 11
+    },
+    "0.75|physics_flat_cap": {
+      "npv_eur": 555143.0420387104,
+      "soh_end": 0.8034972602739727,
+      "efc_total": 5347.3499999999985,
+      "first_year_below_eol": null
+    },
+    "0.75|physics_bank_cap": {
+      "npv_eur": 559244.9053155017,
+      "soh_end": 0.8004109589041093,
+      "efc_total": 5460.00000000001,
+      "first_year_below_eol": null
+    },
+    "0.75|physics_shadow_5": {
+      "npv_eur": 568044.5293657075,
+      "soh_end": 0.8004597266859113,
+      "efc_total": 5458.219975964239,
+      "first_year_below_eol": null
+    },
+    "0.75|physics_shadow_10": {
+      "npv_eur": 556526.5816808945,
+      "soh_end": 0.8053476353588276,
+      "efc_total": 5279.811309402795,
+      "first_year_below_eol": null
+    },
+    "0.75|physics_shadow_20": {
+      "npv_eur": 555576.9785547258,
+      "soh_end": 0.8084385087901369,
+      "efc_total": 5166.994429160006,
+      "first_year_below_eol": null
+    },
+    "0.75|hindsight_addend_365": {
+      "npv_eur": 563911.9896971582,
+      "soh_end": 0.799456194586986,
+      "efc_total": 5494.848897575014,
+      "first_year_below_eol": 15
+    }
+  },
+  "lifecycle_years_base": {
+    "proxy_addend10": [
+      {
+        "year": 1,
+        "soh_start": 1.0,
+        "cash_eur": 66014.8496166205,
+        "efc": 346.0945740997228
+      },
+      {
+        "year": 2,
+        "soh_start": 0.98701197124932,
+        "cash_eur": 65212.848659515075,
+        "efc": 346.2741359957289
+      },
+      {
+        "year": 3,
+        "soh_start": 0.9740206628293069,
+        "cash_eur": 64410.645185307585,
+        "efc": 346.4537432337692
+      },
+      {
+        "year": 4,
+        "soh_start": 0.9610260739117951,
+        "cash_eur": 63608.23914285942,
+        "efc": 346.63339582529323
+      },
+      {
+        "year": 5,
+        "soh_start": 0.9480282036684108,
+        "cash_eur": 62805.63048101914,
+        "efc": 346.8130937817534
+      },
+      {
+        "year": 6,
+        "soh_start": 0.9350270512705705,
+        "cash_eur": 62002.819148622344,
+        "efc": 346.9928371146051
+      },
+      {
+        "year": 7,
+        "soh_start": 0.9220226158894818,
+        "cash_eur": 61199.805094491705,
+        "efc": 347.1726258353064
+      },
+      {
+        "year": 8,
+        "soh_start": 0.9090148966961429,
+        "cash_eur": 60396.588267437,
+        "efc": 347.3524599553186
+      },
+      {
+        "year": 9,
+        "soh_start": 0.8960038928613425,
+        "cash_eur": 59593.16861625507,
+        "efc": 347.5461512158959
+      },
+      {
+        "year": 10,
+        "soh_start": 0.882989351286623,
+        "cash_eur": 58789.53051230747,
+        "efc": 347.7710617667642
+      },
+      {
+        "year": 11,
+        "soh_start": 0.8699707017566364,
+        "cash_eur": 57985.638745227516,
+        "efc": 347.9960433091827
+      },
+      {
+        "year": 12,
+        "soh_start": 0.8569479429747334,
+        "cash_eur": 57181.49323494811,
+        "efc": 348.2210958655595
+      },
+      {
+        "year": 13,
+        "soh_start": 0.8439210736438557,
+        "cash_eur": 56377.09390137686,
+        "efc": 348.4462194583096
+      },
+      {
+        "year": 14,
+        "soh_start": 0.830890092466535,
+        "cash_eur": 55572.44066439609,
+        "efc": 348.6714141098552
+      },
+      {
+        "year": 15,
+        "soh_start": 0.8178549981448938,
+        "cash_eur": 54767.53344386284,
+        "efc": 348.89667984262564
+      }
+    ],
+    "physics_uncapped": [
+      {
+        "year": 1,
+        "soh_start": 1.0,
+        "cash_eur": 73050.9659891274,
+        "efc": 561.1350450138502
+      },
+      {
+        "year": 2,
+        "soh_start": 0.9830842914152721,
+        "cash_eur": 71916.58574118219,
+        "efc": 561.7774495700828
+      },
+      {
+        "year": 3,
+        "soh_start": 0.9661568494139922,
+        "cash_eur": 70781.41864142343,
+        "efc": 562.4202997239806
+      },
+      {
+        "year": 4,
+        "soh_start": 0.9492176658573896,
+        "cash_eur": 69645.46414405898,
+        "efc": 563.0635957846283
+      },
+      {
+        "year": 5,
+        "soh_start": 0.9322667326010495,
+        "cash_eur": 68508.72170291818,
+        "efc": 563.7073380613248
+      },
+      {
+        "year": 6,
+        "soh_start": 0.9153040414949065,
+        "cash_eur": 67371.1907714515,
+        "efc": 564.3515268635833
+      },
+      {
+        "year": 7,
+        "soh_start": 0.8983295843832428,
+        "cash_eur": 66232.8708027303,
+        "efc": 565.0120217629188
+      },
+      {
+        "year": 8,
+        "soh_start": 0.8813430634378016,
+        "cash_eur": 65093.74182416578,
+        "efc": 565.8183889921745
+      },
+      {
+        "year": 9,
+        "soh_start": 0.8643418143237892,
+        "cash_eur": 63953.625163445846,
+        "efc": 566.6254553824015
+      },
+      {
+        "year": 10,
+        "soh_start": 0.8473258242711427,
+        "cash_eur": 62812.519964200364,
+        "efc": 567.4332215398075
+      },
+      {
+        "year": 11,
+        "soh_start": 0.830295080498726,
+        "cash_eur": 61670.42536931668,
+        "efc": 568.2416880711257
+      },
+      {
+        "year": 12,
+        "soh_start": 0.8132495702143219,
+        "cash_eur": 60527.34052093898,
+        "efc": 569.0508555836159
+      },
+      {
+        "year": 13,
+        "soh_start": 0.7961892806146212,
+        "cash_eur": 59383.26456046767,
+        "efc": 569.9124100224662
+      },
+      {
+        "year": 14,
+        "soh_start": 0.7791132548607862,
+        "cash_eur": 58238.13332156451,
+        "efc": 570.9546307385472
+      },
+      {
+        "year": 15,
+        "soh_start": 0.762018193112137,
+        "cash_eur": 57091.725514410675,
+        "efc": 571.9980133003896
+      }
+    ],
+    "physics_flat_cap": [
+      {
+        "year": 1,
+        "soh_start": 1.0,
+        "cash_eur": 65641.35946326163,
+        "efc": 356.49
+      },
+      {
+        "year": 2,
+        "soh_start": 0.986822100456621,
+        "cash_eur": 64822.15523266294,
+        "efc": 356.49
+      },
+      {
+        "year": 3,
+        "soh_start": 0.973644200913242,
+        "cash_eur": 64002.95100206425,
+        "efc": 356.49
+      },
+      {
+        "year": 4,
+        "soh_start": 0.960466301369863,
+        "cash_eur": 63183.746771465565,
+        "efc": 356.49
+      },
+      {
+        "year": 5,
+        "soh_start": 0.9472884018264841,
+        "cash_eur": 62364.54254086688,
+        "efc": 356.48999999999995
+      },
+      {
+        "year": 6,
+        "soh_start": 0.934110502283105,
+        "cash_eur": 61545.338310268184,
+        "efc": 356.48999999999995
+      },
+      {
+        "year": 7,
+        "soh_start": 0.920932602739726,
+        "cash_eur": 60726.13407966949,
+        "efc": 356.48999999999995
+      },
+      {
+        "year": 8,
+        "soh_start": 0.9077547031963471,
+        "cash_eur": 59906.92984907082,
+        "efc": 356.48999999999995
+      },
+      {
+        "year": 9,
+        "soh_start": 0.8945768036529681,
+        "cash_eur": 59087.633234571775,
+        "efc": 356.48999999999995
+      },
+      {
+        "year": 10,
+        "soh_start": 0.8813989041095891,
+        "cash_eur": 58268.20451906045,
+        "efc": 356.48999999999995
+      },
+      {
+        "year": 11,
+        "soh_start": 0.8682210045662101,
+        "cash_eur": 57448.77580354911,
+        "efc": 356.48999999999995
+      },
+      {
+        "year": 12,
+        "soh_start": 0.8550431050228311,
+        "cash_eur": 56629.347088037786,
+        "efc": 356.48999999999995
+      },
+      {
+        "year": 13,
+        "soh_start": 0.8418652054794521,
+        "cash_eur": 55809.91837252645,
+        "efc": 356.49
+      },
+      {
+        "year": 14,
+        "soh_start": 0.8286873059360731,
+        "cash_eur": 54990.489657015125,
+        "efc": 356.49
+      },
+      {
+        "year": 15,
+        "soh_start": 0.8155094063926942,
+        "cash_eur": 54171.0609415038,
+        "efc": 356.49
+      }
+    ],
+    "physics_bank_cap": [
+      {
+        "year": 1,
+        "soh_start": 1.0,
+        "cash_eur": 66197.64819962745,
+        "efc": 364.0000000000007
+      },
+      {
+        "year": 2,
+        "soh_start": 0.9866849315068492,
+        "cash_eur": 65364.357742173175,
+        "efc": 364.0000000000007
+      },
+      {
+        "year": 3,
+        "soh_start": 0.9733698630136987,
+        "cash_eur": 64531.06728471891,
+        "efc": 364.0000000000006
+      },
+      {
+        "year": 4,
+        "soh_start": 0.9600547945205479,
+        "cash_eur": 63697.776827264635,
+        "efc": 364.0000000000006
+      },
+      {
+        "year": 5,
+        "soh_start": 0.9467397260273973,
+        "cash_eur": 62864.48636981037,
+        "efc": 364.0000000000006
+      },
+      {
+        "year": 6,
+        "soh_start": 0.9334246575342465,
+        "cash_eur": 62031.195912356096,
+        "efc": 364.0000000000006
+      },
+      {
+        "year": 7,
+        "soh_start": 0.9201095890410957,
+        "cash_eur": 61197.90545490182,
+        "efc": 364.00000000000057
+      },
+      {
+        "year": 8,
+        "soh_start": 0.9067945205479452,
+        "cash_eur": 60364.614997447556,
+        "efc": 364.00000000000057
+      },
+      {
+        "year": 9,
+        "soh_start": 0.8934794520547944,
+        "cash_eur": 59531.09318234025,
+        "efc": 364.00000000000057
+      },
+      {
+        "year": 10,
+        "soh_start": 0.8801643835616438,
+        "cash_eur": 58697.33028867015,
+        "efc": 364.00000000000057
+      },
+      {
+        "year": 11,
+        "soh_start": 0.866849315068493,
+        "cash_eur": 57863.56739500003,
+        "efc": 364.00000000000057
+      },
+      {
+        "year": 12,
+        "soh_start": 0.8535342465753424,
+        "cash_eur": 57029.80450132992,
+        "efc": 364.00000000000057
+      },
+      {
+        "year": 13,
+        "soh_start": 0.8402191780821917,
+        "cash_eur": 56196.041607659805,
+        "efc": 364.00000000000057
+      },
+      {
+        "year": 14,
+        "soh_start": 0.8269041095890409,
+        "cash_eur": 55362.27871398969,
+        "efc": 364.00000000000057
+      },
+      {
+        "year": 15,
+        "soh_start": 0.8135890410958904,
+        "cash_eur": 54528.51582031958,
+        "efc": 364.00000000000057
+      }
+    ],
+    "physics_shadow_5": [
+      {
+        "year": 1,
+        "soh_start": 1.0,
+        "cash_eur": 67261.37715160951,
+        "efc": 363.7849809556792
+      },
+      {
+        "year": 2,
+        "soh_start": 0.98668885879533,
+        "cash_eur": 66412.0047140379,
+        "efc": 363.79829012520435
+      },
+      {
+        "year": 3,
+        "soh_start": 0.9733774745008058,
+        "cash_eur": 65562.6167651124,
+        "efc": 363.81159953778337
+      },
+      {
+        "year": 4,
+        "soh_start": 0.9600658471119878,
+        "cash_eur": 64713.2133045497,
+        "efc": 363.82490919342064
+      },
+      {
+        "year": 5,
+        "soh_start": 0.9467539766244368,
+        "cash_eur": 63863.79433206656,
+        "efc": 363.83821909212065
+      },
+      {
+        "year": 6,
+        "soh_start": 0.9334418630337131,
+        "cash_eur": 63014.359847379674,
+        "efc": 363.85152923388785
+      },
+      {
+        "year": 7,
+        "soh_start": 0.9201295063353772,
+        "cash_eur": 62164.90985020577,
+        "efc": 363.86483961872665
+      },
+      {
+        "year": 8,
+        "soh_start": 0.9068169065249896,
+        "cash_eur": 61315.44434026157,
+        "efc": 363.87815024664144
+      },
+      {
+        "year": 9,
+        "soh_start": 0.8935040635981103,
+        "cash_eur": 60463.42538110047,
+        "efc": 363.89243866959276
+      },
+      {
+        "year": 10,
+        "soh_start": 0.8801909596954693,
+        "cash_eur": 59608.72632944261,
+        "efc": 363.9077532464415
+      },
+      {
+        "year": 11,
+        "soh_start": 0.8668775760745298,
+        "cash_eur": 58754.009319916586,
+        "efc": 363.9230681450609
+      },
+      {
+        "year": 12,
+        "soh_start": 0.8535639127294145,
+        "cash_eur": 57899.27435214511,
+        "efc": 363.9383833654578
+      },
+      {
+        "year": 13,
+        "soh_start": 0.8402499696542464,
+        "cash_eur": 57044.52142575087,
+        "efc": 363.953698907639
+      },
+      {
+        "year": 14,
+        "soh_start": 0.8269357468431479,
+        "cash_eur": 56189.75054035652,
+        "efc": 363.9690147716113
+      },
+      {
+        "year": 15,
+        "soh_start": 0.8136212442902417,
+        "cash_eur": 55334.961695584745,
+        "efc": 363.9843309573813
+      }
+    ],
+    "physics_shadow_10": [
+      {
+        "year": 1,
+        "soh_start": 1.0,
+        "cash_eur": 65773.0948614573,
+        "efc": 351.24313538781155
+      },
+      {
+        "year": 2,
+        "soh_start": 0.9869179336002226,
+        "cash_eur": 64952.59829376557,
+        "efc": 351.3511278409086
+      },
+      {
+        "year": 3,
+        "soh_start": 0.9738338947355485,
+        "cash_eur": 64131.97801467932,
+        "efc": 351.45913657670263
+      },
+      {
+        "year": 4,
+        "soh_start": 0.9607478831085767,
+        "cash_eur": 63311.23400554579,
+        "efc": 351.56716159764864
+      },
+      {
+        "year": 5,
+        "soh_start": 0.9476598984218617,
+        "cash_eur": 62490.36624770944,
+        "efc": 351.67520290620206
+      },
+      {
+        "year": 6,
+        "soh_start": 0.9345699403779129,
+        "cash_eur": 61669.3747225119,
+        "efc": 351.7832605048187
+      },
+      {
+        "year": 7,
+        "soh_start": 0.9214780086791946,
+        "cash_eur": 60848.25941129198,
+        "efc": 351.89133439595474
+      },
+      {
+        "year": 8,
+        "soh_start": 0.908384103028127,
+        "cash_eur": 60027.020295385715,
+        "efc": 351.99942458206664
+      },
+      {
+        "year": 9,
+        "soh_start": 0.8952882231270847,
+        "cash_eur": 59210.53167186759,
+        "efc": 352.10631665279845
+      },
+      {
+        "year": 10,
+        "soh_start": 0.8821903908594537,
+        "cash_eur": 58402.59594078164,
+        "efc": 352.21106341939196
+      },
+      {
+        "year": 11,
+        "soh_start": 0.8690906454088712,
+        "cash_eur": 57594.54219559724,
+        "efc": 352.3158254862065
+      },
+      {
+        "year": 12,
+        "soh_start": 0.8559889864958811,
+        "cash_eur": 56786.370419076244,
+        "efc": 352.4206028554769
+      },
+      {
+        "year": 13,
+        "soh_start": 0.8428854138409866,
+        "cash_eur": 55978.08059397797,
+        "efc": 352.5253955294383
+      },
+      {
+        "year": 14,
+        "soh_start": 0.8297799271646498,
+        "cash_eur": 55169.6727030592,
+        "efc": 352.6302035103264
+      },
+      {
+        "year": 15,
+        "soh_start": 0.8166725261872922,
+        "cash_eur": 54361.14672907423,
+        "efc": 352.73502680037694
+      }
+    ],
+    "physics_shadow_20": [
+      {
+        "year": 1,
+        "soh_start": 1.0,
+        "cash_eur": 65589.34337859719,
+        "efc": 344.1983518005539
+      },
+      {
+        "year": 2,
+        "soh_start": 0.9870466054465652,
+        "cash_eur": 64777.97402573352,
+        "efc": 344.2444309899392
+      },
+      {
+        "year": 3,
+        "soh_start": 0.9740923692641006,
+        "cash_eur": 63966.55195525993,
+        "efc": 344.29051317325656
+      },
+      {
+        "year": 4,
+        "soh_start": 0.9611372913979224,
+        "cash_eur": 63155.07716375116,
+        "efc": 344.3365983507005
+      },
+      {
+        "year": 5,
+        "soh_start": 0.9481813717933434,
+        "cash_eur": 62343.54964778173,
+        "efc": 344.38268652246563
+      },
+      {
+        "year": 6,
+        "soh_start": 0.9352246103956728,
+        "cash_eur": 61531.969403925934,
+        "efc": 344.4287776887465
+      },
+      {
+        "year": 7,
+        "soh_start": 0.9222670071502161,
+        "cash_eur": 60720.33642875785,
+        "efc": 344.47487184973755
+      },
+      {
+        "year": 8,
+        "soh_start": 0.9093085620022758,
+        "cash_eur": 59908.650718851364,
+        "efc": 344.52096900563345
+      },
+      {
+        "year": 9,
+        "soh_start": 0.8963492748971501,
+        "cash_eur": 59101.284975302384,
+        "efc": 344.5574012452289
+      },
+      {
+        "year": 10,
+        "soh_start": 0.8833893223629907,
+        "cash_eur": 58305.0278017924,
+        "efc": 344.56918299986216
+      },
+      {
+        "year": 11,
+        "soh_start": 0.8704291546369658,
+        "cash_eur": 57508.757406932564,
+        "efc": 344.58096495012404
+      },
+      {
+        "year": 12,
+        "soh_start": 0.8574687717155023,
+        "cash_eur": 56712.47379050334,
+        "efc": 344.59274709601783
+      },
+      {
+        "year": 13,
+        "soh_start": 0.8445081735950272,
+        "cash_eur": 55916.176952285205,
+        "efc": 344.60452943754666
+      },
+      {
+        "year": 14,
+        "soh_start": 0.8315473602719669,
+        "cash_eur": 55119.86689205859,
+        "efc": 344.61631197471394
+      },
+      {
+        "year": 15,
+        "soh_start": 0.8185863317427484,
+        "cash_eur": 54323.54360960399,
+        "efc": 344.62809470752285
+      }
+    ],
+    "hindsight_addend_365": [
+      {
+        "year": 1,
+        "soh_start": 1.0,
+        "cash_eur": 66739.85132614266,
+        "efc": 364.6940148891965
+      },
+      {
+        "year": 2,
+        "soh_start": 0.9866722554358137,
+        "cash_eur": 65903.20759658344,
+        "efc": 364.91349013299566
+      },
+      {
+        "year": 3,
+        "soh_start": 0.9733405021913755,
+        "cash_eur": 65066.31222375626,
+        "efc": 365.13303138992035
+      },
+      {
+        "year": 4,
+        "soh_start": 0.960004739060966,
+        "cash_eur": 64229.165131972586,
+        "efc": 365.3526386798258
+      },
+      {
+        "year": 5,
+        "soh_start": 0.9466649648385035,
+        "cash_eur": 63391.76624552114,
+        "efc": 365.5723120225734
+      },
+      {
+        "year": 6,
+        "soh_start": 0.9333211783175431,
+        "cash_eur": 62554.11548866782,
+        "efc": 365.7920514380301
+      },
+      {
+        "year": 7,
+        "soh_start": 0.9199733782912778,
+        "cash_eur": 61716.21278565581,
+        "efc": 366.0118569460692
+      },
+      {
+        "year": 8,
+        "soh_start": 0.9066215635525369,
+        "cash_eur": 60878.058060705465,
+        "efc": 366.2317285665698
+      },
+      {
+        "year": 9,
+        "soh_start": 0.8932657328937866,
+        "cash_eur": 60039.651238014354,
+        "efc": 366.47939053238923
+      },
+      {
+        "year": 10,
+        "soh_start": 0.8799053787288116,
+        "cash_eur": 59200.9604540648,
+        "efc": 366.75440583725555
+      },
+      {
+        "year": 11,
+        "soh_start": 0.8665400014532452,
+        "cash_eur": 58361.95434639645,
+        "efc": 367.02952454000143
+      },
+      {
+        "year": 12,
+        "soh_start": 0.853169599178542,
+        "cash_eur": 57522.63279645663,
+        "efc": 367.30474667950153
+      },
+      {
+        "year": 13,
+        "soh_start": 0.8397941700154461,
+        "cash_eur": 56682.995685648086,
+        "efc": 367.58007229464505
+      },
+      {
+        "year": 14,
+        "soh_start": 0.8264137120739914,
+        "cash_eur": 55843.04289532895,
+        "efc": 367.85550142433584
+      },
+      {
+        "year": 15,
+        "soh_start": 0.8130282234635012,
+        "cash_eur": 55002.774306812775,
+        "efc": 368.13103410749255
+      }
+    ]
+  },
+  "warranty_365_every_year_base": {
+    "proxy_addend10": true,
+    "physics_uncapped": false,
+    "physics_flat_cap": true,
+    "physics_bank_cap": true,
+    "physics_shadow_5": true,
+    "physics_shadow_10": true,
+    "physics_shadow_20": true,
+    "hindsight_addend_365": false
+  },
+  "bootstrap_year1_daily_cash_vs_proxy10": {
+    "physics_uncapped_minus_proxy_addend10": {
+      "n_days": 364,
+      "mean_diff": 19.329990034359668,
+      "ci_low": 11.392474049705479,
+      "ci_high": 26.550081779702264,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "physics_flat_cap_minus_proxy_addend10": {
+      "n_days": 364,
+      "mean_diff": -1.02607184988698,
+      "ci_low": -4.198466810100487,
+      "ci_high": 2.055929035388851,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "physics_bank_cap_minus_proxy_addend10": {
+      "n_days": 364,
+      "mean_diff": 0.5021939093598062,
+      "ci_low": -3.3251074737258657,
+      "ci_high": 4.56844179757758,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "physics_shadow_5_minus_proxy_addend10": {
+      "n_days": 364,
+      "mean_diff": 3.424526195024796,
+      "ci_low": -2.1292620250145107,
+      "ci_high": 8.394672707649521,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "physics_shadow_10_minus_proxy_addend10": {
+      "n_days": 364,
+      "mean_diff": -0.6641614152834999,
+      "ci_low": -4.531424455034667,
+      "ci_high": 2.550016267560343,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "physics_shadow_20_minus_proxy_addend10": {
+      "n_days": 364,
+      "mean_diff": -1.1689731813827062,
+      "ci_low": -5.608339456624517,
+      "ci_high": 2.911257647626776,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "hindsight_addend_365_minus_proxy_addend10": {
+      "n_days": 364,
+      "mean_diff": 1.991762938247692,
+      "ci_low": 0.7518538417019254,
+      "ci_high": 3.5748915604309968,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    }
+  },
+  "proxy_reproduces_published_npv": true,
+  "elapsed_s": 53.1451735496521
+}

@@ -56,6 +56,7 @@ def solve_day_lp_with_costs(
     note: str = "cost_aware_lp",
     throughput_penalty: float = 0.0,
     terminal_value_eur_mwh: float = 0.0,
+    max_throughput_mwh: float | None = None,
 ) -> dict[pd.Timestamp, Decision]:
     """Daily LP with buy/sell worsened by fee + slippage + degradation.
 
@@ -69,6 +70,10 @@ def solve_day_lp_with_costs(
     ``terminal_value_eur_mwh`` credits energy left in the battery at the end
     of the horizon (inter-day water value, €/MWh of stored energy); the
     default 0 keeps the published end-of-day-has-no-value convention.
+    ``max_throughput_mwh`` adds one hard constraint ``sum_t (grid_in_t +
+    grid_out_t) <= max_throughput_mwh`` (a warranty EFC budget for the day,
+    EFC = throughput / (2 * energy_mwh)). ``None`` (default) leaves the LP
+    unchanged; values below 0 are treated as 0 (no trading).
     """
     prices = prices.astype(float)
     T = len(prices)
@@ -101,6 +106,9 @@ def solve_day_lp_with_costs(
         b_ub.append(e_max - e0)
         A_ub.append(row_lo)
         b_ub.append(-(e_min - e0))
+    if max_throughput_mwh is not None:
+        A_ub.append(np.ones(n))
+        b_ub.append(max(0.0, float(max_throughput_mwh)))
     res = linprog(c_obj, A_ub=np.asarray(A_ub), b_ub=np.asarray(b_ub), bounds=bounds, method="highs")
     plan: dict[pd.Timestamp, Decision] = {}
     if not res.success:

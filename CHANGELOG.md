@@ -2,7 +2,20 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.7.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.8.0**. **Paper trading only** throughout.
+
+## 0.8.0 — 2026-11-17
+
+### Added
+
+- Warranty EFC cap as an explicit LP constraint: `solve_day_lp_with_costs(..., max_throughput_mwh=None)` (default unchanged) and `EfcBudget` (`flat` / `bank` / `shadow`) in `packages/forecast/src/gridpilot_forecast/degradation.py`. Causal allocation of an annual budget; nothing looks ahead.
+- `packages/forecast/scripts/run_efc_cap.py` with results in `EFC_CAP.md` / `efc_cap.json` / `efc_cap.png`. Same window (8,736 h), climatology lock, sourced fees, SoH re-runs and 15-y lifecycle as 0.7.0. ASSUMED warranty: 365 EFC/yr, ≤ 2 EFC/day.
+- 3 unit tests (`test_efc_cap.py`).
+
+### Results (no significant gain)
+
+- The addend-10 proxy reproduces 559,153 €. Physics 1.63 + banked budget **559,215 €** (364/364 EFC). Flat 1 EFC/day cap 554,890 €. Banked + shadow addend ≤5 **568,009 €** (≤10 556,130; ≤20 554,965). Hindsight constant addend 8.77 563,929 €.
+- Year-1 daily cash vs proxy: banked +0.50 [−3.33, 4.57], shadow ≤5 +3.42 [−2.13, 8.39] €/day. Both CIs include 0, and λ_max was picked in-sample. The explicit cap meets the warranty at the proxy's value with no tuning. The published preset stays 5.
 
 ## 0.7.0 — 2026-11-16
 
