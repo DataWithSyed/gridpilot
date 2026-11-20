@@ -2,7 +2,22 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.8.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.9.0**. **Paper trading only** throughout.
+
+## 0.9.0 — 2026-11-20
+
+### Added
+
+- Walk-forward (out-of-sample) selection of warranty-budget policies: `packages/forecast/src/gridpilot_forecast/policy_selection.py` (`Candidate`, `select_policy`, `bisect_addend`, `walk_forward_splits`, `regret`). The selection rule is fixed in advance: highest mean 15-y NPV among candidates that meet 365 EFC in every calibration window. Regret is undefined (n/a) when the chosen policy breaks the warranty on the test window.
+- `packages/forecast/scripts/run_efc_oos.py` with results in `EFC_OOS.md` / `efc_oos.json` / `efc_oos.png`. Three DE-LU day-ahead years from the public Energy-Charts cache (W1 2023-11-01 → 2024-10-30, W2 2024-11-01 → 2025-10-30, W3 = the v0.8.0 window), splits W1 → W2, W2 → W3 and W1+W2 → W3, λ_max grid {2.5, 5, 10, 20}. Same lock, sourced fee, SoH re-runs and lifecycle as 0.8.0.
+- 4 unit tests (`test_policy_selection.py`).
+
+### Results
+
+- W3 reproduces the 0.8.0 numbers (bank 559,215 €, shadow ≤5 568,009 €, proxy 559,153 €).
+- The constant addend bisected to 365 EFC is 10.93 / 14.79 / 8.79 €/MWh in W1 / W2 / W3. Carried forward it breaks the warranty in W2 (435 EFC) and under-uses it in W3 (280 EFC, regret 51,964 €; expanding split 325 EFC, regret 22,775 €). The addend-10 proxy breaks the assumed warranty in W1 (408) and W2 (450 EFC).
+- The budget-only pool picks shadow ≤5 on every split, and it is the best compliant policy on every test window (regret 0). Its edge over the plain bank on the test windows is +0.67 [−0.71, 2.08] €/day (W2) and +2.92 [−2.05, 6.76] €/day (W3). **Not significant.**
+- Decision: budgets, not a tuned addend, should enforce a warranty. `bank` stays the conservative default; shadow λ_max = 5 is the out-of-sample pick. The published preset stays 5. Paper trading only.
 
 ## 0.8.0 — 2026-11-17
 

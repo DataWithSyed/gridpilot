@@ -1,0 +1,924 @@
+{
+  "paper_trading_only": true,
+  "windows": {
+    "W1": [
+      "2023-11-01",
+      "2024-10-30"
+    ],
+    "W2": [
+      "2024-11-01",
+      "2025-10-30"
+    ],
+    "W3": [
+      "2025-11-01",
+      "2026-10-30"
+    ]
+  },
+  "policy": "locked cost-aware LP on causal 90-day hour-of-day climatology P50, settled at realised DA",
+  "cash_definition": "market cash net of sourced fee (0.015 \u20ac/MWh) and slippage (0); wear not deducted",
+  "physics_wear_addend_eur_per_mwh_side": 1.63,
+  "assumed": {
+    "annual_efc_budget": 365.0,
+    "daily_max_efc": 2.0,
+    "bank_ref_efc": 30.0,
+    "lambda_grid": [
+      2.5,
+      5.0,
+      10.0,
+      20.0
+    ],
+    "selection": "max mean 15-y NPV (base fade) s.t. calibration year-1 EFC <= 365.5; pools 'all' and 'budget_only' (flat/bank/shadow)",
+    "expanding_tuned_addend": "mean of the per-window bisected addends",
+    "discount_rate_real": 0.07,
+    "horizon_years": 15,
+    "price_year_repeated": true
+  },
+  "tuned_addend_by_window": {
+    "W1": 10.927734375,
+    "W2": 14.794921875,
+    "W3": 8.7890625
+  },
+  "per_window": {
+    "W1": {
+      "proxy_addend10": {
+        "wear": 10.0,
+        "mode": null,
+        "lambda_max": 0.0,
+        "cash_y1": 46424.76716222298,
+        "efc_y1": 407.58985630193894,
+        "npv_eur": 392795.2196826829,
+        "npv_share25": 393680.827292664,
+        "npv_share75": 391905.8308068792,
+        "soh_end": 0.786778160121692,
+        "warranty_every_year": false
+      },
+      "physics_uncapped": {
+        "wear": 1.63,
+        "mode": null,
+        "lambda_max": 0.0,
+        "cash_y1": 55611.369155921035,
+        "efc_y1": 637.9162032548475,
+        "npv_eur": 458392.22237015946,
+        "npv_share25": 464954.4862204964,
+        "npv_share75": 451824.02874493465,
+        "soh_end": 0.7248294170561248,
+        "warranty_every_year": false
+      },
+      "physics_flat_cap": {
+        "wear": 1.63,
+        "mode": "flat",
+        "lambda_max": 0.0,
+        "cash_y1": 43646.821137139494,
+        "efc_y1": 363.6165789473684,
+        "npv_eur": 369397.29767467274,
+        "npv_share25": 369370.59942835657,
+        "npv_share75": 369423.9959209888,
+        "soh_end": 0.8003790194664745,
+        "warranty_every_year": true
+      },
+      "physics_bank_cap": {
+        "wear": 1.63,
+        "mode": "bank",
+        "lambda_max": 0.0,
+        "cash_y1": 43727.00793046545,
+        "efc_y1": 365.00000000000006,
+        "npv_eur": 370026.66092849843,
+        "npv_share25": 370026.66092849843,
+        "npv_share75": 370026.66092849843,
+        "soh_end": 0.8,
+        "warranty_every_year": true
+      },
+      "physics_shadow_2.5": {
+        "wear": 1.63,
+        "mode": "shadow",
+        "lambda_max": 2.5,
+        "cash_y1": 43627.13438841598,
+        "efc_y1": 365.00000000000017,
+        "npv_eur": 369125.75803849695,
+        "npv_share25": 369125.75803849706,
+        "npv_share75": 369125.75803849706,
+        "soh_end": 0.8,
+        "warranty_every_year": true
+      },
+      "physics_shadow_5": {
+        "wear": 1.63,
+        "mode": "shadow",
+        "lambda_max": 5.0,
+        "cash_y1": 43852.11643251655,
+        "efc_y1": 365.00000000000034,
+        "npv_eur": 371065.71690335736,
+        "npv_share25": 371065.71690335736,
+        "npv_share75": 371065.71690335736,
+        "soh_end": 0.8,
+        "warranty_every_year": true
+      },
+      "physics_shadow_10": {
+        "wear": 1.63,
+        "mode": "shadow",
+        "lambda_max": 10.0,
+        "cash_y1": 43661.92146894107,
+        "efc_y1": 364.270850069252,
+        "npv_eur": 369136.55083391577,
+        "npv_share25": 369123.8940391666,
+        "npv_share75": 369149.2100087613,
+        "soh_end": 0.8001472048435468,
+        "warranty_every_year": true
+      },
+      "physics_shadow_20": {
+        "wear": 1.63,
+        "mode": "shadow",
+        "lambda_max": 20.0,
+        "cash_y1": 42929.884756440435,
+        "efc_y1": 350.1973337950137,
+        "npv_eur": 364219.4234657216,
+        "npv_share25": 363941.7418683447,
+        "npv_share75": 364497.21008150285,
+        "soh_end": 0.8039198844021876,
+        "warranty_every_year": true
+      },
+      "const_addend_tuned_insample": {
+        "wear": 10.927734375,
+        "mode": null,
+        "lambda_max": 0.0,
+        "cash_y1": 44030.813372680044,
+        "efc_y1": 364.5095619806093,
+        "npv_eur": 373899.016945809,
+        "npv_share25": 373927.4257087691,
+        "npv_share75": 373870.55170118914,
+        "soh_end": 0.7991088020480943,
+        "warranty_every_year": false
+      }
+    },
+    "W2": {
+      "proxy_addend10": {
+        "wear": 10.0,
+        "mode": null,
+        "lambda_max": 0.0,
+        "cash_y1": 60966.828851004146,
+        "efc_y1": 449.6319442520774,
+        "npv_eur": 509961.4923107809,
+        "npv_share25": 512362.1865416168,
+        "npv_share75": 507555.1127621284,
+        "soh_end": 0.7759146644480625,
+        "warranty_every_year": false
+      },
+      "physics_uncapped": {
+        "wear": 1.63,
+        "mode": null,
+        "lambda_max": 0.0,
+        "cash_y1": 70332.5652105263,
+        "efc_y1": 655.8252631578945,
+        "npv_eur": 576168.3320542924,
+        "npv_share25": 585343.9473863058,
+        "npv_share75": 566992.7167222793,
+        "soh_end": 0.720321845710166,
+        "warranty_every_year": false
+      },
+      "physics_flat_cap": {
+        "wear": 1.63,
+        "mode": "flat",
+        "lambda_max": 0.0,
+        "cash_y1": 55043.63100916383,
+        "efc_y1": 364.0,
+        "npv_eur": 463577.6136761889,
+        "npv_share25": 463551.7058413793,
+        "npv_share75": 463603.5215109983,
+        "soh_end": 0.8002739726027398,
+        "warranty_every_year": true
+      },
+      "physics_bank_cap": {
+        "wear": 1.63,
+        "mode": "bank",
+        "lambda_max": 0.0,
+        "cash_y1": 55043.63100916383,
+        "efc_y1": 364.0,
+        "npv_eur": 463577.6136761889,
+        "npv_share25": 463551.7058413793,
+        "npv_share75": 463603.5215109983,
+        "soh_end": 0.8002739726027398,
+        "warranty_every_year": true
+      },
+      "physics_shadow_2.5": {
+        "wear": 1.63,
+        "mode": "shadow",
+        "lambda_max": 2.5,
+        "cash_y1": 55043.63100916383,
+        "efc_y1": 364.0,
+        "npv_eur": 463577.6136761889,
+        "npv_share25": 463551.7058413793,
+        "npv_share75": 463603.5215109983,
+        "soh_end": 0.8002739726027398,
+        "warranty_every_year": true
+      },
+      "physics_shadow_5": {
+        "wear": 1.63,
+        "mode": "shadow",
+        "lambda_max": 5.0,
+        "cash_y1": 55287.978547322666,
+        "efc_y1": 364.00000000000097,
+        "npv_eur": 465098.88648679585,
+        "npv_share25": 465072.7274348195,
+        "npv_share75": 465125.04553877225,
+        "soh_end": 0.8002739726027395,
+        "warranty_every_year": true
+      },
+      "physics_shadow_10": {
+        "wear": 1.63,
+        "mode": "shadow",
+        "lambda_max": 10.0,
+        "cash_y1": 55051.047909036715,
+        "efc_y1": 351.5373026315792,
+        "npv_eur": 463825.53103378223,
+        "npv_share25": 463478.7071634919,
+        "npv_share75": 464172.3828600427,
+        "soh_end": 0.8036377926490794,
+        "warranty_every_year": true
+      },
+      "physics_shadow_20": {
+        "wear": 1.63,
+        "mode": "shadow",
+        "lambda_max": 20.0,
+        "cash_y1": 54122.914612722714,
+        "efc_y1": 342.6410422437672,
+        "npv_eur": 456794.85921171296,
+        "npv_share25": 456221.259997856,
+        "npv_share75": 457368.46300211945,
+        "soh_end": 0.8060987217963632,
+        "warranty_every_year": true
+      },
+      "const_addend_tuned_insample": {
+        "wear": 14.794921875,
+        "mode": null,
+        "lambda_max": 0.0,
+        "cash_y1": 55595.769369425194,
+        "efc_y1": 364.9812344182824,
+        "npv_eur": 469960.312550499,
+        "npv_share25": 470014.2204356722,
+        "npv_share75": 469906.27518955735,
+        "soh_end": 0.7988963052351616,
+        "warranty_every_year": false
+      }
+    },
+    "W3": {
+      "proxy_addend10": {
+        "wear": 10.0,
+        "mode": null,
+        "lambda_max": 0.0,
+        "cash_y1": 66014.8496166205,
+        "efc_y1": 346.0945740997228,
+        "npv_eur": 559153.3050693444,
+        "npv_share25": 558615.1159136537,
+        "npv_share75": 559692.0865200514,
+        "soh_end": 0.8048157893806449,
+        "warranty_every_year": true
+      },
+      "physics_uncapped": {
+        "wear": 1.63,
+        "mode": null,
+        "lambda_max": 0.0,
+        "cash_y1": 73050.9659891274,
+        "efc_y1": 561.1350450138502,
+        "npv_eur": 605678.9064253353,
+        "npv_share25": 612073.141428218,
+        "npv_share75": 599263.6820996209,
+        "soh_end": 0.7449040741477463,
+        "warranty_every_year": false
+      },
+      "physics_flat_cap": {
+        "wear": 1.63,
+        "mode": "flat",
+        "lambda_max": 0.0,
+        "cash_y1": 65641.35946326163,
+        "efc_y1": 356.49,
+        "npv_eur": 554889.6163640823,
+        "npv_share25": 554636.1906894543,
+        "npv_share75": 555143.0420387104,
+        "soh_end": 0.8023315068493151,
+        "warranty_every_year": true
+      },
+      "physics_bank_cap": {
+        "wear": 1.63,
+        "mode": "bank",
+        "lambda_max": 0.0,
+        "cash_y1": 66197.64819962745,
+        "efc_y1": 364.0000000000007,
+        "npv_eur": 559214.9199270642,
+        "npv_share25": 559184.934538627,
+        "npv_share75": 559244.9053155017,
+        "soh_end": 0.8002739726027396,
+        "warranty_every_year": true
+      },
+      "physics_shadow_2.5": {
+        "wear": 1.63,
+        "mode": "shadow",
+        "lambda_max": 2.5,
+        "cash_y1": 67090.1948579919,
+        "efc_y1": 364.00000000000125,
+        "npv_eur": 566789.1130648842,
+        "npv_share25": 566758.8575929784,
+        "npv_share75": 566819.3685367899,
+        "soh_end": 0.8002739726027395,
+        "warranty_every_year": true
+      },
+      "physics_shadow_5": {
+        "wear": 1.63,
+        "mode": "shadow",
+        "lambda_max": 5.0,
+        "cash_y1": 67261.37715160951,
+        "efc_y1": 363.7849809556792,
+        "npv_eur": 568008.8692596817,
+        "npv_share25": 567973.2118951752,
+        "npv_share75": 568044.5293657075,
+        "soh_end": 0.8003064619896503,
+        "warranty_every_year": true
+      },
+      "physics_shadow_10": {
+        "wear": 1.63,
+        "mode": "shadow",
+        "lambda_max": 10.0,
+        "cash_y1": 65773.0948614573,
+        "efc_y1": 351.24313538781155,
+        "npv_eur": 556129.8666174315,
+        "npv_share25": 555733.3844161874,
+        "npv_share75": 556526.5816808945,
+        "soh_end": 0.8035632106292945,
+        "warranty_every_year": true
+      },
+      "physics_shadow_20": {
+        "wear": 1.63,
+        "mode": "shadow",
+        "lambda_max": 20.0,
+        "cash_y1": 65589.34337859719,
+        "efc_y1": 344.1983518005539,
+        "npv_eur": 554965.4302206137,
+        "npv_share25": 554353.9914455812,
+        "npv_share75": 555576.9785547258,
+        "soh_end": 0.8056250880037982,
+        "warranty_every_year": true
+      },
+      "const_addend_tuned_insample": {
+        "wear": 8.7890625,
+        "mode": null,
+        "lambda_max": 0.0,
+        "cash_y1": 66716.96842932825,
+        "efc_y1": 364.3198389889195,
+        "npv_eur": 563780.0451880938,
+        "npv_share25": 563786.9670843321,
+        "npv_share75": 563773.1232660242,
+        "soh_end": 0.7997245920393333,
+        "warranty_every_year": false
+      }
+    }
+  },
+  "walk_forward": [
+    {
+      "calibration": [
+        "W1"
+      ],
+      "test": "W2",
+      "selection": {
+        "all": {
+          "chosen": "const_addend_tuned",
+          "regret": {
+            "best_in_hindsight": "physics_shadow_5",
+            "best_npv_eur": 465098.88648679585,
+            "chosen_npv_eur": 504734.05911779375,
+            "chosen_feasible": false,
+            "regret_eur": null,
+            "chosen_meets_warranty_on_test": false
+          },
+          "daily_cash_ci_chosen_minus": {
+            "proxy_addend10": {
+              "n_days": 364,
+              "mean_diff": -1.87669772362333,
+              "ci_low": -3.667353823428131,
+              "ci_high": -0.25223500616895334,
+              "block": 7,
+              "n_boot": 400,
+              "alpha": 0.1
+            },
+            "physics_bank_cap": {
+              "n_days": 364,
+              "mean_diff": 14.395823819893998,
+              "ci_low": 6.555246924064301,
+              "ci_high": 25.004081761181244,
+              "block": 7,
+              "n_boot": 400,
+              "alpha": 0.1
+            }
+          }
+        },
+        "budget_only": {
+          "chosen": "physics_shadow_5",
+          "regret": {
+            "best_in_hindsight": "physics_shadow_5",
+            "best_npv_eur": 465098.88648679585,
+            "chosen_npv_eur": 465098.88648679585,
+            "chosen_feasible": true,
+            "regret_eur": 0.0,
+            "chosen_meets_warranty_on_test": true
+          },
+          "daily_cash_ci_chosen_minus": {
+            "proxy_addend10": {
+              "n_days": 364,
+              "mean_diff": -15.601237098026036,
+              "ci_low": -25.11986833509017,
+              "ci_high": -7.284841692698639,
+              "block": 7,
+              "n_boot": 400,
+              "alpha": 0.1
+            },
+            "physics_bank_cap": {
+              "n_days": 364,
+              "mean_diff": 0.671284445491294,
+              "ci_low": -0.7119190984933945,
+              "ci_high": 2.075676508480314,
+              "block": 7,
+              "n_boot": 400,
+              "alpha": 0.1
+            }
+          }
+        }
+      },
+      "tuned_addend_from_calibration": 10.927734375,
+      "tuned_addend_insample_on_test": 14.794921875,
+      "test_table": {
+        "proxy_addend10": {
+          "wear": 10.0,
+          "mode": null,
+          "lambda_max": 0.0,
+          "cash_y1": 60966.828851004146,
+          "efc_y1": 449.6319442520774,
+          "npv_eur": 509961.4923107809,
+          "npv_share25": 512362.1865416168,
+          "npv_share75": 507555.1127621284,
+          "soh_end": 0.7759146644480625,
+          "warranty_every_year": false
+        },
+        "physics_uncapped": {
+          "wear": 1.63,
+          "mode": null,
+          "lambda_max": 0.0,
+          "cash_y1": 70332.5652105263,
+          "efc_y1": 655.8252631578945,
+          "npv_eur": 576168.3320542924,
+          "npv_share25": 585343.9473863058,
+          "npv_share75": 566992.7167222793,
+          "soh_end": 0.720321845710166,
+          "warranty_every_year": false
+        },
+        "physics_flat_cap": {
+          "wear": 1.63,
+          "mode": "flat",
+          "lambda_max": 0.0,
+          "cash_y1": 55043.63100916383,
+          "efc_y1": 364.0,
+          "npv_eur": 463577.6136761889,
+          "npv_share25": 463551.7058413793,
+          "npv_share75": 463603.5215109983,
+          "soh_end": 0.8002739726027398,
+          "warranty_every_year": true
+        },
+        "physics_bank_cap": {
+          "wear": 1.63,
+          "mode": "bank",
+          "lambda_max": 0.0,
+          "cash_y1": 55043.63100916383,
+          "efc_y1": 364.0,
+          "npv_eur": 463577.6136761889,
+          "npv_share25": 463551.7058413793,
+          "npv_share75": 463603.5215109983,
+          "soh_end": 0.8002739726027398,
+          "warranty_every_year": true
+        },
+        "physics_shadow_2.5": {
+          "wear": 1.63,
+          "mode": "shadow",
+          "lambda_max": 2.5,
+          "cash_y1": 55043.63100916383,
+          "efc_y1": 364.0,
+          "npv_eur": 463577.6136761889,
+          "npv_share25": 463551.7058413793,
+          "npv_share75": 463603.5215109983,
+          "soh_end": 0.8002739726027398,
+          "warranty_every_year": true
+        },
+        "physics_shadow_5": {
+          "wear": 1.63,
+          "mode": "shadow",
+          "lambda_max": 5.0,
+          "cash_y1": 55287.978547322666,
+          "efc_y1": 364.00000000000097,
+          "npv_eur": 465098.88648679585,
+          "npv_share25": 465072.7274348195,
+          "npv_share75": 465125.04553877225,
+          "soh_end": 0.8002739726027395,
+          "warranty_every_year": true
+        },
+        "physics_shadow_10": {
+          "wear": 1.63,
+          "mode": "shadow",
+          "lambda_max": 10.0,
+          "cash_y1": 55051.047909036715,
+          "efc_y1": 351.5373026315792,
+          "npv_eur": 463825.53103378223,
+          "npv_share25": 463478.7071634919,
+          "npv_share75": 464172.3828600427,
+          "soh_end": 0.8036377926490794,
+          "warranty_every_year": true
+        },
+        "physics_shadow_20": {
+          "wear": 1.63,
+          "mode": "shadow",
+          "lambda_max": 20.0,
+          "cash_y1": 54122.914612722714,
+          "efc_y1": 342.6410422437672,
+          "npv_eur": 456794.85921171296,
+          "npv_share25": 456221.259997856,
+          "npv_share75": 457368.46300211945,
+          "soh_end": 0.8060987217963632,
+          "warranty_every_year": true
+        },
+        "const_addend_tuned": {
+          "wear": 10.927734375,
+          "mode": null,
+          "lambda_max": 0.0,
+          "cash_y1": 60283.71087960525,
+          "efc_y1": 435.081244806094,
+          "npv_eur": 504734.05911779375,
+          "npv_share25": 506709.94063848956,
+          "npv_share75": 502754.64989702066,
+          "soh_end": 0.7801356237000722,
+          "warranty_every_year": false
+        }
+      }
+    },
+    {
+      "calibration": [
+        "W2"
+      ],
+      "test": "W3",
+      "selection": {
+        "all": {
+          "chosen": "const_addend_tuned",
+          "regret": {
+            "best_in_hindsight": "physics_shadow_5",
+            "best_npv_eur": 568008.8692596817,
+            "chosen_npv_eur": 516044.86530351883,
+            "chosen_feasible": true,
+            "regret_eur": 51964.00395616284,
+            "chosen_meets_warranty_on_test": true
+          },
+          "daily_cash_ci_chosen_minus": {
+            "proxy_addend10": {
+              "n_days": 364,
+              "mean_diff": -15.511449223292287,
+              "ci_low": -21.742361531736094,
+              "ci_high": -9.81976216946402,
+              "block": 7,
+              "n_boot": 400,
+              "alpha": 0.1
+            },
+            "physics_bank_cap": {
+              "n_days": 364,
+              "mean_diff": -16.013643132652092,
+              "ci_low": -23.031600809359354,
+              "ci_high": -10.04808171834715,
+              "block": 7,
+              "n_boot": 400,
+              "alpha": 0.1
+            }
+          }
+        },
+        "budget_only": {
+          "chosen": "physics_shadow_5",
+          "regret": {
+            "best_in_hindsight": "physics_shadow_5",
+            "best_npv_eur": 568008.8692596817,
+            "chosen_npv_eur": 568008.8692596817,
+            "chosen_feasible": true,
+            "regret_eur": 0.0,
+            "chosen_meets_warranty_on_test": true
+          },
+          "daily_cash_ci_chosen_minus": {
+            "proxy_addend10": {
+              "n_days": 364,
+              "mean_diff": 3.424526195024796,
+              "ci_low": -2.1292620250145107,
+              "ci_high": 8.394672707649521,
+              "block": 7,
+              "n_boot": 400,
+              "alpha": 0.1
+            },
+            "physics_bank_cap": {
+              "n_days": 364,
+              "mean_diff": 2.92233228566499,
+              "ci_low": -2.0503375808121858,
+              "ci_high": 6.762749866002889,
+              "block": 7,
+              "n_boot": 400,
+              "alpha": 0.1
+            }
+          }
+        }
+      },
+      "tuned_addend_from_calibration": 14.794921875,
+      "tuned_addend_insample_on_test": 8.7890625,
+      "test_table": {
+        "proxy_addend10": {
+          "wear": 10.0,
+          "mode": null,
+          "lambda_max": 0.0,
+          "cash_y1": 66014.8496166205,
+          "efc_y1": 346.0945740997228,
+          "npv_eur": 559153.3050693444,
+          "npv_share25": 558615.1159136537,
+          "npv_share75": 559692.0865200514,
+          "soh_end": 0.8048157893806449,
+          "warranty_every_year": true
+        },
+        "physics_uncapped": {
+          "wear": 1.63,
+          "mode": null,
+          "lambda_max": 0.0,
+          "cash_y1": 73050.9659891274,
+          "efc_y1": 561.1350450138502,
+          "npv_eur": 605678.9064253353,
+          "npv_share25": 612073.141428218,
+          "npv_share75": 599263.6820996209,
+          "soh_end": 0.7449040741477463,
+          "warranty_every_year": false
+        },
+        "physics_flat_cap": {
+          "wear": 1.63,
+          "mode": "flat",
+          "lambda_max": 0.0,
+          "cash_y1": 65641.35946326163,
+          "efc_y1": 356.49,
+          "npv_eur": 554889.6163640823,
+          "npv_share25": 554636.1906894543,
+          "npv_share75": 555143.0420387104,
+          "soh_end": 0.8023315068493151,
+          "warranty_every_year": true
+        },
+        "physics_bank_cap": {
+          "wear": 1.63,
+          "mode": "bank",
+          "lambda_max": 0.0,
+          "cash_y1": 66197.64819962745,
+          "efc_y1": 364.0000000000007,
+          "npv_eur": 559214.9199270642,
+          "npv_share25": 559184.934538627,
+          "npv_share75": 559244.9053155017,
+          "soh_end": 0.8002739726027396,
+          "warranty_every_year": true
+        },
+        "physics_shadow_2.5": {
+          "wear": 1.63,
+          "mode": "shadow",
+          "lambda_max": 2.5,
+          "cash_y1": 67090.1948579919,
+          "efc_y1": 364.00000000000125,
+          "npv_eur": 566789.1130648842,
+          "npv_share25": 566758.8575929784,
+          "npv_share75": 566819.3685367899,
+          "soh_end": 0.8002739726027395,
+          "warranty_every_year": true
+        },
+        "physics_shadow_5": {
+          "wear": 1.63,
+          "mode": "shadow",
+          "lambda_max": 5.0,
+          "cash_y1": 67261.37715160951,
+          "efc_y1": 363.7849809556792,
+          "npv_eur": 568008.8692596817,
+          "npv_share25": 567973.2118951752,
+          "npv_share75": 568044.5293657075,
+          "soh_end": 0.8003064619896503,
+          "warranty_every_year": true
+        },
+        "physics_shadow_10": {
+          "wear": 1.63,
+          "mode": "shadow",
+          "lambda_max": 10.0,
+          "cash_y1": 65773.0948614573,
+          "efc_y1": 351.24313538781155,
+          "npv_eur": 556129.8666174315,
+          "npv_share25": 555733.3844161874,
+          "npv_share75": 556526.5816808945,
+          "soh_end": 0.8035632106292945,
+          "warranty_every_year": true
+        },
+        "physics_shadow_20": {
+          "wear": 1.63,
+          "mode": "shadow",
+          "lambda_max": 20.0,
+          "cash_y1": 65589.34337859719,
+          "efc_y1": 344.1983518005539,
+          "npv_eur": 554965.4302206137,
+          "npv_share25": 554353.9914455812,
+          "npv_share75": 555576.9785547258,
+          "soh_end": 0.8056250880037982,
+          "warranty_every_year": true
+        },
+        "const_addend_tuned": {
+          "wear": 14.794921875,
+          "mode": null,
+          "lambda_max": 0.0,
+          "cash_y1": 60368.6820993421,
+          "efc_y1": 280.3173493767312,
+          "npv_eur": 516044.86530351883,
+          "npv_share25": 513873.29472160287,
+          "npv_share75": 518222.2839525269,
+          "soh_end": 0.8223760480039283,
+          "warranty_every_year": true
+        }
+      }
+    },
+    {
+      "calibration": [
+        "W1",
+        "W2"
+      ],
+      "test": "W3",
+      "selection": {
+        "all": {
+          "chosen": "const_addend_tuned",
+          "regret": {
+            "best_in_hindsight": "physics_shadow_5",
+            "best_npv_eur": 568008.8692596817,
+            "chosen_npv_eur": 545233.7795953166,
+            "chosen_feasible": true,
+            "regret_eur": 22775.08966436505,
+            "chosen_meets_warranty_on_test": true
+          },
+          "daily_cash_ci_chosen_minus": {
+            "proxy_addend10": {
+              "n_days": 364,
+              "mean_diff": -4.836130749634714,
+              "ci_low": -8.118466936033151,
+              "ci_high": -1.3881936326900264,
+              "block": 7,
+              "n_boot": 400,
+              "alpha": 0.1
+            },
+            "physics_bank_cap": {
+              "n_days": 364,
+              "mean_diff": -5.33832465899452,
+              "ci_low": -7.914056476570376,
+              "ci_high": -3.3143786048932666,
+              "block": 7,
+              "n_boot": 400,
+              "alpha": 0.1
+            }
+          }
+        },
+        "budget_only": {
+          "chosen": "physics_shadow_5",
+          "regret": {
+            "best_in_hindsight": "physics_shadow_5",
+            "best_npv_eur": 568008.8692596817,
+            "chosen_npv_eur": 568008.8692596817,
+            "chosen_feasible": true,
+            "regret_eur": 0.0,
+            "chosen_meets_warranty_on_test": true
+          },
+          "daily_cash_ci_chosen_minus": {
+            "proxy_addend10": {
+              "n_days": 364,
+              "mean_diff": 3.424526195024796,
+              "ci_low": -2.1292620250145107,
+              "ci_high": 8.394672707649521,
+              "block": 7,
+              "n_boot": 400,
+              "alpha": 0.1
+            },
+            "physics_bank_cap": {
+              "n_days": 364,
+              "mean_diff": 2.92233228566499,
+              "ci_low": -2.0503375808121858,
+              "ci_high": 6.762749866002889,
+              "block": 7,
+              "n_boot": 400,
+              "alpha": 0.1
+            }
+          }
+        }
+      },
+      "tuned_addend_from_calibration": 12.861328125,
+      "tuned_addend_insample_on_test": 8.7890625,
+      "test_table": {
+        "proxy_addend10": {
+          "wear": 10.0,
+          "mode": null,
+          "lambda_max": 0.0,
+          "cash_y1": 66014.8496166205,
+          "efc_y1": 346.0945740997228,
+          "npv_eur": 559153.3050693444,
+          "npv_share25": 558615.1159136537,
+          "npv_share75": 559692.0865200514,
+          "soh_end": 0.8048157893806449,
+          "warranty_every_year": true
+        },
+        "physics_uncapped": {
+          "wear": 1.63,
+          "mode": null,
+          "lambda_max": 0.0,
+          "cash_y1": 73050.9659891274,
+          "efc_y1": 561.1350450138502,
+          "npv_eur": 605678.9064253353,
+          "npv_share25": 612073.141428218,
+          "npv_share75": 599263.6820996209,
+          "soh_end": 0.7449040741477463,
+          "warranty_every_year": false
+        },
+        "physics_flat_cap": {
+          "wear": 1.63,
+          "mode": "flat",
+          "lambda_max": 0.0,
+          "cash_y1": 65641.35946326163,
+          "efc_y1": 356.49,
+          "npv_eur": 554889.6163640823,
+          "npv_share25": 554636.1906894543,
+          "npv_share75": 555143.0420387104,
+          "soh_end": 0.8023315068493151,
+          "warranty_every_year": true
+        },
+        "physics_bank_cap": {
+          "wear": 1.63,
+          "mode": "bank",
+          "lambda_max": 0.0,
+          "cash_y1": 66197.64819962745,
+          "efc_y1": 364.0000000000007,
+          "npv_eur": 559214.9199270642,
+          "npv_share25": 559184.934538627,
+          "npv_share75": 559244.9053155017,
+          "soh_end": 0.8002739726027396,
+          "warranty_every_year": true
+        },
+        "physics_shadow_2.5": {
+          "wear": 1.63,
+          "mode": "shadow",
+          "lambda_max": 2.5,
+          "cash_y1": 67090.1948579919,
+          "efc_y1": 364.00000000000125,
+          "npv_eur": 566789.1130648842,
+          "npv_share25": 566758.8575929784,
+          "npv_share75": 566819.3685367899,
+          "soh_end": 0.8002739726027395,
+          "warranty_every_year": true
+        },
+        "physics_shadow_5": {
+          "wear": 1.63,
+          "mode": "shadow",
+          "lambda_max": 5.0,
+          "cash_y1": 67261.37715160951,
+          "efc_y1": 363.7849809556792,
+          "npv_eur": 568008.8692596817,
+          "npv_share25": 567973.2118951752,
+          "npv_share75": 568044.5293657075,
+          "soh_end": 0.8003064619896503,
+          "warranty_every_year": true
+        },
+        "physics_shadow_10": {
+          "wear": 1.63,
+          "mode": "shadow",
+          "lambda_max": 10.0,
+          "cash_y1": 65773.0948614573,
+          "efc_y1": 351.24313538781155,
+          "npv_eur": 556129.8666174315,
+          "npv_share25": 555733.3844161874,
+          "npv_share75": 556526.5816808945,
+          "soh_end": 0.8035632106292945,
+          "warranty_every_year": true
+        },
+        "physics_shadow_20": {
+          "wear": 1.63,
+          "mode": "shadow",
+          "lambda_max": 20.0,
+          "cash_y1": 65589.34337859719,
+          "efc_y1": 344.1983518005539,
+          "npv_eur": 554965.4302206137,
+          "npv_share25": 554353.9914455812,
+          "npv_share75": 555576.9785547258,
+          "soh_end": 0.8056250880037982,
+          "warranty_every_year": true
+        },
+        "const_addend_tuned": {
+          "wear": 12.861328125,
+          "mode": null,
+          "lambda_max": 0.0,
+          "cash_y1": 64254.49802375346,
+          "efc_y1": 325.25139542936273,
+          "npv_eur": 545233.7795953166,
+          "npv_share25": 544089.3369006115,
+          "npv_share75": 546378.6351304011,
+          "soh_end": 0.8107709202317509,
+          "warranty_every_year": true
+        }
+      }
+    }
+  ],
+  "w3_matches_v080_bank_npv": true,
+  "elapsed_s": 227.27659726142883
+}

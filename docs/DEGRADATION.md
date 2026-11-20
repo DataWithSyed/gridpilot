@@ -63,9 +63,27 @@ ASSUMED: 365 EFC/yr and ≤ 2 EFC/day (illustrative warranty terms, not from a r
 - The flat cap is the worst capped option (554,890 €).
 - At cycle shares of 25 % and 75 %, shadow ≤ 5 stays best and the flat cap stays worst. Banked vs proxy is a tie within 0.6 k€ either way: 559,185 vs 558,615 € at 25 %, and 559,245 vs 559,692 € at 75 % (see `EFC_CAP.md`).
 
-**Decision.** For a warranty-bound asset, configure the physics addend plus the `bank` budget. It meets the warranty by construction with no tuning, at the proxy's value. Published results keep the 5 €/MWh preset. A shadow-price rule needs an out-of-sample test (a second year or a held-out λ choice) before it becomes a default.
+**Decision.** For a warranty-bound asset, configure the physics addend plus the `bank` budget. It meets the warranty by construction with no tuning, at the proxy's value. Published results keep the 5 €/MWh preset. A shadow-price rule needs an out-of-sample test (a second year or a held-out λ choice) before it becomes a default. That test is below (v0.9.0).
 
 **Limitations.** The ASSUMED warranty terms are illustrative. Real warranties often count throughput on nameplate energy, and some reset yearly. One price year is repeated. Linear fade. The same climatology fan and paper trading only as above.
+
+## Out-of-sample test of the warranty budgets (2026-11-20, v0.9.0)
+
+Code: `packages/forecast/src/gridpilot_forecast/policy_selection.py` (`Candidate`, `select_policy`, `bisect_addend`, `walk_forward_splits`, `regret`). Script `packages/forecast/scripts/run_efc_oos.py`; results [`EFC_OOS.md`](../packages/forecast/results/EFC_OOS.md) / `efc_oos.json` / `efc_oos.png`.
+
+**Question.** v0.8.0 picked λ_max and the "hindsight" constant addend on the same year it reported. Do those choices hold when they are made on earlier data?
+
+**Method.** Three years of the same public Energy-Charts DE-LU day-ahead cache: W1 2023-11-01 → 2024-10-30, W2 2024-11-01 → 2025-10-30, W3 2025-11-01 → 2026-10-30 (the v0.8.0 window). Every window is scored with the same lock, sourced fee, SoH re-runs and 15-y lifecycle. A candidate is chosen on the calibration window(s) by a rule fixed in advance: the highest mean 15-y NPV among candidates whose calibration year-1 EFC ≤ 365.5 in every calibration window, otherwise the lowest EFC. It is then scored on the test window. The constant-addend candidate is bisected to 365 EFC on the calibration window(s) (mean of the per-window values for the expanding split) and carried unchanged. Two pools: `all` (including that addend) and `budget_only` (flat / bank / shadow, compliant by construction). Regret = NPV gap to the best warranty-compliant policy on the test window; it is not defined when the chosen policy itself breaks the warranty.
+
+**Results.** See the table in [`RESULTS.md` §5e](RESULTS.md).
+
+- The constant addend needed for 365 EFC moves from 10.93 (W1) to 14.79 (W2) to 8.79 €/MWh (W3). Carried forward, it breaks the warranty in W2 (435 EFC) and under-uses it in W3 (280 EFC, regret 52.0 k€; expanding split 325 EFC, regret 22.8 k€).
+- The addend-10 proxy breaks the assumed warranty in W1 (408 EFC) and W2 (450 EFC).
+- `budget_only` selects shadow ≤ 5 on every split, and it is also the best feasible policy on every test window (regret 0). Test-window daily cash vs bank: +0.67 [−0.71, 2.08] (W2) and +2.92 [−2.05, 6.76] €/day (W3). Both CIs include 0.
+
+**Decision.** A wear addend is not a warranty control: the right value changes by ±3 €/MWh from year to year. For warranty-bound assets use the physics addend plus a causal budget. Shadow λ_max = 5 is now chosen out of sample and was never worse than the plain bank here, but its edge is not statistically significant, so `bank` remains the conservative default. Published results keep the 5 €/MWh preset.
+
+**Limitations.** Only three years and two rolling splits; a 4-value λ grid; ASSUMED warranty terms (365 EFC/yr, ≤ 2/day, throughput on usable energy, no annual reset); each window's price year is repeated over the 15-y lifecycle; climatology fan, not the ML path; paper trading only.
 
 ## Limitations
 

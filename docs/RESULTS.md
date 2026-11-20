@@ -135,6 +135,25 @@ Year-1 daily cash vs the addend-10 proxy (7-day block bootstrap, 90 %): flat cap
 
 **No significant gain over the proxy.** Making the warranty explicit works: the banked budget spends it exactly (364 of 364 EFC) and matches the proxy's NPV (+62 €), with no addend to tune. The best causal variant, shadow ≤ 5, adds +8.9 k€ NPV (+1.6 %) over the proxy and beats the in-sample constant addend (563.9 k€), so it moves cycles to high-spread days. But its year-1 daily CI includes 0, and λ_max = 5 was picked from three values on this same window. A flat 1 EFC/day cap is the worst capped option (−4.3 k€), because it cannot carry cycles from low-spread days. The proxy itself under-uses the budget (346 EFC) but front-loads cycles in Nov–Dec. Published figures keep the 5 €/MWh preset. Not comparable to the 65,473 € ML path.
 
+### 5e. Out-of-sample (walk-forward) test of the warranty budgets (2026-11-20, v0.9.0)
+
+Source: [`packages/forecast/results/EFC_OOS.md`](../packages/forecast/results/EFC_OOS.md), `efc_oos.json`, `efc_oos.png`, script `packages/forecast/scripts/run_efc_oos.py`; selection rule in `packages/forecast/src/gridpilot_forecast/policy_selection.py`; method in [`docs/DEGRADATION.md`](DEGRADATION.md). In 5d, λ_max and the constant addend were picked on the same year they were scored on. Here they are chosen on earlier years first. The windows are W1 2023-11-01 → 2024-10-30 (365 d), W2 2024-11-01 → 2025-10-30 (364 d) and W3 = the 5d window (364 d), all from the same Energy-Charts DE-LU day-ahead cache. Splits: W1 → W2, W2 → W3 and W1+W2 → W3. The lock, fee, SoH re-runs and lifecycle are the same as 5d. The W3 bank row reproduces 559,215 €.
+
+| Calibration → test | Pool | Chosen | Test NPV (€) | Test EFC | Bank NPV (€) | Regret vs best feasible (€) |
+|---|---|---|---:|---:|---:|---:|
+| W1 → W2 | all | constant addend 10.93 (tuned on W1) | 504,734 | **435 (breaks warranty)** | 463,578 | n/a |
+| W1 → W2 | budget-only | shadow ≤ 5 | 465,099 | 364 | 463,578 | 0 |
+| W2 → W3 | all | constant addend 14.79 (tuned on W2) | 516,045 | 280 | 559,215 | 51,964 |
+| W2 → W3 | budget-only | shadow ≤ 5 | **568,009** | 364 | 559,215 | 0 |
+| W1+W2 → W3 | all | constant addend 12.86 | 545,234 | 325 | 559,215 | 22,775 |
+| W1+W2 → W3 | budget-only | shadow ≤ 5 | **568,009** | 364 | 559,215 | 0 |
+
+- **A tuned constant addend does not transfer.** The addend that lands on 365 EFC is 10.93, 14.79 and 8.79 €/MWh in W1, W2 and W3. Carried forward, it breaks the warranty (W2: 435 EFC) or leaves cycles unused (W3: 280 EFC, −52 k€ vs the best feasible policy). The addend-10 proxy also breaks the assumed warranty in W1 (408 EFC) and W2 (450 EFC); it only complied in W3.
+- **Structural budgets always comply.** Flat, bank and shadow stay ≤ 365 EFC in every window, with no tuning.
+- **λ_max = 5 is stable.** It is the best budget policy in every window (λ grid {2.5, 5, 10, 20}), so the walk-forward choice equals the hindsight best on every test window (regret 0). The 5d number 568,009 € therefore survives an out-of-sample choice.
+- **The gain over the plain bank stays small and not significant.** Test-window daily cash, shadow ≤ 5 − bank: W1 → W2 +0.67 [−0.71, 2.08], W2 → W3 +2.92 [−2.05, 6.76] €/day (7-day block bootstrap, 90 %). NPV: +1.5 k€ (W2), +8.8 k€ (W3).
+- Decision: recommend `bank` + shadow λ_max = 5 for warranty-bound assets (selected out of sample, never worse than bank here); keep `bank` as the conservative default; do not use a single tuned wear addend as a warranty control. Published figures keep the 5 €/MWh preset. Paper trading only.
+
 ## 6. Post-DA re-optimisation — proxy-only
 
 Source: [`packages/forecast/results/INTRADAY_IMBALANCE.md`](../packages/forecast/results/INTRADAY_IMBALANCE.md). Same climatology DA lock as the bidding study (60,379 EUR). **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (Energy-Charts has no public ID series; official reBAP was not fetchable). These figures are **not** a measured ID-index or official reBAP backtest.
