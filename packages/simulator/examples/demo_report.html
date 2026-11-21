@@ -17,11 +17,11 @@ the agent never sees it.</div>
 <p>Scenario: <strong>normal</strong> (synthetic) — SYNTHETIC quiet winter week (labelled; not Energy-Charts).</p>
 <p>Seed 0 · ticks 168 · gate closure 12:00 Europe/Berlin on D-1; no lookahead into delivery-day prices</p>
 <h2>Paper P&amp;L</h2>
-<table><tr><th>ml gross eur</th><td>181.77</td></tr><tr><th>ml net eur</th><td>150.37</td></tr><tr><th>threshold gross eur</th><td>0.00</td></tr><tr><th>threshold net eur</th><td>0.00</td></tr><tr><th>perfect foresight gross eur</th><td>668.22</td></tr><tr><th>perfect foresight net eur</th><td>546.42</td></tr></table>
-<p>Capture of perfect-foresight net: 27.518258985479815</p>
+<table><tr><th>ml gross eur</th><td>487.23</td></tr><tr><th>ml net eur</th><td>383.52</td></tr><tr><th>threshold gross eur</th><td>0.00</td></tr><tr><th>threshold net eur</th><td>0.00</td></tr><tr><th>perfect foresight gross eur</th><td>668.22</td></tr><tr><th>perfect foresight net eur</th><td>546.42</td></tr></table>
+<p>Capture of perfect-foresight net: 70.1870694327563</p>
 <p>Kill-switch events: 0.</p>
 <h2>Dashboard snapshot</h2>
 <p><img src="demo_dashboard.png" alt="Demo dashboard snapshot"/></p>
 <h2>Honest limitations</h2>
-<ul><li>Paper trading only — no exchange connectivity, no real orders.</li><li>Day-ahead only; no intraday or imbalance (reBAP) simulation.</li><li>Sourced fee preset is ECC DA clearing only; current EPEX trading fee is not in the public price list; degradation is still ASSUMED.</li><li>Perfect foresight is an oracle baseline with lookahead; the agent never sees it.</li><li>These figures are not real-money performance.</li></ul>
+<ul><li>Paper trading only — no exchange connectivity, no real orders.</li><li>Intraday/imbalance uses labelled proxies (ID mid = DA, reBAP = DA) when policy=id_reopt; Energy-Charts has no public ID series and official reBAP needs OAuth. Tick accounting still applies the DA fee preset.</li><li>Sourced fee preset is ECC DA clearing only; current EPEX trading fee is not in the public price list; degradation is still ASSUMED.</li><li>Perfect foresight is an oracle baseline with lookahead; the agent never sees it.</li><li>These figures are not real-money performance.</li></ul>
 </body></html>

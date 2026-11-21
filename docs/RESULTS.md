@@ -154,6 +154,31 @@ Source: [`packages/forecast/results/EFC_OOS.md`](../packages/forecast/results/EF
 - **The gain over the plain bank stays small and not significant.** Test-window daily cash, shadow ≤ 5 − bank: W1 → W2 +0.67 [−0.71, 2.08], W2 → W3 +2.92 [−2.05, 6.76] €/day (7-day block bootstrap, 90 %). NPV: +1.5 k€ (W2), +8.8 k€ (W3).
 - Decision: recommend `bank` + shadow λ_max = 5 for warranty-bound assets (selected out of sample, never worse than bank here); keep `bank` as the conservative default; do not use a single tuned wear addend as a warranty control. Published figures keep the 5 €/MWh preset. Paper trading only.
 
+### 5f. Warranty contract variants: nameplate-discharge basis and annual reset (2026-11-21, v0.10.0)
+
+Source: [`packages/forecast/results/WARRANTY_VARIANTS.md`](../packages/forecast/results/WARRANTY_VARIANTS.md), `warranty_variants.json`, `warranty_variants.png`, script `packages/forecast/scripts/run_warranty_variants.py`; method in [`docs/DEGRADATION.md`](DEGRADATION.md). Physics addend 1.63 €/MWh per side, sourced fee, climatology lock. The contract forms are stylised and ASSUMED.
+
+- **Part A (5d window, 15-y lifecycle).** Bank: efc **559,215 €** (reproduced) vs nameplate-discharge **578,917 €**. Shadow 5: **568,009 €** vs **585,650 €**. The nameplate basis allows 383 vs 364 EFC in year 1 and 535 vs 364 at SoH 0.7, and SoH ends at 78.3 / 78.6 % (below the 80 % EoL). Year-1 nameplate − efc: +2.25 [1.30, 3.15] (bank), +2.57 [1.36, 4.00] €/day (shadow 5).
+- **Part B (W1 → W3 back to back, 1,093 days, SoH updated yearly).** Annual reset vs cumulative bank: **identical** (< 0.01 €/day) for every policy and basis, because the bank is empty at each anniversary. Nameplate − efc: +3.35 [2.74, 3.99] (bank), +3.63 [2.84, 4.45] €/day (shadow 5).
+- Reading: the contract basis is worth more than the allocation rule. It is not free, though: the battery fades faster, and the NPV does not charge for the lower residual SoH.
+
+### 5g. Warranty budget inside the tick-by-tick simulator (2026-11-21, v0.10.0)
+
+Source: [`packages/simulator/benchmarks/EFC_BUDGET_SIM.md`](../packages/simulator/benchmarks/EFC_BUDGET_SIM.md), `efc_budget_sim.json`, script `packages/simulator/scripts/run_efc_budget_sim.py`. Hour-by-hour replay of 2025-11-01 → 2026-10-30, gate closure 12:00 Europe/Berlin D-1, rolling 90-day hour-of-day forecast with 100 warm-up days, D+1 planned from the projected midnight SoC. Cash is net of the sourced fee only, like the batch runs.
+
+| Arm | Cash (€) | EFC | Batch reference (€) |
+|---|---|---|---|
+| wear 5, no budget | 69,303 | 456.0 | 69,535 (457.8 EFC) |
+| wear 1.63, no budget | 72,728 | 558.9 | 73,051 (561.1 EFC) |
+| wear 5, bank | 66,832 | 362.3 | – |
+| wear 5, shadow 5 | 65,072 | 345.0 | – |
+| wear 1.63, bank | 65,813 | 363.0 | 66,198 |
+| wear 1.63, shadow 5 | 66,815 | 362.8 | 67,261 |
+| wear 1.63, bank, nameplate basis | 66,602 | 382.4 | 67,017 |
+
+- The simulator now matches the batch backtest within **0.3–0.7 %**. Before v0.10.0 it could not reproduce it, for three reasons. At 12:00 the new D+1 plan *replaced* the rest of day D, so afternoon and evening hours were never traded. D+1 was planned from the noon SoC. And simultaneous charge/discharge from the LP at negative prices crashed `apply_dispatch` on a full year.
+- Shadow 5 on top of the 5 €/MWh preset over-restricts: −4.84 [−8.90, −1.07] €/day vs bank. At the physics addend, shadow vs bank is +2.75 [−2.13, 6.21] €/day (**not significant**, consistent with 5d/5e).
+
 ## 6. Post-DA re-optimisation — proxy-only
 
 Source: [`packages/forecast/results/INTRADAY_IMBALANCE.md`](../packages/forecast/results/INTRADAY_IMBALANCE.md). Same climatology DA lock as the bidding study (60,379 EUR). **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (Energy-Charts has no public ID series; official reBAP was not fetchable). These figures are **not** a measured ID-index or official reBAP backtest.
@@ -203,7 +228,7 @@ Coverage on this short, high-price window remains well below 80%.
 
 ## 10. Simulator demo
 
-Source: [`docs/SIMULATOR.md`](SIMULATOR.md). Synthetic `normal` scenario, seed 0, 168 h, paper only: ML net **150.37**, threshold **0**, PF oracle **546.42**. These are demo-path figures, not the 12-month backtest.
+Source: [`docs/SIMULATOR.md`](SIMULATOR.md). Synthetic `normal` scenario, seed 0, 168 h, paper only, re-run with the v0.10.0 simulator fixes (2026-11-21): ML net **383.52**, threshold **0**, PF oracle **546.42**. Before the fixes, ML net was 150.37, because the afternoon of every delivery day was dropped at gate closure. These are demo-path figures, not the 12-month backtest; for a historical year see 5g.
 
 ## Source files
 

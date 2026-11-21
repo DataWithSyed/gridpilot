@@ -29,6 +29,29 @@ See [`docs/BIDDING.md`](BIDDING.md), [`docs/INTRADAY.md`](INTRADAY.md), [`docs/C
 gridpilot-sim run --scenario normal --policy cvar --cvar-lambda 2 --seed 0
 ```
 
+## Warranty budget and fidelity fixes (v0.10.0, 2026-11-21)
+
+New `run` options (paper only):
+
+| Option | Meaning |
+| --- | --- |
+| `--efc-budget none\|flat\|bank\|shadow` | Causal warranty budget for the `cost_aware` LP (`EfcBudget`); refused for the other policies, because bid clearing / ID re-opt would not respect a day cap. |
+| `--efc-lambda-max 5` | Shadow mode: maximum extra wear addend (€/MWh); 5 is the v0.9.0 out-of-sample pick. |
+| `--warranty-units 365`, `--warranty-daily-max 2` | ASSUMED warranty terms. |
+| `--warranty-basis efc\|nameplate_discharge`, `--warranty-reset none\|annual` | Contract form (see `docs/DEGRADATION.md`). |
+| `--forecast climatology\|rolling90` | Demo expanding climatology (default) or the causal rolling 90-day hour-of-day quantiles used by the batch backtests. |
+| `--start`, `--end`, `--warmup-days N` | Historical window; warm-up days are visible to the forecaster only and are never traded. |
+| `--gate-soc` | Plan D+1 from the SoC at gate closure (pre-0.10 behaviour). By default, D+1 is planned from the SoC that the locked D plan reaches at midnight. |
+
+At each gate closure the budget is replayed over the delivery days scheduled so far. Delivered days count with their realised throughput. The current day counts with its realised hours plus the locked plan for the hours still to come. All of this is known at 12:00 D-1. The run JSON gets a `warranty_budget` block with the daily units and the allocation log.
+
+Fixes: the plan for D+1 no longer replaces the rest of day D at 12:00 (before, afternoon and evening hours were never traded); D+1 is planned from the projected midnight SoC; simultaneous charge/discharge is netted as in the backtests (a full historical year used to crash). With `--forecast rolling90 --warmup-days 100` the simulator reproduces the batch backtest within 0.3–0.7 % on 2025-11-01 → 2026-10-30 ([`EFC_BUDGET_SIM.md`](../packages/simulator/benchmarks/EFC_BUDGET_SIM.md)).
+
+```bash
+gridpilot-sim run --scenario historical --start 2025-11-01 --end "2026-10-30 23:00" --warmup-days 100 \
+  --forecast rolling90 --efc-budget bank        # paper only; needs the Energy-Charts cache
+```
+
 ## How to run
 
 From the umbrella repo root:

@@ -15,7 +15,7 @@ Index of design notes, methods, and measured paper-trading results. Start with t
 | [BIDDING.md](BIDDING.md) | SDAC-style gate-closure bid curves, including water-value reservations (honest negative vs the lock; improvement vs myopic curves) |
 | [INTRADAY.md](INTRADAY.md) | Post-DA re-optimisation; ID and reBAP proxies |
 | [CVAR.md](CVAR.md) | Cost-aware CVaR LP and return-versus-CVaR frontier |
-| [DEGRADATION.md](DEGRADATION.md) | Degradation-aware dispatch: wear-addend sweep with SoH feedback, NREL-derived physics wear value, warranty EFC cap as an LP constraint (v0.8.0), walk-forward test of the warranty budgets (v0.9.0) |
+| [DEGRADATION.md](DEGRADATION.md) | Degradation-aware dispatch: wear-addend sweep with SoH feedback, NREL-derived physics wear value, warranty EFC cap as an LP constraint (v0.8.0), walk-forward test of the warranty budgets (v0.9.0), warranty contract variants: nameplate-discharge basis and annual reset (v0.10.0) |
 | [SIMULATOR.md](SIMULATOR.md) | Paper market simulator (CLI, dashboard, Docker) |
 | [GLOSSARY.md](GLOSSARY.md) | BESS, SDAC, P50/P90, CVaR, reBAP, and related terms |
 | [FAQ.md](FAQ.md) | Short answers to common questions |

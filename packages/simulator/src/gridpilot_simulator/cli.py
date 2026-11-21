@@ -46,6 +46,20 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument("--policy", default="cost_aware", choices=("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt"),
                     help="Agent policy locked at gate closure (paper only)")
     run.add_argument("--cvar-lambda", type=float, default=2.0)
+    run.add_argument("--start", default=None, help="Historical window start (Europe/Berlin date), e.g. 2025-11-01")
+    run.add_argument("--end", default=None, help="Historical window end, e.g. '2026-10-30 23:00'")
+    run.add_argument("--efc-budget", default="none", choices=("none", "flat", "bank", "shadow"),
+                     help="Warranty EFC budget for the cost_aware LP (paper only; ASSUMED warranty terms)")
+    run.add_argument("--efc-lambda-max", type=float, default=5.0, help="Shadow mode: max extra wear addend (€/MWh)")
+    run.add_argument("--warranty-units", type=float, default=365.0, help="ASSUMED warranty units per year")
+    run.add_argument("--warranty-daily-max", type=float, default=2.0, help="ASSUMED warranty units per day")
+    run.add_argument("--warranty-basis", default="efc", choices=("efc", "nameplate_discharge"))
+    run.add_argument("--warranty-reset", default="none", choices=("none", "annual"))
+    run.add_argument("--forecast", default="climatology", choices=("climatology", "rolling90"),
+                     help="Agent forecast: expanding climatology (demo default) or causal rolling 90-day hour-of-day quantiles")
+    run.add_argument("--warmup-days", type=int, default=0, help="Historical: days before --start visible to the forecaster only")
+    run.add_argument("--gate-soc", action="store_true",
+                     help="Plan D+1 from the SoC at gate closure (pre-0.10 behaviour) instead of the projected midnight SoC")
 
     sub.add_parser("dashboard", help="Launch the Streamlit dashboard")
     rep = sub.add_parser("report", help="Rebuild HTML/PNG from a sim_run.json")
@@ -75,15 +89,22 @@ def main(argv: list[str] | None = None) -> None:
         cache = args.cache or (root / "packages" / "forecast" / "data" / "cache" / "de_lu_hourly.csv.gz")
         kwargs = {"cache": cache}
         # load_scenario historical doesn't take seed/days the same way
-        scen = load_scenario("historical", cache=cache)
+        win = {k: v for k, v in (("start", args.start), ("end", args.end)) if v}
+        if args.warmup_days:
+            win["warmup_days"] = args.warmup_days
+        scen = load_scenario("historical", cache=cache, **win)
     else:
         scen = load_scenario(args.scenario, seed=args.seed, days=args.days)
-    cfg = SimConfig(speed=args.speed, seed=args.seed, policy=args.policy, cvar_lambda=args.cvar_lambda)
+    cfg = SimConfig(speed=args.speed, seed=args.seed, policy=args.policy, cvar_lambda=args.cvar_lambda,
+                    efc_budget=args.efc_budget, efc_lambda_max=args.efc_lambda_max,
+                    warranty_units_per_year=args.warranty_units, warranty_daily_max=args.warranty_daily_max,
+                    warranty_basis=args.warranty_basis, warranty_reset=args.warranty_reset,
+                    forecast=args.forecast, project_soc=not args.gate_soc)
     if scen.name == "forecast_failure":
         cfg.forecast_bias = 80.0
     print(
         f"gridpilot-sim run scenario={scen.name} kind={scen.kind} ticks={len(scen.prices)} "
-        f"speed={cfg.speed} seed={cfg.seed} policy={cfg.policy} (paper only)",
+        f"speed={cfg.speed} seed={cfg.seed} policy={cfg.policy} efc_budget={cfg.efc_budget} (paper only)",
         flush=True,
     )
     summary = run_simulation(scen, cfg)

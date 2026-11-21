@@ -83,7 +83,31 @@ Code: `packages/forecast/src/gridpilot_forecast/policy_selection.py` (`Candidate
 
 **Decision.** A wear addend is not a warranty control: the right value changes by ±3 €/MWh from year to year. For warranty-bound assets use the physics addend plus a causal budget. Shadow λ_max = 5 is now chosen out of sample and was never worse than the plain bank here, but its edge is not statistically significant, so `bank` remains the conservative default. Published results keep the 5 €/MWh preset.
 
-**Limitations.** Only three years and two rolling splits; a 4-value λ grid; ASSUMED warranty terms (365 EFC/yr, ≤ 2/day, throughput on usable energy, no annual reset); each window's price year is repeated over the 15-y lifecycle; climatology fan, not the ML path; paper trading only.
+**Limitations.** Only three years and two rolling splits; a 4-value λ grid; ASSUMED warranty terms (365 EFC/yr, ≤ 2/day, throughput on usable energy, no annual reset; the v0.10.0 section below tests the nameplate basis and the annual reset); each window's price year is repeated over the 15-y lifecycle; climatology fan, not the ML path; paper trading only.
+
+## Warranty contract variants: nameplate-discharge basis and annual reset (2026-11-21, v0.10.0)
+
+Code: `EfcBudget(basis=..., reset=...)`, `warranty_units`, `lp_caps` and `start_warranty_year` in `degradation.py`; `max_discharge_mwh` on `solve_day_lp_with_costs` (default `None`, so earlier results are unchanged). Script `packages/forecast/scripts/run_warranty_variants.py`; results [`WARRANTY_VARIANTS.md`](../packages/forecast/results/WARRANTY_VARIANTS.md), `warranty_variants.json`, `warranty_variants.png`.
+
+The v0.8.0/v0.9.0 budget counted EFC of the *current* usable energy, (grid_in + grid_out) / (2 × E_now), in one cumulative bank. Two stylised alternatives (ASSUMED contract forms, not a specific vendor's warranty):
+
+- **`nameplate_discharge`**: units = grid_out / E_nameplate. Charging losses are not counted, and the budget does not shrink as the battery fades. The LP gets a cap on Σ grid_out instead of Σ(grid_in + grid_out).
+- **`annual`**: the bank is cleared at each warranty anniversary (1 Nov, commissioning), so unused allowance is lost and the shadow addend restarts from an empty bank.
+
+**Part A, 15-y lifecycle (same window, SoH re-runs and NPV as v0.8.0; physics addend 1.63; the `efc` rows reproduce 559,215 / 568,009 €):**
+
+| Policy | Basis | Year-1 EFC (current) | EFC at SoH 0.7 | SoH after 15 y | 15-y NPV |
+|---|---|---|---|---|---|
+| bank | efc | 364.0 | 364.0 | 80.0 % | 559,215 € |
+| bank | nameplate_discharge | 383.4 | 535.0 | 78.3 % (below EoL in year 14) | **578,917 €** |
+| shadow 5 | efc | 363.8 | 364.0 | 80.0 % | 568,009 € |
+| shadow 5 | nameplate_discharge | 380.5 | 502.1 | 78.6 % (below EoL in year 15) | **585,650 €** |
+
+Year-1 daily cash, nameplate − efc: bank +2.25 [1.30, 3.15], shadow 5 +2.57 [1.36, 4.00] €/day (90 % block-bootstrap CI). That is significant, but it is a contract effect, not a better strategy. The same physical battery is allowed about 5 % more cycling when new (charging losses are not counted) and up to 47 % more when faded. The NPV gain (+17.6 to +19.7 k€) is about twice the shadow-vs-bank gain (+8.8 k€), and it is paid for with faster fade (below 80 % SoH before year 15). The NPV gives no credit for the lower residual SoH, so it overstates the benefit.
+
+**Part B, continuous path 2023-11-01 → 2026-10-30** (1,093 trading days; SoC carried over; SoH updated at each anniversary): an **annual reset gives results identical to the cumulative bank** (all four policy × basis pairs differ by < 0.01 €/day). The bank is already empty at every anniversary. The cap binds on 348 / 364 / 274 days a year for the bank and 289 / 240 / 103 for shadow 5, so there is no surplus to lose. Nameplate vs efc over the path: bank +3.35 [2.74, 3.99], shadow 5 +3.63 [2.84, 4.45] €/day. 3-y cash 166,170 vs 162,504 € (bank), and SoH after 3 years 95.87 vs 96.00 %.
+
+**Decision.** Model the warranty in the form the contract uses. The basis matters more than the allocation rule, and the annual reset is harmless for an asset that uses its full budget. Defaults stay `basis="efc"`, `reset="none"`. Paper trading only.
 
 ## Limitations
 

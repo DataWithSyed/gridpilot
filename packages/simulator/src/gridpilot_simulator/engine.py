@@ -11,7 +11,7 @@ Paper trading only — this module never places or routes real orders.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Any, Callable
 
 import numpy as np
@@ -22,8 +22,9 @@ from gridpilot_core.battery import BatteryConfig, BatteryState, apply_dispatch
 from gridpilot_core.risk import RiskLimits, RiskManager
 from gridpilot_core.strategy import Decision, ThresholdArbitrage
 from gridpilot_forecast.cost_aware_lp import solve_day_lp_with_costs, water_value_on_path
-from gridpilot_forecast.bid_curves import build_curves_for_day, build_water_value_curves_for_day
+from gridpilot_forecast.bid_curves import build_curves_for_day, build_water_value_curves_for_day, rolling_hod_quantiles
 from gridpilot_forecast.cvar_lp import historical_day_scenarios, solve_day_lp_cvar
+from gridpilot_forecast.degradation import BUDGET_MODES, WARRANTY_BASES, WARRANTY_RESETS, EfcBudget, lp_caps
 from gridpilot_forecast.intraday import IntradayLayerConfig, reoptimize_after_da
 from gridpilot_simulator.clock import (
     SimClock,
@@ -36,10 +37,39 @@ from gridpilot_simulator.clock import (
 from gridpilot_simulator.scenarios import Scenario
 
 POLICIES = ("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt")
+EFC_BUDGETS = ("none", *BUDGET_MODES)
 
 # Match the paper 1 MW / 2 MWh agent used in backtests.
 DEFAULT_DRAWDOWN_EUR = 20_000.0
 DEFAULT_CYCLES_PER_DAY = 2.0
+
+
+def _net_decision(charge_mw: float, discharge_mw: float) -> tuple[float, float]:
+    """Net simultaneous charge and discharge (the LP can return both at negative prices).
+
+    Same convention as ``settle_locked_schedule`` in the backtests; without it a full
+    historical year crashed in ``apply_dispatch`` (fixed in v0.10.0).
+    """
+    ch, dh = max(0.0, float(charge_mw)), max(0.0, float(discharge_mw))
+    if ch > 1e-9 and dh > 1e-9:
+        return (ch - dh, 0.0) if ch >= dh else (0.0, dh - ch)
+    return ch, dh
+
+
+def _to_berlin_series(s: pd.Series) -> pd.Series:
+    out = s.copy()
+    out.index = pd.DatetimeIndex([as_berlin(t) for t in out.index])
+    return out
+
+
+def _project_soc(plan: dict, ts: pd.Timestamp, battery: BatteryConfig, state: BatteryState) -> BatteryState:
+    """SoC the locked plan of the current delivery day reaches at midnight (plan only, no prices)."""
+    st = BatteryState(soc=state.soc)
+    today = delivery_day(ts).date()
+    for t in sorted(k for k in plan if k >= ts and delivery_day(k).date() == today):
+        ch, dh = _net_decision(plan[t].charge_mw, plan[t].discharge_mw)
+        st, _, _ = apply_dispatch(battery, st, charge_mw=ch, discharge_mw=dh, dt_h=1.0)
+    return BatteryState(soc=st.soc)
 
 
 def _hour_climatology(history: pd.Series, hours: pd.DatetimeIndex, bias: float = 0.0) -> pd.DataFrame:
@@ -72,6 +102,17 @@ class SimConfig:
     paper_trading_only: bool = True
     policy: str = "cost_aware"  # cost_aware | quantile_bids | water_value_bids | cvar | id_reopt
     cvar_lambda: float = 2.0
+    # Warranty EFC budget (v0.10.0). "none" keeps the original behaviour.
+    efc_budget: str = "none"  # none | flat | bank | shadow
+    efc_lambda_max: float = 5.0  # shadow mode: max extra wear addend, €/MWh (v0.9.0 out-of-sample pick)
+    efc_bank_ref: float = 30.0  # shadow mode: bank (units) at which the extra addend is zero (ASSUMED)
+    warranty_units_per_year: float = 365.0  # ASSUMED warranty budget
+    warranty_daily_max: float = 2.0  # ASSUMED daily limit (units/day)
+    warranty_basis: str = "efc"  # efc | nameplate_discharge
+    warranty_reset: str = "none"  # none | annual
+    # Forecast and planning fidelity (v0.10.0). Defaults keep the original demo behaviour.
+    forecast: str = "climatology"  # climatology (expanding, P10/P90 from one residual band) | rolling90
+    project_soc: bool = True  # plan D+1 from the SoC the locked D plan reaches at midnight (False = SoC at gate closure, pre-0.10 behaviour)
 
     def __post_init__(self) -> None:
         if self.battery is None:
@@ -84,6 +125,29 @@ class SimConfig:
             )
         if self.policy not in POLICIES:
             raise ValueError(f"Unknown simulator policy {self.policy!r}. Known: {', '.join(POLICIES)}")
+        if self.forecast not in ("climatology", "rolling90"):
+            raise ValueError("forecast must be 'climatology' or 'rolling90'")
+        if self.efc_budget not in EFC_BUDGETS:
+            raise ValueError(f"efc_budget must be one of {EFC_BUDGETS}")
+        if self.warranty_basis not in WARRANTY_BASES or self.warranty_reset not in WARRANTY_RESETS:
+            raise ValueError(f"warranty_basis in {WARRANTY_BASES}, warranty_reset in {WARRANTY_RESETS}")
+        if self.efc_budget != "none" and self.policy != "cost_aware":
+            # The other policies change volumes after the LP (bid clearing, ID re-opt) or use a
+            # different LP, so a day cap would not be enforced; refuse rather than mislead.
+            raise ValueError("efc_budget is only wired for policy='cost_aware'")
+
+    def make_budget(self) -> EfcBudget | None:
+        if self.efc_budget == "none":
+            return None
+        return EfcBudget(annual_efc=self.warranty_units_per_year, mode=self.efc_budget,
+                         daily_max_efc=self.warranty_daily_max, lambda_max=self.efc_lambda_max,
+                         bank_ref_efc=self.efc_bank_ref, basis=self.warranty_basis, reset=self.warranty_reset)
+
+    def tick_units(self, grid_in_mwh: float, grid_out_mwh: float, energy_mwh: float) -> float:
+        """Warranty units of one settled tick (nameplate = configured energy_mwh in the simulator)."""
+        if self.warranty_basis == "efc":
+            return (grid_in_mwh + grid_out_mwh) / (2.0 * energy_mwh)
+        return grid_out_mwh / energy_mwh
 
 
 @dataclass
@@ -118,6 +182,12 @@ class Simulator:
         # fed back into the agent's visible history or its schedule.
         pf_plan = _perfect_foresight(prices, batt, BatteryState.from_config(batt), cfg.costs)
 
+        # Warranty budget bookkeeping (causal): realised units per delivery day, plus the
+        # locked-but-not-yet-delivered rest of the current day at each gate closure.
+        units_by_day: dict[str, float] = {}
+        scheduled_days: list[str] = []
+        budget_log: list[dict[str, Any]] = []
+
         hist_ml = pd.Series(dtype=float)
         while not clock.done:
             ts = clock.step()
@@ -138,33 +208,61 @@ class Simulator:
                 bias = cfg.forecast_bias
                 if self.scenario.name == "forecast_failure" and bias == 0.0:
                     bias = 80.0
-                fan = _hour_climatology(visible, hours, bias=bias)
+                if cfg.forecast == "rolling90":
+                    hist_fc = visible if self.scenario.history is None else pd.concat(
+                        [_to_berlin_series(self.scenario.history), visible])
+                    q = rolling_hod_quantiles(hist_fc, hours, lookback_days=90)
+                    fan = pd.DataFrame({"p10": q[0.1] + bias, "p50": q[0.5] + bias, "p90": q[0.9] + bias})
+                else:
+                    fan = _hour_climatology(visible, hours, bias=bias)
                 forecasts[str(delivery.date())] = fan
                 if len(hours):
                     start_ml = BatteryState(soc=state_ml.soc)
+                    if cfg.project_soc:
+                        start_ml = _project_soc(plan_ml, ts, batt, state_ml)
                     start_th = BatteryState(soc=state_th.soc)
+                    lp_costs, caps = cfg.costs, {}
+                    if cfg.efc_budget != "none":
+                        budget = cfg.make_budget()
+                        today = str(delivery_day(ts).date())
+                        planned_rest = sum(
+                            cfg.tick_units(dec.charge_mw, dec.discharge_mw, batt.energy_mwh)
+                            for t, dec in plan_ml.items() if t >= ts and str(delivery_day(t).date()) == today
+                        )
+                        for d in scheduled_days:  # replay the budget in delivery order
+                            budget.record(units_by_day.get(d, 0.0) + (planned_rest if d == today else 0.0))
+                        caps = lp_caps(budget, batt.energy_mwh, batt.energy_mwh)
+                        extra = budget.extra_wear_eur_per_mwh()
+                        lp_costs = replace(cfg.costs, degradation_eur_per_mwh=cfg.costs.degradation_eur_per_mwh + extra)
+                        budget_log.append({"delivery_day": str(delivery.date()), "allowance_units": budget.allowance_efc(),
+                                           "extra_wear_eur_per_mwh": extra, "bank_units": budget.bank_before_today(),
+                                           "used_units_to_date": budget.used_efc})
+                        scheduled_days.append(str(delivery.date()))
                     plan_da = solve_day_lp_with_costs(
-                        fan["p50"], batt, start_ml, cfg.costs, dt_h=1.0, note="sim_cost_aware"
+                        fan["p50"], batt, start_ml, lp_costs, dt_h=1.0, note="sim_cost_aware", **caps
                     )
-                    plan_ml = dict(plan_da)
-                    bid_curves = {}
+                    # Keep the locked rest of today (hours >= now); before v0.10.0 the whole plan was
+                    # replaced at 12:00, so the afternoon and evening of every delivery day were never traded.
+                    keep_ml = {k: v for k, v in plan_ml.items() if k >= ts}
+                    plan_ml = {**keep_ml, **plan_da}
+                    bid_curves = {k: v for k, v in bid_curves.items() if k >= ts}
                     pending_delivery_hours = hours
                     if policy == "quantile_bids":
-                        bid_curves = build_curves_for_day(
+                        bid_curves.update(build_curves_for_day(
                             fan["p10"], fan["p50"], fan["p90"], batt.power_mw, cfg.costs
-                        )
+                        ))
                     elif policy == "water_value_bids":
                         wv = water_value_on_path(fan["p50"], batt, start_ml.soc, cfg.costs, dt_h=1.0)
-                        bid_curves = build_water_value_curves_for_day(
+                        bid_curves.update(build_water_value_curves_for_day(
                             fan["p10"], fan["p50"], fan["p90"], wv, batt, cfg.costs
-                        )
+                        ))
                     elif policy == "cvar":
                         scen_paths = historical_day_scenarios(visible, hours, n_days=60)
                         if scen_paths:
-                            plan_ml = solve_day_lp_cvar(
+                            plan_ml = {**keep_ml, **solve_day_lp_cvar(
                                 scen_paths, batt, start_ml, cfg.costs, lam=cfg.cvar_lambda, note="sim_cvar"
-                            )
-                    plan_th = _threshold_day(fan["p50"], batt, start_th)
+                            )}
+                    plan_th = {**{k: v for k, v in plan_th.items() if k >= ts}, **_threshold_day(fan["p50"], batt, start_th)}
                     events.append({
                         "ts": str(ts),
                         "type": "gate_closure",
@@ -179,11 +277,13 @@ class Simulator:
                 day_px = prices.reindex(hours).dropna()
                 if len(day_px) and plan_da:
                     # Realised DA for tomorrow is public at this tick; not lookahead.
+                    soc_id = _project_soc(plan_ml, ts, batt, state_ml).soc if cfg.project_soc else state_ml.soc
                     out = reoptimize_after_da(
-                        plan_da, day_px, batt, state_ml.soc, IntradayLayerConfig(da_costs=cfg.costs)
+                        plan_da, day_px, batt, soc_id, IntradayLayerConfig(da_costs=cfg.costs)
                     )
                     phys = out["physical_actions"]
-                    plan_ml = {}
+                    new_hours = set(hours)
+                    plan_ml = {k: v for k, v in plan_ml.items() if k not in new_hours}
                     for _, row in phys.iterrows():
                         plan_ml[pd.Timestamp(row["ts"])] = Decision(
                             charge_mw=float(row["charge_mw"]),
@@ -200,7 +300,7 @@ class Simulator:
             # Settlement at delivery ticks uses the realised (possibly NaN) price.
             def _act(plan, st, *, count_cycles=True):
                 dec = plan.get(ts) or Decision()
-                ch, dh = float(dec.charge_mw), float(dec.discharge_mw)
+                ch, dh = _net_decision(dec.charge_mw, dec.discharge_mw)
                 if not np.isfinite(raw_px):
                     events.append({"ts": str(ts), "type": "data_outage", "action": "hold"})
                     ch, dh = 0.0, 0.0
@@ -229,6 +329,9 @@ class Simulator:
                 ch_b, dh_b = bid_curves[ts].accepted_volume(float(raw_px))
                 plan_ml[ts] = Decision(charge_mw=ch_b, discharge_mw=dh_b, note="sim_bid_clear")
             state_ml, gin_m, gout_m, ch_m, dh_m = _act(plan_ml, state_ml, count_cycles=True)
+            if cfg.efc_budget != "none" and (gin_m or gout_m):
+                dkey = str(delivery_day(ts).date())
+                units_by_day[dkey] = units_by_day.get(dkey, 0.0) + cfg.tick_units(gin_m, gout_m, batt.energy_mwh)
             state_th, gin_t, gout_t, ch_t, dh_t = _act(plan_th, state_th, count_cycles=False)
             if np.isfinite(raw_px):
                 # Running net equity for the kill switch (fee+slip+deg on this tick).
@@ -240,9 +343,8 @@ class Simulator:
                 risk.update_equity(float(risk._cash))
             dec_pf = pf_plan.get(ts) or Decision()
             if np.isfinite(raw_px) and not risk.killed:
-                state_pf, gin_p, gout_p = apply_dispatch(
-                    batt, state_pf, charge_mw=dec_pf.charge_mw, discharge_mw=dec_pf.discharge_mw, dt_h=1.0
-                )
+                ch_p, dh_p = _net_decision(dec_pf.charge_mw, dec_pf.discharge_mw)
+                state_pf, gin_p, gout_p = apply_dispatch(batt, state_pf, charge_mw=ch_p, discharge_mw=dh_p, dt_h=1.0)
             else:
                 gin_p = gout_p = 0.0
 
@@ -314,6 +416,18 @@ class Simulator:
             "gate_closure": "12:00 Europe/Berlin on D-1; no lookahead into delivery-day prices",
             "policy": policy,
             "cvar_lambda": cfg.cvar_lambda if policy == "cvar" else None,
+            "forecast": cfg.forecast,
+            "project_soc": cfg.project_soc,
+            "warranty_budget": None if cfg.efc_budget == "none" else {
+                "mode": cfg.efc_budget, "basis": cfg.warranty_basis, "reset": cfg.warranty_reset,
+                "units_per_year_assumed": cfg.warranty_units_per_year, "daily_max_assumed": cfg.warranty_daily_max,
+                "lambda_max": cfg.efc_lambda_max if cfg.efc_budget == "shadow" else None,
+                "base_wear_eur_per_mwh": cfg.costs.degradation_eur_per_mwh,
+                "scheduled_days": len(scheduled_days),
+                "units_used": float(sum(units_by_day.get(d, 0.0) for d in scheduled_days)),
+                "units_by_day": {d: units_by_day.get(d, 0.0) for d in scheduled_days},
+                "allocation": budget_log,
+            },
             "costs": cfg.costs.to_dict(),
             "battery": asdict(batt),
             "risk": {
@@ -383,7 +497,8 @@ def _perfect_foresight(
         plan.update(part)
         # Advance oracle SoC on realised dispatch so the next day starts consistently
         for ts, dec in part.items():
-            st, _, _ = apply_dispatch(battery, st, charge_mw=dec.charge_mw, discharge_mw=dec.discharge_mw, dt_h=1.0)
+            ch, dh = _net_decision(dec.charge_mw, dec.discharge_mw)
+            st, _, _ = apply_dispatch(battery, st, charge_mw=ch, discharge_mw=dh, dt_h=1.0)
     return plan
 
 

@@ -1,0 +1,946 @@
+{
+  "paper_trading_only": true,
+  "windows": {
+    "W1": [
+      "2023-11-01",
+      "2024-10-30"
+    ],
+    "W2": [
+      "2024-11-01",
+      "2025-10-30"
+    ],
+    "W3": [
+      "2025-11-01",
+      "2026-10-30"
+    ]
+  },
+  "policy": "locked cost-aware LP on causal 90-day hour-of-day climatology P50, settled at realised DA",
+  "cash_definition": "market cash net of sourced fee (0.015 \u20ac/MWh) and slippage (0); wear not deducted",
+  "physics_wear_addend_eur_per_mwh_side": 1.63,
+  "assumed": {
+    "annual_budget_units": 365.0,
+    "daily_max_units": 2.0,
+    "bank_ref": 30.0,
+    "shadow_lambda_max": 5.0,
+    "bases": {
+      "efc": "(grid_in + grid_out) / (2 x current usable energy)",
+      "nameplate_discharge": "grid_out / nameplate energy (2 MWh)"
+    },
+    "annual_reset": "at each 1 Nov anniversary (commissioning 2023-11-01); windows end 30 Oct, so 31 Oct is not traded",
+    "contract_forms": "stylised, not a specific vendor warranty",
+    "fade_model": "base (50 % cycle share), linear in current-capacity EFC and time, EoL 80 %",
+    "discount_rate_real": 0.07,
+    "horizon_years": 15
+  },
+  "part_a_lifecycle": {
+    "bank|efc": {
+      "policy": "bank",
+      "basis": "efc",
+      "cash_by_soh": {
+        "1.0": 66197.64819962745,
+        "0.9": 59939.39682162727,
+        "0.8": 53677.597311553385,
+        "0.7": 47414.691019231635
+      },
+      "efc_now_by_soh": {
+        "1.0": 364.0000000000007,
+        "0.9": 364.00000000000057,
+        "0.8": 364.00000000000057,
+        "0.7": 364.00000000000045
+      },
+      "nameplate_discharge_by_soh": {
+        "1.0": 345.5703022339035,
+        "0.9": 311.01327201051294,
+        "0.8": 276.4562417871226,
+        "0.7": 241.8992115637322
+      },
+      "npv_eur": 559214.9199270642,
+      "npv_share25": 559184.934538627,
+      "npv_share75": 559244.9053155017,
+      "soh_end": 0.8002739726027396,
+      "first_year_below_eol": null,
+      "efc_total_15y": 5460.00000000001,
+      "years": [
+        {
+          "year": 1,
+          "soh_start": 1.0,
+          "cash_eur": 66197.64819962745,
+          "efc": 364.0000000000007
+        },
+        {
+          "year": 2,
+          "soh_start": 0.9866849315068492,
+          "cash_eur": 65364.357742173175,
+          "efc": 364.0000000000007
+        },
+        {
+          "year": 3,
+          "soh_start": 0.9733698630136987,
+          "cash_eur": 64531.06728471891,
+          "efc": 364.0000000000006
+        },
+        {
+          "year": 4,
+          "soh_start": 0.9600547945205479,
+          "cash_eur": 63697.776827264635,
+          "efc": 364.0000000000006
+        },
+        {
+          "year": 5,
+          "soh_start": 0.9467397260273973,
+          "cash_eur": 62864.48636981037,
+          "efc": 364.0000000000006
+        },
+        {
+          "year": 6,
+          "soh_start": 0.9334246575342465,
+          "cash_eur": 62031.195912356096,
+          "efc": 364.0000000000006
+        },
+        {
+          "year": 7,
+          "soh_start": 0.9201095890410957,
+          "cash_eur": 61197.90545490182,
+          "efc": 364.00000000000057
+        },
+        {
+          "year": 8,
+          "soh_start": 0.9067945205479452,
+          "cash_eur": 60364.614997447556,
+          "efc": 364.00000000000057
+        },
+        {
+          "year": 9,
+          "soh_start": 0.8934794520547944,
+          "cash_eur": 59531.09318234025,
+          "efc": 364.00000000000057
+        },
+        {
+          "year": 10,
+          "soh_start": 0.8801643835616438,
+          "cash_eur": 58697.33028867015,
+          "efc": 364.00000000000057
+        },
+        {
+          "year": 11,
+          "soh_start": 0.866849315068493,
+          "cash_eur": 57863.56739500003,
+          "efc": 364.00000000000057
+        },
+        {
+          "year": 12,
+          "soh_start": 0.8535342465753424,
+          "cash_eur": 57029.80450132992,
+          "efc": 364.00000000000057
+        },
+        {
+          "year": 13,
+          "soh_start": 0.8402191780821917,
+          "cash_eur": 56196.041607659805,
+          "efc": 364.00000000000057
+        },
+        {
+          "year": 14,
+          "soh_start": 0.8269041095890409,
+          "cash_eur": 55362.27871398969,
+          "efc": 364.00000000000057
+        },
+        {
+          "year": 15,
+          "soh_start": 0.8135890410958904,
+          "cash_eur": 54528.51582031958,
+          "efc": 364.00000000000057
+        }
+      ]
+    },
+    "bank|nameplate_discharge": {
+      "policy": "bank",
+      "basis": "nameplate_discharge",
+      "cash_by_soh": {
+        "1.0": 67017.13041315784,
+        "0.9": 62855.09757192523,
+        "0.8": 58291.24939713291,
+        "0.7": 52467.9021310457
+      },
+      "efc_now_by_soh": {
+        "1.0": 383.42520775623194,
+        "0.9": 426.05432440751065,
+        "0.8": 479.34072022160535,
+        "0.7": 535.0044672536601
+      },
+      "nameplate_discharge_by_soh": {
+        "1.0": 363.99999999999926,
+        "0.9": 364.00000000000057,
+        "0.8": 363.999999999999,
+        "0.7": 355.4677499999997
+      },
+      "npv_eur": 578917.1507328324,
+      "npv_share25": 579845.9035274793,
+      "npv_share75": 577931.6391051426,
+      "soh_end": 0.7826034694728111,
+      "first_year_below_eol": 14,
+      "efc_total_15y": 6427.460046363593,
+      "years": [
+        {
+          "year": 1,
+          "soh_start": 1.0,
+          "cash_eur": 67017.13041315784,
+          "efc": 383.42520775623194
+        },
+        {
+          "year": 2,
+          "soh_start": 0.986330133191667,
+          "cash_eur": 66448.18606724226,
+          "efc": 389.25255122403064
+        },
+        {
+          "year": 3,
+          "soh_start": 0.9725538308862053,
+          "cash_eur": 65874.81184098146,
+          "efc": 395.12526720405873
+        },
+        {
+          "year": 4,
+          "soh_start": 0.9586702643619301,
+          "cash_eur": 65296.97324270675,
+          "efc": 401.04370897304983
+        },
+        {
+          "year": 5,
+          "soh_start": 0.9446785984446143,
+          "cash_eur": 64714.635512192515,
+          "efc": 407.00823255839964
+        },
+        {
+          "year": 6,
+          "soh_start": 0.9305779914572462,
+          "cash_eur": 64127.76361856511,
+          "efc": 413.01919675958317
+        },
+        {
+          "year": 7,
+          "soh_start": 0.9163675951693999,
+          "cash_eur": 63536.32225819566,
+          "efc": 419.0769631697381
+        },
+        {
+          "year": 8,
+          "soh_start": 0.9020465547462084,
+          "cash_eur": 62940.27585257623,
+          "efc": 425.1818961974172
+        },
+        {
+          "year": 9,
+          "soh_start": 0.8876140086969405,
+          "cash_eur": 62289.81973391061,
+          "efc": 432.6543727587583
+        },
+        {
+          "year": 10,
+          "soh_start": 0.8730449790575111,
+          "cash_eur": 61624.91134062656,
+          "efc": 440.41768355869743
+        },
+        {
+          "year": 11,
+          "soh_start": 0.8583341537870326,
+          "cash_eur": 60953.53161002294,
+          "efc": 448.2565521398445
+        },
+        {
+          "year": 12,
+          "soh_start": 0.8434801528347067,
+          "cash_eur": 60275.61755867658,
+          "efc": 456.17171388153025
+        },
+        {
+          "year": 13,
+          "soh_start": 0.8284815827181491,
+          "cash_eur": 59591.10559016712,
+          "efc": 464.16391132029366
+        },
+        {
+          "year": 14,
+          "soh_start": 0.8133370363926642,
+          "cash_eur": 58899.9314891109,
+          "efc": 472.2338942195405
+        },
+        {
+          "year": 15,
+          "soh_start": 0.7980450931192481,
+          "cash_eur": 58177.40838073809,
+          "efc": 480.4288946424193
+        }
+      ]
+    },
+    "shadow_5|efc": {
+      "policy": "shadow_5",
+      "basis": "efc",
+      "cash_by_soh": {
+        "1.0": 67261.37715160951,
+        "0.9": 60880.4634154257,
+        "0.8": 54460.480082400594,
+        "0.7": 48136.102653769
+      },
+      "efc_now_by_soh": {
+        "1.0": 363.7849809556792,
+        "0.9": 363.8849661434292,
+        "0.8": 364.0000000000014,
+        "0.7": 364.00000000000136
+      },
+      "nameplate_discharge_by_soh": {
+        "1.0": 345.3663025624184,
+        "0.9": 310.91504730617646,
+        "0.8": 276.4562417871233,
+        "0.7": 241.89921156373276
+      },
+      "npv_eur": 568008.8692596817,
+      "npv_share25": 567973.2118951752,
+      "npv_share75": 568044.5293657075,
+      "soh_end": 0.8003064619896503,
+      "first_year_below_eol": null,
+      "efc_total_15y": 5458.221206066648,
+      "years": [
+        {
+          "year": 1,
+          "soh_start": 1.0,
+          "cash_eur": 67261.37715160951,
+          "efc": 363.7849809556792
+        },
+        {
+          "year": 2,
+          "soh_start": 0.98668885879533,
+          "cash_eur": 66412.0047140379,
+          "efc": 363.79829012520435
+        },
+        {
+          "year": 3,
+          "soh_start": 0.9733774745008058,
+          "cash_eur": 65562.6167651124,
+          "efc": 363.81159953778337
+        },
+        {
+          "year": 4,
+          "soh_start": 0.9600658471119878,
+          "cash_eur": 64713.2133045497,
+          "efc": 363.82490919342064
+        },
+        {
+          "year": 5,
+          "soh_start": 0.9467539766244368,
+          "cash_eur": 63863.79433206656,
+          "efc": 363.83821909212065
+        },
+        {
+          "year": 6,
+          "soh_start": 0.9334418630337131,
+          "cash_eur": 63014.359847379674,
+          "efc": 363.85152923388785
+        },
+        {
+          "year": 7,
+          "soh_start": 0.9201295063353772,
+          "cash_eur": 62164.90985020577,
+          "efc": 363.86483961872665
+        },
+        {
+          "year": 8,
+          "soh_start": 0.9068169065249896,
+          "cash_eur": 61315.44434026157,
+          "efc": 363.87815024664144
+        },
+        {
+          "year": 9,
+          "soh_start": 0.8935040635981103,
+          "cash_eur": 60463.42538110047,
+          "efc": 363.89243866959276
+        },
+        {
+          "year": 10,
+          "soh_start": 0.8801909596954693,
+          "cash_eur": 59608.72632944261,
+          "efc": 363.9077532464415
+        },
+        {
+          "year": 11,
+          "soh_start": 0.8668775760745298,
+          "cash_eur": 58754.009319916586,
+          "efc": 363.9230681450609
+        },
+        {
+          "year": 12,
+          "soh_start": 0.8535639127294145,
+          "cash_eur": 57899.27435214511,
+          "efc": 363.9383833654578
+        },
+        {
+          "year": 13,
+          "soh_start": 0.8402499696542464,
+          "cash_eur": 57044.52142575087,
+          "efc": 363.953698907639
+        },
+        {
+          "year": 14,
+          "soh_start": 0.8269357468431479,
+          "cash_eur": 56189.75054035652,
+          "efc": 363.9690147716112
+        },
+        {
+          "year": 15,
+          "soh_start": 0.8136212442902417,
+          "cash_eur": 55334.961695584745,
+          "efc": 363.98433095738125
+        }
+      ]
+    },
+    "shadow_5|nameplate_discharge": {
+      "policy": "shadow_5",
+      "basis": "nameplate_discharge",
+      "cash_by_soh": {
+        "1.0": 68197.18093670357,
+        "0.9": 63528.98241515237,
+        "0.8": 58073.89108646121,
+        "0.7": 52133.36109757617
+      },
+      "efc_now_by_soh": {
+        "1.0": 380.4897714681437,
+        "0.9": 416.17174746075807,
+        "0.8": 459.01038651315775,
+        "0.7": 502.0653185595568
+      },
+      "nameplate_discharge_by_soh": {
+        "1.0": 361.2149999999997,
+        "0.9": 355.5615000000009,
+        "0.8": 348.56925,
+        "0.7": 333.59199999999987
+      },
+      "npv_eur": 585649.7622053286,
+      "npv_share25": 586549.2349491917,
+      "npv_share75": 584717.6671212645,
+      "soh_end": 0.7856596425465728,
+      "first_year_below_eol": 15,
+      "efc_total_15y": 6260.134570575139,
+      "years": [
+        {
+          "year": 1,
+          "soh_start": 1.0,
+          "cash_eur": 68197.18093670357,
+          "efc": 380.4897714681437
+        },
+        {
+          "year": 2,
+          "soh_start": 0.9863837484663353,
+          "cash_eur": 67561.54728391835,
+          "efc": 385.34831907148
+        },
+        {
+          "year": 3,
+          "soh_start": 0.9726787563371758,
+          "cash_eur": 66921.77104396622,
+          "efc": 390.2385310727963
+        },
+        {
+          "year": 4,
+          "soh_start": 0.9588844452673531,
+          "cash_eur": 66277.82521854657,
+          "efc": 395.160613837077
+        },
+        {
+          "year": 5,
+          "soh_start": 0.9450002331424749,
+          "cash_eur": 65629.68263340398,
+          "efc": 400.1147750742397
+        },
+        {
+          "year": 6,
+          "soh_start": 0.931025534054361,
+          "cash_eur": 64977.31593718141,
+          "efc": 405.1012238479006
+        },
+        {
+          "year": 7,
+          "soh_start": 0.9169597582763171,
+          "cash_eur": 64320.69760026607,
+          "efc": 410.1201705841972
+        },
+        {
+          "year": 8,
+          "soh_start": 0.9028023122382496,
+          "cash_eur": 63659.79991362758,
+          "efc": 415.17182708066775
+        },
+        {
+          "year": 9,
+          "soh_start": 0.8885525985016164,
+          "cash_eur": 62904.516208653586,
+          "efc": 421.0756584695296
+        },
+        {
+          "year": 10,
+          "soh_start": 0.8741950522282004,
+          "cash_eur": 62121.298946879644,
+          "efc": 427.22623589437956
+        },
+        {
+          "year": 11,
+          "soh_start": 0.8597251666410884,
+          "cash_eur": 61331.95347294557,
+          "efc": 433.42493795233764
+        },
+        {
+          "year": 12,
+          "soh_start": 0.8451420627515479,
+          "cash_eur": 60536.431837213226,
+          "efc": 439.6721411902144
+        },
+        {
+          "year": 13,
+          "soh_start": 0.8304448546932792,
+          "cash_eur": 59734.68571486691,
+          "efc": 445.9682251010763
+        },
+        {
+          "year": 14,
+          "soh_start": 0.815632649668602,
+          "cash_eur": 58926.66640297779,
+          "efc": 452.31357214729917
+        },
+        {
+          "year": 15,
+          "soh_start": 0.8007045478942222,
+          "cash_eur": 58112.3248175454,
+          "efc": 458.7085677838007
+        }
+      ]
+    }
+  },
+  "part_a_reproduces_v080": {
+    "bank": true,
+    "shadow_5": true
+  },
+  "part_a_y1_daily_cash_nameplate_minus_efc": {
+    "bank": {
+      "n_days": 364,
+      "mean_diff": 2.2513247624460977,
+      "ci_low": 1.302838950325835,
+      "ci_high": 3.1487806183192353,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "shadow_5": {
+      "n_days": 364,
+      "mean_diff": 2.570889519489168,
+      "ci_low": 1.3632775089194926,
+      "ci_high": 3.9955690036862004,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    }
+  },
+  "part_b_path": {
+    "bank|none|efc": {
+      "policy": "bank",
+      "reset": "none",
+      "basis": "efc",
+      "years": [
+        {
+          "year": 1,
+          "window": "W1",
+          "soh_start": 1.0,
+          "cash_eur": 43727.00793046545,
+          "efc_now": 365.00000000000006,
+          "nameplate_discharge": 346.5190538764784,
+          "binding_days": 348
+        },
+        {
+          "year": 2,
+          "window": "W2",
+          "soh_start": 0.9866666666666666,
+          "cash_eur": 54265.62440969269,
+          "efc_now": 364.0,
+          "nameplate_discharge": 340.7409899255365,
+          "binding_days": 364
+        },
+        {
+          "year": 3,
+          "window": "W3",
+          "soh_start": 0.973351598173516,
+          "cash_eur": 64511.83713610012,
+          "efc_now": 363.9999999999975,
+          "nameplate_discharge": 336.1426896357209,
+          "binding_days": 274
+        }
+      ],
+      "cash_3y_eur": 162504.46947625824,
+      "pv_3y_eur": 140924.93621371753,
+      "soh_after_3y": 0.9600365296803653,
+      "efc_now_3y": 1092.9999999999975,
+      "nameplate_discharge_3y": 1023.4027334377358,
+      "own_units_max_per_year": 365.00000000000006,
+      "meets_own_warranty_every_year": true
+    },
+    "bank|none|nameplate_discharge": {
+      "policy": "bank",
+      "reset": "none",
+      "basis": "nameplate_discharge",
+      "years": [
+        {
+          "year": 1,
+          "window": "W1",
+          "soh_start": 1.0,
+          "cash_eur": 44668.84692839334,
+          "efc_now": 384.47922437673117,
+          "nameplate_discharge": 364.9999999999999,
+          "binding_days": 345
+        },
+        {
+          "year": 2,
+          "window": "W2",
+          "soh_start": 0.9863108817465437,
+          "cash_eur": 55747.010510029315,
+          "efc_now": 388.9869380555887,
+          "nameplate_discharge": 364.0,
+          "binding_days": 364
+        },
+        {
+          "year": 3,
+          "window": "W3",
+          "soh_start": 0.972539430823154,
+          "cash_eur": 65753.87960977068,
+          "efc_now": 394.49511012295534,
+          "nameplate_discharge": 364.00000000000057,
+          "binding_days": 256
+        }
+      ],
+      "cash_3y_eur": 166169.73704819335,
+      "pv_3y_eur": 144112.93620209215,
+      "soh_after_3y": 0.9586673740172552,
+      "efc_now_3y": 1167.9612725552752,
+      "nameplate_discharge_3y": 1093.0000000000005,
+      "own_units_max_per_year": 364.9999999999999,
+      "meets_own_warranty_every_year": true
+    },
+    "bank|annual|efc": {
+      "policy": "bank",
+      "reset": "annual",
+      "basis": "efc",
+      "years": [
+        {
+          "year": 1,
+          "window": "W1",
+          "soh_start": 1.0,
+          "cash_eur": 43727.00793046545,
+          "efc_now": 365.00000000000006,
+          "nameplate_discharge": 346.5190538764784,
+          "binding_days": 348
+        },
+        {
+          "year": 2,
+          "window": "W2",
+          "soh_start": 0.9866666666666666,
+          "cash_eur": 54265.62440969269,
+          "efc_now": 364.0,
+          "nameplate_discharge": 340.7409899255365,
+          "binding_days": 364
+        },
+        {
+          "year": 3,
+          "window": "W3",
+          "soh_start": 0.973351598173516,
+          "cash_eur": 64511.83713610031,
+          "efc_now": 364.0000000000002,
+          "nameplate_discharge": 336.14268963572346,
+          "binding_days": 274
+        }
+      ],
+      "cash_3y_eur": 162504.46947625844,
+      "pv_3y_eur": 140924.93621371768,
+      "soh_after_3y": 0.9600365296803652,
+      "efc_now_3y": 1093.0000000000002,
+      "nameplate_discharge_3y": 1023.4027334377383,
+      "own_units_max_per_year": 365.00000000000006,
+      "meets_own_warranty_every_year": true
+    },
+    "bank|annual|nameplate_discharge": {
+      "policy": "bank",
+      "reset": "annual",
+      "basis": "nameplate_discharge",
+      "years": [
+        {
+          "year": 1,
+          "window": "W1",
+          "soh_start": 1.0,
+          "cash_eur": 44668.84692839334,
+          "efc_now": 384.47922437673117,
+          "nameplate_discharge": 364.9999999999999,
+          "binding_days": 345
+        },
+        {
+          "year": 2,
+          "window": "W2",
+          "soh_start": 0.9863108817465437,
+          "cash_eur": 55747.010510029315,
+          "efc_now": 388.9869380555887,
+          "nameplate_discharge": 364.0,
+          "binding_days": 364
+        },
+        {
+          "year": 3,
+          "window": "W3",
+          "soh_start": 0.972539430823154,
+          "cash_eur": 65753.87960977029,
+          "efc_now": 394.4951101229535,
+          "nameplate_discharge": 363.99999999999886,
+          "binding_days": 256
+        }
+      ],
+      "cash_3y_eur": 166169.73704819294,
+      "pv_3y_eur": 144112.9362020918,
+      "soh_after_3y": 0.9586673740172552,
+      "efc_now_3y": 1167.9612725552734,
+      "nameplate_discharge_3y": 1092.9999999999986,
+      "own_units_max_per_year": 364.9999999999999,
+      "meets_own_warranty_every_year": true
+    },
+    "shadow_5|none|efc": {
+      "policy": "shadow_5",
+      "reset": "none",
+      "basis": "efc",
+      "years": [
+        {
+          "year": 1,
+          "window": "W1",
+          "soh_start": 1.0,
+          "cash_eur": 43852.11643251655,
+          "efc_now": 365.00000000000034,
+          "nameplate_discharge": 346.51905387647867,
+          "binding_days": 289
+        },
+        {
+          "year": 2,
+          "window": "W2",
+          "soh_start": 0.9866666666666666,
+          "cash_eur": 54501.69199046318,
+          "efc_now": 363.99999999999693,
+          "nameplate_discharge": 340.7409899255336,
+          "binding_days": 240
+        },
+        {
+          "year": 3,
+          "window": "W3",
+          "soh_start": 0.973351598173516,
+          "cash_eur": 65534.86873775428,
+          "efc_now": 363.65785573931913,
+          "nameplate_discharge": 335.82673004223784,
+          "binding_days": 103
+        }
+      ],
+      "cash_3y_eur": 163888.67716073402,
+      "pv_3y_eur": 142083.14913936742,
+      "soh_after_3y": 0.9600427788906061,
+      "efc_now_3y": 1092.6578557393163,
+      "nameplate_discharge_3y": 1023.08677384425,
+      "own_units_max_per_year": 365.00000000000034,
+      "meets_own_warranty_every_year": true
+    },
+    "shadow_5|none|nameplate_discharge": {
+      "policy": "shadow_5",
+      "reset": "none",
+      "basis": "nameplate_discharge",
+      "years": [
+        {
+          "year": 1,
+          "window": "W1",
+          "soh_start": 1.0,
+          "cash_eur": 44803.124419944565,
+          "efc_now": 384.4792243767311,
+          "nameplate_discharge": 364.9999999999998,
+          "binding_days": 282
+        },
+        {
+          "year": 2,
+          "window": "W2",
+          "soh_start": 0.9863108817465437,
+          "cash_eur": 56150.275985727174,
+          "efc_now": 388.98693805559117,
+          "nameplate_discharge": 364.0000000000023,
+          "binding_days": 235
+        },
+        {
+          "year": 3,
+          "window": "W3",
+          "soh_start": 0.972539430823154,
+          "cash_eur": 66898.26885424796,
+          "efc_now": 389.9082228831769,
+          "nameplate_discharge": 359.76768656331694,
+          "binding_days": 97
+        }
+      ],
+      "cash_3y_eur": 167851.6692599197,
+      "pv_3y_eur": 145524.81937970384,
+      "soh_after_3y": 0.9587511527796255,
+      "efc_now_3y": 1163.3743853154992,
+      "nameplate_discharge_3y": 1088.7676865633189,
+      "own_units_max_per_year": 364.9999999999998,
+      "meets_own_warranty_every_year": true
+    },
+    "shadow_5|annual|efc": {
+      "policy": "shadow_5",
+      "reset": "annual",
+      "basis": "efc",
+      "years": [
+        {
+          "year": 1,
+          "window": "W1",
+          "soh_start": 1.0,
+          "cash_eur": 43852.11643251655,
+          "efc_now": 365.00000000000034,
+          "nameplate_discharge": 346.51905387647867,
+          "binding_days": 289
+        },
+        {
+          "year": 2,
+          "window": "W2",
+          "soh_start": 0.9866666666666666,
+          "cash_eur": 54501.69199046357,
+          "efc_now": 364.00000000000017,
+          "nameplate_discharge": 340.74098992553667,
+          "binding_days": 240
+        },
+        {
+          "year": 3,
+          "window": "W3",
+          "soh_start": 0.973351598173516,
+          "cash_eur": 65534.8687377538,
+          "efc_now": 363.657855739324,
+          "nameplate_discharge": 335.8267300422424,
+          "binding_days": 103
+        }
+      ],
+      "cash_3y_eur": 163888.67716073393,
+      "pv_3y_eur": 142083.14913936736,
+      "soh_after_3y": 0.960042778890606,
+      "efc_now_3y": 1092.6578557393245,
+      "nameplate_discharge_3y": 1023.0867738442577,
+      "own_units_max_per_year": 365.00000000000034,
+      "meets_own_warranty_every_year": true
+    },
+    "shadow_5|annual|nameplate_discharge": {
+      "policy": "shadow_5",
+      "reset": "annual",
+      "basis": "nameplate_discharge",
+      "years": [
+        {
+          "year": 1,
+          "window": "W1",
+          "soh_start": 1.0,
+          "cash_eur": 44803.124419944565,
+          "efc_now": 384.4792243767311,
+          "nameplate_discharge": 364.9999999999998,
+          "binding_days": 282
+        },
+        {
+          "year": 2,
+          "window": "W2",
+          "soh_start": 0.9863108817465437,
+          "cash_eur": 56150.27598572703,
+          "efc_now": 388.9869380555892,
+          "nameplate_discharge": 364.00000000000045,
+          "binding_days": 235
+        },
+        {
+          "year": 3,
+          "window": "W3",
+          "soh_start": 0.972539430823154,
+          "cash_eur": 66898.26885424783,
+          "efc_now": 389.90822288317503,
+          "nameplate_discharge": 359.76768656331524,
+          "binding_days": 97
+        }
+      ],
+      "cash_3y_eur": 167851.6692599194,
+      "pv_3y_eur": 145524.81937970364,
+      "soh_after_3y": 0.9587511527796256,
+      "efc_now_3y": 1163.3743853154954,
+      "nameplate_discharge_3y": 1088.7676865633152,
+      "own_units_max_per_year": 364.9999999999998,
+      "meets_own_warranty_every_year": true
+    }
+  },
+  "part_b_daily_cash_ci": {
+    "bank|efc|annual_minus_none": {
+      "n_days": 1093,
+      "mean_diff": 1.7368966892990262e-13,
+      "ci_low": 4.1865464028316975e-15,
+      "ci_high": 3.9297563881449537e-13,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "bank|nameplate_discharge|annual_minus_none": {
+      "n_days": 1093,
+      "mean_diff": -3.650876490419691e-13,
+      "ci_low": -9.493319010843454e-13,
+      "ci_high": 0.0,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "bank|none|nameplate_minus_efc": {
+      "n_days": 1093,
+      "mean_diff": 3.3534012552013723,
+      "ci_low": 2.735790716493543,
+      "ci_high": 3.9900285618736873,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "bank|annual|nameplate_minus_efc": {
+      "n_days": 1093,
+      "mean_diff": 3.3534012552008337,
+      "ci_low": 2.7357907164933373,
+      "ci_high": 3.9900285618729554,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "shadow_5|efc|annual_minus_none": {
+      "n_days": 1093,
+      "mean_diff": -6.884398510246533e-14,
+      "ci_low": -9.832370761836745e-13,
+      "ci_high": 7.534171314681059e-13,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "shadow_5|nameplate_discharge|annual_minus_none": {
+      "n_days": 1093,
+      "mean_diff": -2.526489742230607e-13,
+      "ci_low": -5.617877211511622e-13,
+      "ci_high": -2.433917660279794e-14,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "shadow_5|none|nameplate_minus_efc": {
+      "n_days": 1093,
+      "mean_diff": 3.6257933203894646,
+      "ci_low": 2.8404105024523534,
+      "ci_high": 4.445346300872447,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "shadow_5|annual|nameplate_minus_efc": {
+      "n_days": 1093,
+      "mean_diff": 3.6257933203892807,
+      "ci_low": 2.8404105024522224,
+      "ci_high": 4.44534630087244,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    }
+  },
+  "elapsed_s": 56.96705198287964
+}

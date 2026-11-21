@@ -1,0 +1,177 @@
+{
+  "paper_trading_only": true,
+  "no_real_orders": true,
+  "window": [
+    "2025-11-01",
+    "2026-10-30 23:00"
+  ],
+  "warmup_days": 100,
+  "forecast": "rolling 90-day hour-of-day quantiles (causal)",
+  "gate_closure": "12:00 Europe/Berlin D-1",
+  "cash_definition": "market cash net of sourced fee 0.015 \u20ac/MWh; wear not deducted (comparable with the batch backtests)",
+  "assumed": {
+    "warranty_units_per_year": 365,
+    "daily_max_units": 2,
+    "shadow_lambda_max": 5,
+    "bank_ref": 30,
+    "wear_preset_eur_per_mwh": 5.0,
+    "physics_wear_eur_per_mwh": 1.63
+  },
+  "batch_reference": {
+    "addend5_cash_net_fee_eur": 69535,
+    "addend5_after_wear_eur": 60379,
+    "phys_uncapped_cash_eur": 73051,
+    "bank_phys_y1_cash_eur": 66198,
+    "shadow5_phys_y1_cash_eur": 67261,
+    "bank_nameplate_phys_y1_cash_eur": 67017,
+    "source": "packages/forecast/results degradation_sweep.json, warranty_variants.json (SoH 1.0)"
+  },
+  "arms": {
+    "wear5|none": {
+      "wear_eur_per_mwh": 5.0,
+      "budget": "none",
+      "basis": "efc",
+      "market_cash_net_fee_eur": 69302.82928334486,
+      "efc": 455.98766447368416,
+      "discharge_over_nameplate": 432.8437499999999,
+      "max_daily_efc": 1.8023684210526316,
+      "net_after_wear_and_fee_eur": 60183.07599387119,
+      "pf_oracle_gross_eur": 93332.01584127398,
+      "budget_units_used": null,
+      "scheduled_days": null,
+      "killed": true
+    },
+    "wear5|bank": {
+      "wear_eur_per_mwh": 5.0,
+      "budget": "bank",
+      "basis": "efc",
+      "market_cash_net_fee_eur": 66832.36314018496,
+      "efc": 362.28172264542985,
+      "discharge_over_nameplate": 343.94008377135395,
+      "max_daily_efc": 1.8023684210526314,
+      "net_after_wear_and_fee_eur": 59586.728687276365,
+      "pf_oracle_gross_eur": 93332.01584127398,
+      "budget_units_used": 362.28172264542985,
+      "scheduled_days": 363,
+      "killed": true
+    },
+    "wear5|shadow5": {
+      "wear_eur_per_mwh": 5.0,
+      "budget": "shadow",
+      "basis": "efc",
+      "market_cash_net_fee_eur": 65072.393720269516,
+      "efc": 344.96786184210526,
+      "discharge_over_nameplate": 327.51352989487515,
+      "max_daily_efc": 1.8023684210526314,
+      "net_after_wear_and_fee_eur": 58173.03648342742,
+      "pf_oracle_gross_eur": 93332.01584127398,
+      "budget_units_used": 344.9678618421052,
+      "scheduled_days": 363,
+      "killed": true
+    },
+    "phys|none": {
+      "wear_eur_per_mwh": 1.63,
+      "budget": "none",
+      "basis": "efc",
+      "market_cash_net_fee_eur": 72728.35011426592,
+      "efc": 558.908434903047,
+      "discharge_over_nameplate": 530.4899999999998,
+      "max_daily_efc": 1.8023684210526316,
+      "net_after_wear_and_fee_eur": 69084.26711869809,
+      "pf_oracle_gross_eur": 93864.92349106623,
+      "budget_units_used": null,
+      "scheduled_days": null,
+      "killed": true
+    },
+    "phys|bank": {
+      "wear_eur_per_mwh": 1.63,
+      "budget": "bank",
+      "basis": "efc",
+      "market_cash_net_fee_eur": 65813.14766156986,
+      "efc": 363.0000000000006,
+      "discharge_over_nameplate": 344.62155059132783,
+      "max_daily_efc": 1.8023684210526316,
+      "net_after_wear_and_fee_eur": 63446.38766156989,
+      "pf_oracle_gross_eur": 93864.92349106623,
+      "budget_units_used": 363.0000000000007,
+      "scheduled_days": 363,
+      "killed": true
+    },
+    "phys|shadow5": {
+      "wear_eur_per_mwh": 1.63,
+      "budget": "shadow",
+      "basis": "efc",
+      "market_cash_net_fee_eur": 66815.19466297934,
+      "efc": 362.7849809556793,
+      "discharge_over_nameplate": 344.4175509198429,
+      "max_daily_efc": 1.8023684210526314,
+      "net_after_wear_and_fee_eur": 64449.83658714833,
+      "pf_oracle_gross_eur": 93864.92349106623,
+      "budget_units_used": 362.78498095567926,
+      "scheduled_days": 363,
+      "killed": true
+    },
+    "phys|bank|nameplate": {
+      "wear_eur_per_mwh": 1.63,
+      "budget": "bank",
+      "basis": "nameplate_discharge",
+      "market_cash_net_fee_eur": 66601.55712278387,
+      "efc": 382.3711911357333,
+      "discharge_over_nameplate": 362.99999999999926,
+      "max_daily_efc": 1.8023684210526316,
+      "net_after_wear_and_fee_eur": 64108.496956578885,
+      "pf_oracle_gross_eur": 93864.92349106623,
+      "budget_units_used": 362.99999999999926,
+      "scheduled_days": 363,
+      "killed": true
+    }
+  },
+  "daily_cash_ci": {
+    "wear5|bank minus wear5|none": {
+      "n_days": 364,
+      "mean_diff": -6.7869948987909785,
+      "ci_low": -11.498843045636868,
+      "ci_high": -2.7133708941234054,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "wear5|shadow5 minus wear5|bank": {
+      "n_days": 364,
+      "mean_diff": -4.835080823943512,
+      "ci_low": -8.899733650074415,
+      "ci_high": -1.0687382948940247,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "phys|bank minus wear5|none": {
+      "n_days": 364,
+      "mean_diff": -9.587037422458772,
+      "ci_low": -15.064786879485727,
+      "ci_high": -2.2725048536200556,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "phys|shadow5 minus phys|bank": {
+      "n_days": 364,
+      "mean_diff": 2.7528763774984886,
+      "ci_low": -2.1267113143339893,
+      "ci_high": 6.210642662846284,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "phys|bank|nameplate minus phys|bank": {
+      "n_days": 364,
+      "mean_diff": 2.1659600582802003,
+      "ci_low": 1.2613466029060398,
+      "ci_high": 2.872847289071472,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    }
+  },
+  "elapsed_s": 96.66951370239258
+}

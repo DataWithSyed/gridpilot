@@ -20,6 +20,8 @@ class Scenario:
     seed: int | None = None
     attribution: str = ""
     notes: tuple[str, ...] = field(default_factory=tuple)
+    # Prices before the traded window: visible to the forecaster only, never traded or settled.
+    history: pd.Series | None = None
 
     def to_meta(self) -> dict:
         return {
@@ -33,6 +35,7 @@ class Scenario:
             "start": str(self.prices.index[0]) if len(self.prices) else None,
             "end": str(self.prices.index[-1]) if len(self.prices) else None,
             "synthetic": self.kind == "synthetic",
+            "warmup_history_hours": int(len(self.history)) if self.history is not None else 0,
         }
 
 
@@ -144,10 +147,16 @@ def scenario_historical(
     start: str = "2026-01-05",
     end: str = "2026-01-11 23:00",
     name: str = "historical",
+    warmup_days: int = 0,
 ) -> Scenario:
     px = load_historical_window(cache, start, end)
     if px.empty:
         raise FileNotFoundError(f"no prices in {cache} for {start}–{end}")
+    history = None
+    if warmup_days > 0:
+        w0 = (pd.Timestamp(start, tz="Europe/Berlin") - pd.Timedelta(days=int(warmup_days))).strftime("%Y-%m-%d %H:%M")
+        history = load_historical_window(cache, w0, start)
+        history = history[history.index < px.index[0]]
     return Scenario(
         name=name,
         kind="energy_charts",
@@ -155,6 +164,7 @@ def scenario_historical(
         description=f"Energy-Charts DE-LU day-ahead replay {start} → {end}.",
         attribution="Energy-Charts / SMARD — CC BY 4.0",
         notes=("Historical public prices only. Paper replay; not a live feed.",),
+        history=history,
     )
 
 

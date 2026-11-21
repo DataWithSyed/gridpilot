@@ -127,6 +127,20 @@ class EfcBudget:
 
     EFC uses the gridpilot convention (grid_in + grid_out) / (2 * energy_mwh).
     ``daily_max_efc``, ``lambda_max`` and ``bank_ref_efc`` are ASSUMED.
+
+    Warranty variants (v0.10.0, stylised contract forms, ASSUMED):
+
+    * ``basis="efc"`` (default): units are EFC of the *current* usable energy,
+      (grid_in + grid_out) / (2 * energy_now). A faded battery uses a unit faster.
+    * ``basis="nameplate_discharge"``: units are discharged energy over the
+      *nameplate* energy, grid_out / energy_nameplate (a throughput warranty in
+      MWh delivered). It ignores charging losses and does not shrink with SoH.
+    * ``reset="none"`` (default): one cumulative bank over the whole life.
+    * ``reset="annual"``: the allowance is per warranty year; the bank (and any
+      unused allowance) is cleared every ``days_per_year`` recorded days.
+
+    Use :func:`warranty_units` to measure a day and :func:`lp_caps` to turn the
+    allowance into the LP constraint. Defaults reproduce v0.8.0/v0.9.0 exactly.
     """
 
     annual_efc: float = 365.0
@@ -137,10 +151,18 @@ class EfcBudget:
     bank_ref_efc: float = 30.0
     used_efc: float = 0.0
     n_days: int = 0
+    basis: str = "efc"
+    reset: str = "none"
+    year_used_efc: float = 0.0
+    year_n_days: int = 0
 
     def __post_init__(self) -> None:
         if self.mode not in BUDGET_MODES:
             raise ValueError(f"mode must be one of {BUDGET_MODES}")
+        if self.basis not in WARRANTY_BASES:
+            raise ValueError(f"basis must be one of {WARRANTY_BASES}")
+        if self.reset not in WARRANTY_RESETS:
+            raise ValueError(f"reset must be one of {WARRANTY_RESETS}")
         if self.annual_efc < 0 or self.daily_max_efc <= 0 or self.bank_ref_efc <= 0:
             raise ValueError("annual_efc >= 0, daily_max_efc > 0 and bank_ref_efc > 0 required")
 
@@ -149,6 +171,8 @@ class EfcBudget:
         return self.annual_efc / self.days_per_year
 
     def bank_before_today(self) -> float:
+        if self.reset == "annual":
+            return max(0.0, self.per_day * self.year_n_days - self.year_used_efc)
         return max(0.0, self.per_day * self.n_days - self.used_efc)
 
     def allowance_efc(self) -> float:
@@ -163,5 +187,43 @@ class EfcBudget:
         return float(self.lambda_max * min(1.0, max(0.0, frac)))
 
     def record(self, efc_used: float) -> None:
-        self.used_efc += max(0.0, float(efc_used))
+        e = max(0.0, float(efc_used))
+        self.used_efc += e
         self.n_days += 1
+        self.year_used_efc += e
+        self.year_n_days += 1
+        if self.reset == "annual" and self.year_n_days >= int(round(self.days_per_year)):
+            self.start_warranty_year()
+
+    def start_warranty_year(self) -> None:
+        """Clear the current warranty year's bank (called at an anniversary).
+
+        With ``reset="annual"`` this happens automatically every ``days_per_year``
+        recorded days; call it explicitly when anniversaries fall on known dates.
+        It does nothing to the cumulative bank used by ``reset="none"``.
+        """
+        self.year_used_efc, self.year_n_days = 0.0, 0
+
+
+WARRANTY_BASES = ("efc", "nameplate_discharge")
+WARRANTY_RESETS = ("none", "annual")
+
+
+def warranty_units(grid_in_mwh: float, grid_out_mwh: float, energy_now_mwh: float,
+                   nameplate_mwh: float | None = None, basis: str = "efc") -> float:
+    """Warranty units used by one day of trading (see ``EfcBudget`` for the bases)."""
+    if basis == "efc":
+        return float(grid_in_mwh + grid_out_mwh) / (2.0 * float(energy_now_mwh))
+    if basis == "nameplate_discharge":
+        return float(grid_out_mwh) / float(nameplate_mwh if nameplate_mwh is not None else energy_now_mwh)
+    raise ValueError(f"basis must be one of {WARRANTY_BASES}")
+
+
+def lp_caps(budget: "EfcBudget | None", energy_now_mwh: float, nameplate_mwh: float | None = None) -> dict:
+    """LP keyword arguments for today's allowance: ``max_throughput_mwh`` or ``max_discharge_mwh``."""
+    if budget is None:
+        return {}
+    a = budget.allowance_efc()
+    if budget.basis == "efc":
+        return {"max_throughput_mwh": a * 2.0 * float(energy_now_mwh)}
+    return {"max_discharge_mwh": a * float(nameplate_mwh if nameplate_mwh is not None else energy_now_mwh)}

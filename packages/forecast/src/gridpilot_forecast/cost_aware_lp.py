@@ -57,6 +57,7 @@ def solve_day_lp_with_costs(
     throughput_penalty: float = 0.0,
     terminal_value_eur_mwh: float = 0.0,
     max_throughput_mwh: float | None = None,
+    max_discharge_mwh: float | None = None,
 ) -> dict[pd.Timestamp, Decision]:
     """Daily LP with buy/sell worsened by fee + slippage + degradation.
 
@@ -74,6 +75,9 @@ def solve_day_lp_with_costs(
     grid_out_t) <= max_throughput_mwh`` (a warranty EFC budget for the day,
     EFC = throughput / (2 * energy_mwh)). ``None`` (default) leaves the LP
     unchanged; values below 0 are treated as 0 (no trading).
+    ``max_discharge_mwh`` (added v0.10.0) caps ``sum_t grid_out_t`` instead: the
+    form of a warranty written as discharged energy against nameplate capacity.
+    ``None`` (default) leaves the LP unchanged.
     """
     prices = prices.astype(float)
     T = len(prices)
@@ -109,6 +113,11 @@ def solve_day_lp_with_costs(
     if max_throughput_mwh is not None:
         A_ub.append(np.ones(n))
         b_ub.append(max(0.0, float(max_throughput_mwh)))
+    if max_discharge_mwh is not None:
+        row = np.zeros(n)
+        row[T:] = 1.0
+        A_ub.append(row)
+        b_ub.append(max(0.0, float(max_discharge_mwh)))
     res = linprog(c_obj, A_ub=np.asarray(A_ub), b_ub=np.asarray(b_ub), bounds=bounds, method="highs")
     plan: dict[pd.Timestamp, Decision] = {}
     if not res.success:

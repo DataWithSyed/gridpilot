@@ -2,7 +2,32 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.9.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.10.0**. **Paper trading only** throughout.
+
+## 0.10.0 — 2026-11-21
+
+### Added
+
+- Warranty contract variants in `packages/forecast/src/gridpilot_forecast/degradation.py`: `EfcBudget(basis="efc"|"nameplate_discharge", reset="none"|"annual")`, `start_warranty_year()`, `warranty_units()` and `lp_caps()`; `solve_day_lp_with_costs(..., max_discharge_mwh=None)`. Defaults reproduce 0.8.0/0.9.0 exactly.
+- `packages/forecast/scripts/run_warranty_variants.py` with results in `WARRANTY_VARIANTS.md` / `warranty_variants.json` / `warranty_variants.png`. Part A uses the 0.8.0 lifecycle; Part B runs the three Energy-Charts years back to back with SoC carried over and SoH updated yearly.
+- Warranty budget wired into the simulator: `SimConfig(efc_budget, efc_lambda_max, warranty_units_per_year, warranty_daily_max, warranty_basis, warranty_reset)` and `gridpilot-sim run --efc-budget none|flat|bank|shadow ...` (`cost_aware` only). The run JSON gets a `warranty_budget` block.
+- Simulator fidelity options: `--forecast rolling90` (causal rolling 90-day hour-of-day quantiles), `--start/--end/--warmup-days` for historical runs (`Scenario.history` is visible to the forecaster only), `project_soc` (default on; `--gate-soc` restores the old behaviour).
+- `packages/simulator/scripts/run_efc_budget_sim.py` with results in `packages/simulator/benchmarks/EFC_BUDGET_SIM.md` / `efc_budget_sim.json`.
+- 9 tests (`packages/forecast/tests/test_warranty_variants.py`, `packages/simulator/tests/test_sim_efc_budget.py`).
+
+### Fixed (simulator)
+
+- At 12:00 D-1 the new D+1 plan replaced the whole plan dict, so hours 12:00–23:00 of every delivery day were never traded. The locked rest of today is now kept (the same fix applies to bid curves, CVaR, ID re-opt and the threshold baseline).
+- D+1 was planned from the SoC at gate closure; it now starts from the SoC that the locked D plan reaches at midnight.
+- Simultaneous charge and discharge from the LP (at negative prices) is netted as in `settle_locked_schedule`; before, a full historical year crashed in `apply_dispatch`.
+- The synthetic demo in `packages/simulator/examples/` was regenerated: ML net 150.37 → 383.52 € (PF oracle unchanged at 546.42 €).
+
+### Results
+
+- Part A: the nameplate-discharge basis raises 15-y NPV from 559,215 to 578,917 € (bank) and from 568,009 to 585,650 € (shadow 5). It allows 383 vs 364 EFC in year 1 and 535 vs 364 at SoH 0.7, and SoH ends at 78.3 / 78.6 % (below the 80 % EoL). Year-1 +2.25 [1.30, 3.15] / +2.57 [1.36, 4.00] €/day.
+- Part B: the annual reset is identical to the cumulative bank (< 0.01 €/day), because the bank is empty at every anniversary. Nameplate − efc: +3.35 [2.74, 3.99] (bank), +3.63 [2.84, 4.45] €/day (shadow 5).
+- Simulator: matches the batch backtest within 0.3–0.7 % (wear 5, no budget 69,303 € / 456.0 EFC vs 69,535 € / 457.8). Bank keeps 362–363 EFC. Shadow 5 on top of the 5 €/MWh preset: −4.84 [−8.90, −1.07] €/day vs bank. At the physics addend, shadow vs bank is +2.75 [−2.13, 6.21] €/day, **not significant**.
+- Decision: model the warranty in the contract's own form; the defaults (`efc`, `none`, preset 5) stay. Paper trading only.
 
 ## 0.9.0 — 2026-11-20
 
