@@ -2,7 +2,22 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.10.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.11.0**. **Paper trading only** throughout.
+
+## 0.11.0 — 2026-11-23
+
+### Added
+
+- `packages/forecast/src/gridpilot_forecast/asset_value.py`: `lifecycle_asset(..., terminal="none"|"marginal"|"remaining_life", augment=False, aug_cost_factor=1.0)` and `terminal_value_eur()`. Same SoH path and cash interpolation as `degradation.lifecycle`; `terminal="none"` without augmentation reproduces it exactly.
+- `packages/forecast/scripts/run_asset_value.py` with results in `ASSET_VALUE.md` / `asset_value.json` / `asset_value.png`. Re-values the stored SoH re-runs in `degradation_sweep.json` and `warranty_variants.json` (no LP re-solved, runs in seconds).
+- 4 tests (`packages/forecast/tests/test_asset_value.py`).
+
+### Results
+
+- Published market-only NPVs reproduced exactly (max |diff| 0 €).
+- Wear sweep, 50 % cycle share: addend 0 − 5 = +34,433 € (market only) → +28,394 € (marginal SoH credit) → +4,238 € (remaining-life stress test); augmentation + marginal +30,069 €. Best addend stays 0 except under remaining life (1.63 at 50 %, flat 0–1.63; 10 at 75 %). The preset 5 is never best.
+- Warranty Part A, nameplate − EFC basis: bank +19,702 → +17,416 € (marginal) / +8,271 € (remaining life); shadow 5 +17,641 → +15,746 / +8,165 €. Overstated by 12–58 %, still positive.
+- Decision: report lifecycle NPVs with the `marginal` terminal term (consistent with the physics wear addend) and keep `remaining_life` as a stress test. Defaults unchanged. Paper trading only.
 
 ## 0.10.0 — 2026-11-21
 

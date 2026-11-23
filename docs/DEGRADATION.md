@@ -109,11 +109,44 @@ Year-1 daily cash, nameplate − efc: bank +2.25 [1.30, 3.15], shadow 5 +2.57 [1
 
 **Decision.** Model the warranty in the form the contract uses. The basis matters more than the allocation rule, and the annual reset is harmless for an asset that uses its full budget. Defaults stay `basis="efc"`, `reset="none"`. Paper trading only.
 
+## Asset value: terminal SoH credit and augmentation (2026-11-23, v0.11.0)
+
+The v0.7.0 lifecycle counts market cash only. A policy that ends year 15 with less SoH is not charged for the capacity it used up, and one that ends below the 80 % EoL is not charged for restoring it. `gridpilot_forecast.asset_value.lifecycle_asset` keeps the same SoH path and cash interpolation and adds:
+
+- **terminal `marginal`** (internally consistent with the physics addend): ± (SoH₁₅ − 0.8) · E · cabinet cost at year 15, a credit above EoL and a charge below it;
+- **terminal `remaining_life`** (upper sensitivity): (SoH₁₅ − 0.8) / 0.2 · E · cabinet cost, i.e. straight-line remaining life of a whole cabinet;
+- **augmentation**: at the end of any year (except the last) in which SoH falls below 0.8, capacity is added back to 0.8 at 1.0× (sensitivity 0.7×) the cabinet cost, paid that year; the added cells then fade like the fleet.
+
+Cabinet cost 178.5 €/kWh (NREL/TP-6A40-93281, ECB 2024 FX), flat in real terms. All three conventions are ASSUMED. Script `packages/forecast/scripts/run_asset_value.py` re-values the stored one-year SoH re-runs of v0.7.0 and v0.10.0 without re-solving any LP. With no asset terms it reproduces every published NPV exactly (max |diff| 0 €). Results: [`ASSET_VALUE.md`](../packages/forecast/results/ASSET_VALUE.md), `asset_value.json`, `asset_value.png`.
+
+**Wear-addend sweep (cycle share 50 %), 15-y NPV:**
+
+| Addend €/MWh/side | SoH₁₅ | Market only | + marginal | + remaining life | augment + marginal |
+|---|---|---|---|---|---|
+| 0 | 72.7 % | 616,202 € | 606,743 € | 568,910 € | 608,584 € |
+| 1.63 (physics) | 74.5 % | 605,679 € | 598,550 € | **570,035 €** | 599,546 € |
+| 5 (preset) | 77.4 % | 581,768 € | 578,349 € | 564,672 € | 578,515 € |
+| 10 | 80.5 % | 559,153 € | 559,776 € | 562,269 € | 559,776 € |
+
+- Under the consistent `marginal` credit, **addend 0 still wins** at every cycle share; its lead over the preset shrinks from 34.4 to 28.4 k€ (cycle share 25 %: 40.2 → 37.2 k€; 75 %: 28.6 → 19.5 k€). Augmentation changes it by < 2 k€ (30.1 k€ at 1.0×, 32.0 k€ at 0.7×).
+- Only the strict `remaining_life` valuation moves the optimum: to the physics addend 1.63 at a 50 % cycle share (but 0–1.63 lie within 1.1 k€, a flat top) and to addend 10 at a 75 % cycle share; at 25 % it stays 0. The v0.7.0 conclusion ("the preset 5 is too conservative") survives every convention: addend 5 is never the best.
+
+**Warranty basis (v0.10.0 Part A), nameplate-discharge minus EFC basis, 15-y NPV:**
+
+| Policy | Market only | + marginal | + remaining life | augment + marginal |
+|---|---|---|---|---|
+| bank | +19,702 € | +17,416 € | +8,271 € | +17,442 € |
+| shadow 5 | +17,641 € | +15,746 € | +8,165 € | +15,746 € |
+
+- The v0.10.0 caveat was right: crediting the asset cuts the nameplate-basis gain by **12 %** (marginal) to **58 %** (remaining life), but it stays positive under every convention tested. The EFC-basis policies end at 80.0 % SoH, so their terms are ≈ 0.
+
+**Decision.** Report lifecycle NPVs with the `marginal` terminal term from now on, as the convention consistent with the physics wear addend; keep `remaining_life` as a stress test. The published 5 €/MWh preset and all defaults are unchanged (`terminal="none"` reproduces v0.7.0–v0.10.0). Deterministic re-valuation, no confidence intervals. Paper trading only.
+
 ## Limitations
 
 - Linear fade with no depth-of-discharge, C-rate or temperature dependence. Heavy cycling at 1.7/day is an extrapolation of the 1/day calibration.
 - The 50/50 cycle/calendar split, the 80 % end of life, the 7 % discount rate and the repeated price year are ASSUMED. NREL's cabinet cost is a US 2024 bottom-up figure, not a European quote.
-- There is no augmentation, residual value or replacement cash flow. A higher SoH at year 15 is not credited, which slightly favours heavy cycling. At about 2 MWh × 178.5 €/kWh, the 4.7-point SoH gap between addends 0 and 5 would be worth about 6 k€ discounted, far less than the 34 k€ NPV gap.
+- Asset terms (v0.11.0) are valuation conventions, not market quotes: cabinet cost held flat in real terms, augmentation restores only to EoL and fresh cells are assumed to fade like the fleet, and no salvage or decommissioning cost is included. Under the consistent `marginal` credit the 4.7-point SoH gap between addends 0 and 5 is worth 6.0 k€ discounted, far less than the 34 k€ NPV gap (it was estimated at about 6 k€ before v0.11.0).
 - The fan is the climatology P50, not the published ML path (65,473 €). Paper trading only, no exchange connectivity.
 
 ## References

@@ -179,6 +179,22 @@ Source: [`packages/simulator/benchmarks/EFC_BUDGET_SIM.md`](../packages/simulato
 - The simulator now matches the batch backtest within **0.3–0.7 %**. Before v0.10.0 it could not reproduce it, for three reasons. At 12:00 the new D+1 plan *replaced* the rest of day D, so afternoon and evening hours were never traded. D+1 was planned from the noon SoC. And simultaneous charge/discharge from the LP at negative prices crashed `apply_dispatch` on a full year.
 - Shadow 5 on top of the 5 €/MWh preset over-restricts: −4.84 [−8.90, −1.07] €/day vs bank. At the physics addend, shadow vs bank is +2.75 [−2.13, 6.21] €/day (**not significant**, consistent with 5d/5e).
 
+### 5h. Lifecycle NPV with terminal SoH credit and augmentation (2026-11-23, v0.11.0)
+
+Source: [`packages/forecast/results/ASSET_VALUE.md`](../packages/forecast/results/ASSET_VALUE.md), `asset_value.json`, `asset_value.png`, script `packages/forecast/scripts/run_asset_value.py`; method in [`docs/DEGRADATION.md`](DEGRADATION.md#asset-value-terminal-soh-credit-and-augmentation-2026-11-23-v0110). Re-values the stored SoH re-runs of 5c and 5f (no LP re-solved; market-only NPVs reproduced exactly).
+
+| Comparison (15-y NPV) | Market only (published) | + marginal SoH credit | + remaining-life credit | augmentation + marginal |
+|---|---:|---:|---:|---:|
+| Addend 0 − addend 5 (cycle share 50 %) | +34,433 € | +28,394 € | +4,238 € | +30,069 € |
+| Best addend (cycle share 50 %) | 0 | 0 | 1.63 (flat 0–1.63) | 0 |
+| Nameplate − EFC basis, bank | +19,702 € | +17,416 € | +8,271 € | +17,442 € |
+| Nameplate − EFC basis, shadow 5 | +17,641 € | +15,746 € | +8,165 € | +15,746 € |
+
+- Crediting residual SoH (and charging the deficit below the 80 % EoL) narrows the gains of heavy cycling but does **not** reverse any published decision under the consistent `marginal` convention. Only the strict remaining-life stress test moves the optimum to the physics addend 1.63 (50 % cycle share) or 10 (75 %).
+- The nameplate-basis gain from v0.10.0 was overstated by 12 % (marginal) to 58 % (remaining life). It stays positive.
+- Deterministic re-valuation under ASSUMED conventions (flat real cabinet cost 178.5 €/kWh, 7 % real, EoL 80 %); no CI. Paper trading only.
+
+
 ## 6. Post-DA re-optimisation — proxy-only
 
 Source: [`packages/forecast/results/INTRADAY_IMBALANCE.md`](../packages/forecast/results/INTRADAY_IMBALANCE.md). Same climatology DA lock as the bidding study (60,379 EUR). **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (Energy-Charts has no public ID series; official reBAP was not fetchable). These figures are **not** a measured ID-index or official reBAP backtest.
