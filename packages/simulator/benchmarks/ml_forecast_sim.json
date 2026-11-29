@@ -1,0 +1,128 @@
+{
+  "paper_trading_only": true,
+  "no_real_orders": true,
+  "window": [
+    "2025-11-01",
+    "2026-10-30 23:00"
+  ],
+  "warmup_days": 100,
+  "gate_closure": "12:00 Europe/Berlin D-1",
+  "policy": "cost_aware (locked at gate closure, projected midnight SoC)",
+  "costs": {
+    "fee_eur_per_mwh": 0.015,
+    "wear_eur_per_mwh_ASSUMED": 5.0
+  },
+  "cash_definition": "net_after_wear_and_fee = simulator ml_net_eur; daily CIs on market cash net of fee",
+  "arms": {
+    "rolling90|strict": {
+      "forecast": "rolling90",
+      "info_set": "strict",
+      "warmup_days": 100,
+      "market_cash_net_fee_eur": 69302.82928334486,
+      "net_after_wear_and_fee_eur": 60183.07599387119,
+      "efc": 455.98766447368416,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "net_drawdown_breached": false,
+      "mae_p50_eur_mwh": 35.43117424242424,
+      "coverage_p10_p90": 0.6897382920110193,
+      "mean_width_eur_mwh": 89.1586996097337,
+      "n_hours": 8712,
+      "capture_vs_pf_net_pct": 72.10784964033391
+    },
+    "rolling90|published": {
+      "forecast": "rolling90",
+      "info_set": "published",
+      "warmup_days": 100,
+      "market_cash_net_fee_eur": 69490.84618860803,
+      "net_after_wear_and_fee_eur": 60371.09289913436,
+      "efc": 455.98766447368416,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "net_drawdown_breached": false,
+      "mae_p50_eur_mwh": 35.30695994031221,
+      "coverage_p10_p90": 0.6922635445362718,
+      "mean_width_eur_mwh": 89.2525417814509,
+      "n_hours": 8712,
+      "capture_vs_pf_net_pct": 72.33312052439338
+    },
+    "ml|published": {
+      "forecast": "ml",
+      "info_set": "published",
+      "warmup_days": 100,
+      "market_cash_net_fee_eur": 88637.75096949445,
+      "net_after_wear_and_fee_eur": 79130.2776661704,
+      "efc": 475.37366516620494,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "net_drawdown_breached": false,
+      "mae_p50_eur_mwh": 16.61808638776195,
+      "coverage_p10_p90": 0.7097107438016529,
+      "mean_width_eur_mwh": 46.60072388369402,
+      "n_hours": 8712,
+      "capture_vs_pf_net_pct": 94.8092810100161
+    },
+    "ml|published|no-warmup": {
+      "forecast": "ml",
+      "info_set": "published",
+      "warmup_days": 0,
+      "market_cash_net_fee_eur": 88902.64964861496,
+      "net_after_wear_and_fee_eur": 79485.90082590023,
+      "efc": 470.837441135734,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "net_drawdown_breached": false,
+      "mae_p50_eur_mwh": 17.260043869809454,
+      "coverage_p10_p90": 0.7449494949494949,
+      "mean_width_eur_mwh": 54.401261459822486,
+      "n_hours": 8712,
+      "capture_vs_pf_net_pct": 95.23536792742507
+    }
+  },
+  "daily_cash_ci": {
+    "rolling90|published minus rolling90|strict": {
+      "n_days": 364,
+      "mean_diff": 0.5165299595141674,
+      "ci_low": 0.07077013230190306,
+      "ci_high": 1.0878382894736802,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "ml|published minus rolling90|published": {
+      "n_days": 364,
+      "mean_diff": 52.601386760676995,
+      "ci_low": 41.45476278031396,
+      "ci_high": 64.46730612055663,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "ml|published minus rolling90|strict": {
+      "n_days": 364,
+      "mean_diff": 53.11791672019117,
+      "ci_low": 42.1432538810177,
+      "ci_high": 64.91874373261562,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "ml|published minus ml|published|no-warmup": {
+      "n_days": 364,
+      "mean_diff": -0.7277436239574128,
+      "ci_low": -2.4078900147921676,
+      "ci_high": 0.3162815719888674,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    }
+  },
+  "batch_reference": {
+    "ml_cost_aware_hourly_reopt_net_eur": 65473.16,
+    "source": "packages/forecast/results/sourced_fees_backtest.json",
+    "note": "batch strategy re-solves every hour of D with the current realised price pinned (not locked at gate closure)"
+  },
+  "gap_batch_minus_sim_ml_eur": -13657.117666170394,
+  "elapsed_s": 858.6035325527191,
+  "attribution": "Energy-Charts / SMARD - CC BY 4.0"
+}

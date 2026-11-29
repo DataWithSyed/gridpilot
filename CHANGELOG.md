@@ -2,7 +2,27 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.11.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.12.0**. **Paper trading only** throughout.
+
+## 0.12.0 — 2026-11-29
+
+### Added
+
+- `packages/forecast/src/gridpilot_forecast/gate_forecast.py`: `published_history(prices, gate_ts, info_set)` (`strict` = hours before the gate tick, the pre-0.12 behaviour; `published` = all of D-1, public since ~12:45 on D-2, never any hour of D), DST-safe `delivery_start_for_gate()`, `fundamentals_from_cache()` and `MLGateForecaster`, the published ML ensemble (LEAR-lite + quantile GBM, TSO day-ahead fundamentals, rolling CQR, 90-day lookback, weekly refits) behind a `fan(history, hours)` interface with a look-ahead assertion.
+- Simulator: `SimConfig(forecast="ml", info_set="strict"|"published", fundamentals=...)`, `gridpilot-sim run --forecast ml --info-set published` (historical scenario only; `ml` requires `published`). Run JSON gets `info_set` and `risk.net_drawdown_breached`.
+- `packages/simulator/scripts/run_ml_forecast_sim.py` with results in `packages/simulator/benchmarks/ML_FORECAST_SIM.md` / `ml_forecast_sim.json` / `ml_forecast_sim.png`; diagnostic `packages/simulator/scripts/diag_batch_reopt.py` with `diag_batch_reopt.json`.
+- 8 tests (+1 slow test behind `GRIDPILOT_RUN_SLOW=1`) in `packages/simulator/tests/test_sim_gate_forecast.py`.
+
+### Fixed
+
+- Delivery-day arithmetic at gate closure: `delivery_day + 24 h` started the delivery day at 01:00 after the spring DST change and at 23:00 of D-1 on the autumn change, and a fixed 24-hour range ignored 23- and 25-hour days. Calendar arithmetic is used now (`delivery_start_for_gate`, `clock.gate_closure_for`). On the 12-month window the rolling-90 arm reproduces the v0.10.0 figures to the cent, so the fix did not move any published number.
+- Post-run drawdown check: the net equity path was replayed into the in-loop `RiskManager`, whose peak already held the in-loop maximum, so year-long runs were reported as `killed` although no trade had been blocked (e.g. `efc_budget_sim.json`). A fresh manager is used; `killed` now reports only the in-loop switch that blocks dispatch, and `net_drawdown_breached` the post-run check.
+
+### Results (paper only, 2025-11-01 → 2026-10-30, 1 MW / 2 MWh, sourced fee, wear 5 €/MWh ASSUMED)
+
+- ML forecast locked at gate closure: **79,130 €** net after wear and fee (94.8 % of the 83,463 € perfect-foresight oracle), P50 MAE 16.62 €/MWh, P10–P90 coverage 71.0 %, vs rolling 90-day quantiles **60,183 €** (strict) / **60,371 €** (published). ML − rolling90 (published): **+52.60 [41.45, 64.47] €/day** (7-day block bootstrap, 90 % CI). Seeing all of D-1 adds only +0.52 [0.07, 1.09] €/day to the rolling forecaster; 100 warm-up days change the ML arm by −0.73 [−2.41, 0.32] €/day (not significant).
+- The simulator ML figure is **13.7 k€ above** the published batch ML path (65,473 €). The diagnostic shows why: the batch strategy re-solves the LP every hour of D with the realised current-hour price pinned. Solved once per day in the same harness it earns **78,762 €** (472 vs 411 cycles), close to the simulator. Hourly re-solving inside a day-ahead schedule is not something a DA bidder can do and costs money here; the 65,473 € figure stays published as a conservative batch number, labelled.
+- Caveat: TSO day-ahead wind/solar forecasts are due by 18:00 Brussels time on D-1 (Reg. (EU) 543/2013 Art. 14(1)(d)), after the 12:00 gate, and the cache holds the latest revision. Both ML figures (batch and simulator) may therefore use slightly more information than a bidder had at 12:00. Not quantified (needs forecast vintages).
 
 ## 0.11.0 — 2026-11-23
 

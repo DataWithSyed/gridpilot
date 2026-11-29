@@ -195,6 +195,26 @@ Source: [`packages/forecast/results/ASSET_VALUE.md`](../packages/forecast/result
 - Deterministic re-valuation under ASSUMED conventions (flat real cabinet cost 178.5 €/kWh, 7 % real, EoL 80 %); no CI. Paper trading only.
 
 
+### 5i. ML forecast inside the tick-by-tick simulator (2026-11-29, v0.12.0)
+
+Source: [`packages/simulator/benchmarks/ML_FORECAST_SIM.md`](../packages/simulator/benchmarks/ML_FORECAST_SIM.md), `ml_forecast_sim.json`, `ml_forecast_sim.png`, script `packages/simulator/scripts/run_ml_forecast_sim.py`; diagnostic `diag_batch_reopt.json` / `scripts/diag_batch_reopt.py`. Hour-by-hour replay 2025-11-01 → 2026-10-30, cost-aware LP locked at 12:00 D-1, D+1 from the projected midnight SoC, 100 warm-up days, sourced fee 0.015 €/MWh, wear 5 €/MWh (ASSUMED).
+
+| Arm | Net after wear + fee (€) | % of PF oracle | Market cash net of fee (€) | EFC | P50 MAE (€/MWh) | P10–P90 coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| rolling 90, strict (v0.10.0 default) | 60,183 | 72.1 % | 69,303 | 456.0 | 35.43 | 69.0 % |
+| rolling 90, published (all of D-1) | 60,371 | 72.3 % | 69,491 | 456.0 | 35.31 | 69.2 % |
+| **ML, published** | **79,130** | **94.8 %** | 88,638 | 475.4 | 16.62 | 71.0 % |
+| ML, published, no warm-up | 79,486 | 95.2 % | 88,903 | 470.8 | 17.26 | 74.5 % |
+| Batch ML, LP re-solved every hour (published path) | 65,473 | – | – | 411 cycles | – | – |
+| Batch ML, LP solved once per day (diagnostic) | 78,762 | – | – | 472 cycles | – | – |
+
+Perfect-foresight oracle 83,463 € (net, look-ahead, labelled). Daily differences (7-day block bootstrap, 400 draws, 90 % CI): ML − rolling 90 (published) **+52.60 [41.45, 64.47] €/day**; rolling 90 published − strict +0.52 [0.07, 1.09]; ML with − without warm-up −0.73 [−2.41, 0.32] (not significant).
+
+- **The ML forecaster is worth about 19 k€/yr over the rolling quantiles when the schedule is locked at gate closure.** That matches the halved MAE (16.6 vs 35.3 €/MWh). Coverage is still below the nominal 80 %.
+- **The published batch ML figure (65,473 €) is conservative.** Its strategy re-solves the LP every hour of D with the current realised price pinned; one solve per day in the same harness gives 78,762 €, within 0.5 % of the simulator. Hourly re-solving inside a day-ahead schedule is not possible for a DA bidder and loses 13.3 k€ here. The 65,473 € path stays published and labelled; other sections that say "not comparable to the 65,473 € ML path" still hold.
+- **Caveat (not quantified):** day-ahead wind/solar TSO forecasts are due by 18:00 D-1, after the gate, and the cache stores the latest revision, so both ML figures may carry a little look-ahead through the fundamentals. A vintage (as-of-12:00) forecast archive would be needed to measure it.
+- Paper trading only. Not real-money performance.
+
 ## 6. Post-DA re-optimisation — proxy-only
 
 Source: [`packages/forecast/results/INTRADAY_IMBALANCE.md`](../packages/forecast/results/INTRADAY_IMBALANCE.md). Same climatology DA lock as the bidding study (60,379 EUR). **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (Energy-Charts has no public ID series; official reBAP was not fetchable). These figures are **not** a measured ID-index or official reBAP backtest.

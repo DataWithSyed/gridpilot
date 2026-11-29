@@ -10,7 +10,7 @@ The illustrative battery is **1 MW / 2 MWh**, one-way efficiencies **η = 0.95 /
 
 Day-ahead bids or schedules for delivery day **D** are treated as submitted at **12:00 Europe/Berlin on D-1**, the SDAC gate-closure time used in this repo (`gate_closure_time` in `gridpilot_forecast.bid_curves`, `is_gate_closure_tick` in the simulator clock).
 
-The forecast for D uses only prices and fundamentals with delivery time **strictly before D**. By 12:00 on D-1, day D-1 prices have already been published (around 12:45 on D-2). Realised prices for D are used only at settlement. The simulator additionally treats **13:00 Europe/Berlin on D-1** as the first hourly tick after DA publication (~12:45), when a post-DA re-optimisation may run.
+The forecast for D uses only prices and fundamentals with delivery time **strictly before D**. By 12:00 on D-1, day D-1 prices have already been published (around 12:45 on D-2). Realised prices for D are used only at settlement. **Fundamentals caveat:** the TSO day-ahead load forecast is due 2 hours before gate closure, but day-ahead wind and solar forecasts are due only by 18:00 Brussels time on D-1 (Regulation (EU) 543/2013 Art. 6 and Art. 14(1)(d)), and the cached Energy-Charts series is the latest revision. Forecast vintages are not stored here, so the ML figures (batch 65,473 € and simulator 79,130 €) may use slightly more information than a bidder had at 12:00. This is not quantified. The simulator additionally treats **13:00 Europe/Berlin on D-1** as the first hourly tick after DA publication (~12:45), when a post-DA re-optimisation may run.
 
 Perfect-foresight strategies are labelled oracles and are never used as inputs to a tradeable policy.
 

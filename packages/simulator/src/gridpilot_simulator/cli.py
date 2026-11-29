@@ -55,8 +55,11 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument("--warranty-daily-max", type=float, default=2.0, help="ASSUMED warranty units per day")
     run.add_argument("--warranty-basis", default="efc", choices=("efc", "nameplate_discharge"))
     run.add_argument("--warranty-reset", default="none", choices=("none", "annual"))
-    run.add_argument("--forecast", default="climatology", choices=("climatology", "rolling90"),
-                     help="Agent forecast: expanding climatology (demo default) or causal rolling 90-day hour-of-day quantiles")
+    run.add_argument("--forecast", default="climatology", choices=("climatology", "rolling90", "ml"),
+                     help="Agent forecast: expanding climatology (demo default), causal rolling 90-day hour-of-day quantiles, "
+                          "or the ML ensemble with TSO day-ahead fundamentals + rolling CQR (historical scenario only; implies --info-set published)")
+    run.add_argument("--info-set", default=None, choices=("strict", "published"),
+                     help="Prices visible at gate closure: strict = before the gate tick (default), published = whole D-1 (public since ~12:45 D-2)")
     run.add_argument("--warmup-days", type=int, default=0, help="Historical: days before --start visible to the forecaster only")
     run.add_argument("--gate-soc", action="store_true",
                      help="Plan D+1 from the SoC at gate closure (pre-0.10 behaviour) instead of the projected midnight SoC")
@@ -85,6 +88,12 @@ def main(argv: list[str] | None = None) -> None:
 
     out = args.out or (root / "packages" / "simulator" / "results")
     kwargs = {"seed": args.seed, "days": args.days}
+    fund = None
+    if args.forecast == "ml":
+        if args.scenario not in {"historical", "energy_charts"}:
+            p.error("--forecast ml needs --scenario historical (TSO day-ahead fundamentals come from the Energy-Charts cache)")
+        from gridpilot_forecast.gate_forecast import fundamentals_from_cache
+        fund = fundamentals_from_cache(args.cache or (root / "packages" / "forecast" / "data" / "cache" / "de_lu_hourly.csv.gz"))
     if args.scenario in {"historical", "energy_charts"}:
         cache = args.cache or (root / "packages" / "forecast" / "data" / "cache" / "de_lu_hourly.csv.gz")
         kwargs = {"cache": cache}
@@ -99,7 +108,9 @@ def main(argv: list[str] | None = None) -> None:
                     efc_budget=args.efc_budget, efc_lambda_max=args.efc_lambda_max,
                     warranty_units_per_year=args.warranty_units, warranty_daily_max=args.warranty_daily_max,
                     warranty_basis=args.warranty_basis, warranty_reset=args.warranty_reset,
-                    forecast=args.forecast, project_soc=not args.gate_soc)
+                    forecast=args.forecast, project_soc=not args.gate_soc,
+                    info_set=args.info_set or ("published" if args.forecast == "ml" else "strict"),
+                    fundamentals=fund)
     if scen.name == "forecast_failure":
         cfg.forecast_bias = 80.0
     print(

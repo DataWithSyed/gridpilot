@@ -27,8 +27,8 @@ def delivery_day(ts: pd.Timestamp) -> pd.Timestamp:
 
 def gate_closure_for(delivery: pd.Timestamp) -> pd.Timestamp:
     """DA gate closure for a delivery day: 12:00 Europe/Berlin on D-1."""
-    d = delivery_day(delivery)
-    return (d - pd.Timedelta(days=1)).replace(hour=GATE_CLOSURE_HOUR_BERLIN, minute=0, second=0, microsecond=0)
+    d = delivery_day(delivery).date() - pd.Timedelta(days=1)  # calendar day (DST-safe, v0.12.0)
+    return pd.Timestamp(d).replace(hour=GATE_CLOSURE_HOUR_BERLIN).tz_localize("Europe/Berlin")
 
 
 def is_gate_closure_tick(ts: pd.Timestamp) -> bool:

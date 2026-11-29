@@ -1,0 +1,30 @@
+{
+  "window": [
+    "2025-11-01",
+    "2026-10-30"
+  ],
+  "n_hours": 8735,
+  "paper_trading_only": true,
+  "arms": {
+    "hourly_reopt": {
+      "net_eur": 65473.15872031091,
+      "throughput_mwh": 1643.8408525295229,
+      "cycles": 410.96021313238197,
+      "gross_cash_eur": 73717.0205957464,
+      "notes": {
+        "cost_aware_lp": 8735
+      },
+      "elapsed_s": 569.4698965549469
+    },
+    "daily_once": {
+      "net_eur": 78761.91685716766,
+      "throughput_mwh": 1886.7595083102492,
+      "cycles": 471.6898770775635,
+      "gross_cash_eur": 88224.01579134351,
+      "notes": {
+        "cost_aware_lp": 8735
+      },
+      "elapsed_s": 1226.4337430000305
+    }
+  }
+}

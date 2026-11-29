@@ -25,6 +25,7 @@ from gridpilot_forecast.cost_aware_lp import solve_day_lp_with_costs, water_valu
 from gridpilot_forecast.bid_curves import build_curves_for_day, build_water_value_curves_for_day, rolling_hod_quantiles
 from gridpilot_forecast.cvar_lp import historical_day_scenarios, solve_day_lp_cvar
 from gridpilot_forecast.degradation import BUDGET_MODES, WARRANTY_BASES, WARRANTY_RESETS, EfcBudget, lp_caps
+from gridpilot_forecast.gate_forecast import INFO_SETS, MLGateForecaster, delivery_start_for_gate, published_history
 from gridpilot_forecast.intraday import IntradayLayerConfig, reoptimize_after_da
 from gridpilot_simulator.clock import (
     SimClock,
@@ -36,6 +37,7 @@ from gridpilot_simulator.clock import (
 )
 from gridpilot_simulator.scenarios import Scenario
 
+FORECASTS = ("climatology", "rolling90", "ml")
 POLICIES = ("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt")
 EFC_BUDGETS = ("none", *BUDGET_MODES)
 
@@ -111,7 +113,11 @@ class SimConfig:
     warranty_basis: str = "efc"  # efc | nameplate_discharge
     warranty_reset: str = "none"  # none | annual
     # Forecast and planning fidelity (v0.10.0). Defaults keep the original demo behaviour.
-    forecast: str = "climatology"  # climatology (expanding, P10/P90 from one residual band) | rolling90
+    forecast: str = "climatology"  # climatology (expanding, P10/P90 from one residual band) | rolling90 | ml (v0.12.0)
+    # Information set at gate closure (v0.12.0): "strict" = delivery hours before the gate tick (pre-0.12
+    # behaviour); "published" = the whole of D-1 (its DA prices were public since ~12:45 on D-2).
+    info_set: str = "strict"
+    fundamentals: dict | None = field(default=None, repr=False)  # day x hour TSO day-ahead panels for forecast="ml"
     project_soc: bool = True  # plan D+1 from the SoC the locked D plan reaches at midnight (False = SoC at gate closure, pre-0.10 behaviour)
 
     def __post_init__(self) -> None:
@@ -125,8 +131,13 @@ class SimConfig:
             )
         if self.policy not in POLICIES:
             raise ValueError(f"Unknown simulator policy {self.policy!r}. Known: {', '.join(POLICIES)}")
-        if self.forecast not in ("climatology", "rolling90"):
-            raise ValueError("forecast must be 'climatology' or 'rolling90'")
+        if self.forecast not in FORECASTS:
+            raise ValueError(f"forecast must be one of {FORECASTS}")
+        if self.info_set not in INFO_SETS:
+            raise ValueError(f"info_set must be one of {INFO_SETS}")
+        if self.forecast == "ml" and self.info_set != "published":
+            # The ML features need the complete D-1 price day; under "strict" that row is half empty.
+            raise ValueError("forecast='ml' needs info_set='published' (the complete D-1 day is public at gate closure)")
         if self.efc_budget not in EFC_BUDGETS:
             raise ValueError(f"efc_budget must be one of {EFC_BUDGETS}")
         if self.warranty_basis not in WARRANTY_BASES or self.warranty_reset not in WARRANTY_RESETS:
@@ -189,6 +200,8 @@ class Simulator:
         budget_log: list[dict[str, Any]] = []
 
         hist_ml = pd.Series(dtype=float)
+        ml_fc = MLGateForecaster(fundamentals=cfg.fundamentals) if cfg.forecast == "ml" else None
+        warm = _to_berlin_series(self.scenario.history) if self.scenario.history is not None else None
         while not clock.done:
             ts = clock.step()
             if ts is None:
@@ -202,19 +215,24 @@ class Simulator:
             # here also follows a day-locked plan from gate closure (fair compare).
 
             if is_gate_closure_tick(ts):
-                delivery = (delivery_day(ts) + pd.Timedelta(days=1))
-                hours = pd.date_range(delivery, periods=24, freq="h", tz="Europe/Berlin")
-                hours = hours[hours.isin(prices.index)]
+                # Calendar arithmetic (v0.12.0): before, delivery_day + 24 h started the delivery day at 01:00
+                # after the spring DST change and at 23:00 of D-1 on the autumn change (one hour misaligned, one
+                # hour never planned), and a fixed 24-hour range ignored 23- and 25-hour days.
+                delivery = delivery_start_for_gate(ts)
+                next_mid = pd.Timestamp(delivery.date() + pd.Timedelta(days=1)).tz_localize("Europe/Berlin")
+                hours = prices.index[(prices.index >= delivery) & (prices.index < next_mid)]
                 bias = cfg.forecast_bias
                 if self.scenario.name == "forecast_failure" and bias == 0.0:
                     bias = 80.0
-                if cfg.forecast == "rolling90":
-                    hist_fc = visible if self.scenario.history is None else pd.concat(
-                        [_to_berlin_series(self.scenario.history), visible])
+                seen = published_history(prices, ts, cfg.info_set)  # never includes delivery day D
+                hist_fc = seen if warm is None else pd.concat([warm, seen])
+                if cfg.forecast == "ml":
+                    fan = ml_fc.fan(hist_fc, hours) + bias
+                elif cfg.forecast == "rolling90":
                     q = rolling_hod_quantiles(hist_fc, hours, lookback_days=90)
                     fan = pd.DataFrame({"p10": q[0.1] + bias, "p50": q[0.5] + bias, "p90": q[0.9] + bias})
                 else:
-                    fan = _hour_climatology(visible, hours, bias=bias)
+                    fan = _hour_climatology(seen, hours, bias=bias)
                 forecasts[str(delivery.date())] = fan
                 if len(hours):
                     start_ml = BatteryState(soc=state_ml.soc)
@@ -397,12 +415,16 @@ class Simulator:
         th_net, th_gross = _pnl("th_grid_in_mwh", "th_grid_out_mwh")
         pf_net, pf_gross = _pnl("pf_grid_in_mwh", "pf_grid_out_mwh")
 
-        # Update kill switch on net equity path
-        if len(ml_net["equity_eur"]):
-            for eq in ml_net["equity_eur"]:
-                risk.update_equity(float(eq))
-                if risk.killed:
-                    break
+        # Post-run check of the drawdown limit on the net (after fee + wear) equity path. v0.12.0 fix: this
+        # used to replay the path into the same RiskManager whose peak already held the in-loop maximum, so
+        # any run whose equity ever exceeded the limit was flagged "killed" at the first tick although no
+        # trade had been blocked. A fresh manager is used now; `killed` reports the in-loop switch (the one
+        # that blocks dispatch) and `net_drawdown_breached` the post-run check.
+        post = RiskManager(cfg.risk or RiskLimits())
+        for eq in ml_net["equity_eur"]:
+            post.update_equity(float(eq))
+            if post.killed:
+                break
 
         def _final(res):
             return float(res["final_cash_eur"])
@@ -417,6 +439,7 @@ class Simulator:
             "policy": policy,
             "cvar_lambda": cfg.cvar_lambda if policy == "cvar" else None,
             "forecast": cfg.forecast,
+            "info_set": cfg.info_set,
             "project_soc": cfg.project_soc,
             "warranty_budget": None if cfg.efc_budget == "none" else {
                 "mode": cfg.efc_budget, "basis": cfg.warranty_basis, "reset": cfg.warranty_reset,
@@ -435,6 +458,8 @@ class Simulator:
                 "max_drawdown_eur": cfg.risk.max_drawdown_eur if cfg.risk else None,
                 "killed": bool(risk.killed),
                 "kill_reason": risk.kill_reason,
+                "net_drawdown_breached": bool(post.killed),
+                "net_drawdown_reason": post.kill_reason,
             },
             "pnl": {
                 "ml_gross_eur": _final(ml_gross),

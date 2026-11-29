@@ -39,7 +39,7 @@ New `run` options (paper only):
 | `--efc-lambda-max 5` | Shadow mode: maximum extra wear addend (€/MWh); 5 is the v0.9.0 out-of-sample pick. |
 | `--warranty-units 365`, `--warranty-daily-max 2` | ASSUMED warranty terms. |
 | `--warranty-basis efc\|nameplate_discharge`, `--warranty-reset none\|annual` | Contract form (see `docs/DEGRADATION.md`). |
-| `--forecast climatology\|rolling90` | Demo expanding climatology (default) or the causal rolling 90-day hour-of-day quantiles used by the batch backtests. |
+| `--forecast climatology\|rolling90` (v0.12.0: also `ml`) | Demo expanding climatology (default) or the causal rolling 90-day hour-of-day quantiles used by the batch backtests. |
 | `--start`, `--end`, `--warmup-days N` | Historical window; warm-up days are visible to the forecaster only and are never traded. |
 | `--gate-soc` | Plan D+1 from the SoC at gate closure (pre-0.10 behaviour). By default, D+1 is planned from the SoC that the locked D plan reaches at midnight. |
 
@@ -51,6 +51,27 @@ Fixes: the plan for D+1 no longer replaces the rest of day D at 12:00 (before, a
 gridpilot-sim run --scenario historical --start 2025-11-01 --end "2026-10-30 23:00" --warmup-days 100 \
   --forecast rolling90 --efc-budget bank        # paper only; needs the Energy-Charts cache
 ```
+
+## ML forecast and information set (v0.12.0, 2026-11-29)
+
+| Option | Meaning |
+| --- | --- |
+| `--forecast ml` | The published ML ensemble (LEAR-lite + quantile GBM with Energy-Charts TSO day-ahead fundamentals, rolling CQR, 90-day lookback, weekly refits) via `gate_forecast.MLGateForecaster`. Historical scenario only; needs the Energy-Charts cache. |
+| `--info-set strict\|published` | Prices visible at the 12:00 D-1 gate: `strict` = delivery hours before the gate tick (pre-0.12 default); `published` = all of D-1, whose DA prices were public since ~12:45 on D-2. Hours of D are never visible (asserted). `ml` requires `published`, because its features need the complete D-1 day. |
+
+On 2025-11-01 → 2026-10-30 (100 warm-up days, sourced fee, wear 5 €/MWh ASSUMED) the ML lock earns **79,130 €** net after wear and fee, 94.8 % of the perfect-foresight oracle (83,463 €), against **60,183 €** (rolling 90, strict; reproduces v0.10.0 to the cent) and **60,371 €** (rolling 90, published). ML − rolling 90: **+52.60 [41.45, 64.47] €/day**. Seeing all of D-1 adds only +0.52 [0.07, 1.09] €/day. Full table: [`ML_FORECAST_SIM.md`](../packages/simulator/benchmarks/ML_FORECAST_SIM.md).
+
+Why this is above the batch ML path (65,473 €): the batch strategy re-solves the LP every hour of D with the realised current-hour price pinned. `scripts/diag_batch_reopt.py` re-runs the same batch harness with one solve per day: **78,762 €** (472 cycles) vs 65,473 € hourly (411 cycles). A day-ahead schedule cannot be re-solved inside D, so the gate-closure lock is the more faithful number; the batch figure stays published and labelled. The diagnostic JSON is from the 2026-11-28 run (about 80 min, single core); its hourly arm reproduces the published 65,473.16 € exactly.
+
+Fixes in 0.12.0: calendar (DST-safe) delivery days at gate closure (23- and 25-hour days are planned in full; no published number moved), and the post-run drawdown check no longer marks full-year runs `killed` when no trade was blocked (`risk.net_drawdown_breached` reports the post-run check).
+
+```bash
+gridpilot-sim run --scenario historical --start 2025-11-01 --end "2026-10-30 23:00" --warmup-days 100 \
+  --forecast ml --info-set published      # paper only; ~6-12 min, needs the Energy-Charts cache
+python packages/simulator/scripts/run_ml_forecast_sim.py   # all four arms, ~15-25 min, < 1.5 GB
+```
+
+Caveat: day-ahead wind and solar TSO forecasts are due by 18:00 D-1 (Reg. (EU) 543/2013 Art. 14(1)(d)) and the cache holds the latest revision, so the ML arm may use slightly more information than a bidder had at 12:00 (see [`METHODOLOGY.md`](METHODOLOGY.md)).
 
 ## How to run
 
@@ -80,7 +101,7 @@ docker run --rm -p 8502:8502 gridpilot-sim
 | Connectivity | No EPEX, ECC, TSO, or broker API. No order tickets. |
 | Market | **Day-ahead only.** No continuous intraday, no SIDC IDAs, no imbalance (reBAP) cash-out. |
 | Fees | The default preset is the **sourced** catalog in [`docs/fees.md`](fees.md): ECC clearing 0.015 €/MWh is official; the current EPEX trading fee is **not** in the public Price List Guide (omitted — lower bound); degradation **5 €/MWh is still ASSUMED**; fixed membership fees are disclosed but not amortised. |
-| Forecast | Default demo forecast is a causal hour-of-day climatology with residual P10/P90, not the full walk-forward ML used in the 12-month backtest (that model is heavier). |
+| Forecast | Default demo forecast is a causal hour-of-day climatology with residual P10/P90. Since v0.12.0 `--forecast ml` runs the walk-forward ML ensemble (historical scenario only, slower); its fundamentals carry the publication-time caveat above. |
 | Gate closure | 12:00 Europe/Berlin on D-1 is the SDAC gate time used here. Exact publication timestamps of historical DA prices are not simulated minute-by-minute. |
 | Battery | Same illustrative 1 MW / 2 MWh, η 0.95/0.95, SoC 5–95% assumptions as the rest of GridPilot. |
 | Synthetic data | `normal`, `price_spike`, `negative_prices`, `data_outage`, and `forecast_failure` are **synthetic and labelled**. Do not present them as market results. |
