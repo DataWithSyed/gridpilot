@@ -2,7 +2,21 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.12.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.13.0**. **Paper trading only** throughout.
+
+## 0.13.0 — 2026-11-30
+
+### Added
+
+- `gate_forecast.lag_fundamentals(panels, vintage)` with vintages `latest` (unchanged), `lag1-res` (wind/solar forecasts for D replaced by those issued for D-1, public at the 12:00 D-1 gate), `lag1-all` (load lagged too) and `none` (price-only ML); derived panels (`wind_fc`, `residual_load_fc`) rebuilt, gaps not filled. Publication deadlines cited: Reg. (EU) 543/2013 Art. 6(1)(b)/6(2)(b) and Art. 14(1)(d)/14(2)(d).
+- Simulator CLI `--fundamentals-vintage latest|lag1-res|lag1-all|none` (with `--forecast ml`).
+- `packages/simulator/scripts/run_fundamentals_vintage_sim.py` → `benchmarks/FUND_VINTAGE_SIM.md`, `fund_vintage_sim.json`, `fund_vintage_sim.png`, `fund_vintage_daily_*.csv`.
+- 4 tests in `packages/simulator/tests/test_sim_fund_vintage.py`.
+
+### Results (paper only, 2025-11-01 → 2026-10-30, same harness as 0.12.0)
+
+- `latest` reproduces 79,130 €. `lag1-res` 74,295 € (−13.07 [−16.13, −10.23] €/day), `lag1-all` 72,556 €, price-only 74,475 €; `lag1-res` − price-only −0.28 [−2.77, 2.51] €/day. The v0.12.0 fundamentals gain depends on same-day forecasts for D; the strictly ex-ante ML figure is 74.3–74.5 k€ (89 % of PF), still about +14 k€/yr over rolling 90-day quantiles (60,371 €).
+- Docs: RESULTS 5j, METHODOLOGY caveat now quantified (and corrected: the forecast for D uses TSO forecasts *for* D), SIMULATOR, README.
 
 ## 0.12.0 — 2026-11-29
 

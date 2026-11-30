@@ -1,0 +1,123 @@
+{
+  "paper_trading_only": true,
+  "no_real_orders": true,
+  "window": [
+    "2025-11-01",
+    "2026-10-30 23:00"
+  ],
+  "warmup_days": 100,
+  "gate_closure": "12:00 Europe/Berlin D-1",
+  "info_set": "published",
+  "costs": {
+    "fee_eur_per_mwh": 0.015,
+    "wear_eur_per_mwh_ASSUMED": 5.0
+  },
+  "vintage_rule": "lag1 = forecast issued for D-1 used for D (published by 18:00 D-2)",
+  "regulation": {
+    "load_fc": "Reg. (EU) 543/2013 Art. 6(1)(b) / 6(2)(b): no later than 2 h before DA gate closure, updated on significant changes",
+    "wind_solar_fc": "Reg. (EU) 543/2013 Art. 14(1)(d) / 14(2)(d): no later than 18:00 Brussels time D-1, intraday updates"
+  },
+  "arms": {
+    "latest": {
+      "vintage": "latest",
+      "market_cash_net_fee_eur": 88637.75096949445,
+      "net_after_wear_and_fee_eur": 79130.2776661704,
+      "efc": 475.37366516620494,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "mae_p50_eur_mwh": 16.61808638776195,
+      "coverage_p10_p90": 0.7097107438016529,
+      "mean_width_eur_mwh": 46.60072388369402,
+      "n_hours": 8712,
+      "capture_vs_pf_net_pct": 94.8092810100161
+    },
+    "lag1-res": {
+      "vintage": "lag1-res",
+      "market_cash_net_fee_eur": 83879.64050301246,
+      "net_after_wear_and_fee_eur": 74294.59157641957,
+      "efc": 479.25244632963984,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "mae_p50_eur_mwh": 26.721695554831115,
+      "coverage_p10_p90": 0.7480486685032139,
+      "mean_width_eur_mwh": 75.92653975039254,
+      "n_hours": 8712,
+      "capture_vs_pf_net_pct": 89.01544412631947
+    },
+    "lag1-all": {
+      "vintage": "lag1-all",
+      "market_cash_net_fee_eur": 82351.42259073508,
+      "net_after_wear_and_fee_eur": 72555.69661765698,
+      "efc": 489.7862986539007,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "mae_p50_eur_mwh": 26.62638175684619,
+      "coverage_p10_p90": 0.7409320477502296,
+      "mean_width_eur_mwh": 75.45298970140593,
+      "n_hours": 8712,
+      "capture_vs_pf_net_pct": 86.93200166087361
+    },
+    "none": {
+      "vintage": "none",
+      "market_cash_net_fee_eur": 83980.96090567866,
+      "net_after_wear_and_fee_eur": 74474.7260718836,
+      "efc": 475.31174168975065,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "mae_p50_eur_mwh": 25.075628392092973,
+      "coverage_p10_p90": 0.7443755739210285,
+      "mean_width_eur_mwh": 70.79290346398622,
+      "n_hours": 8712,
+      "capture_vs_pf_net_pct": 89.23127076693986
+    }
+  },
+  "daily_cash_ci": {
+    "lag1-res minus latest": {
+      "n_days": 364,
+      "mean_diff": -13.071732050774706,
+      "ci_low": -16.128301421627192,
+      "ci_high": -10.230281616227435,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "lag1-all minus latest": {
+      "n_days": 364,
+      "mean_diff": -17.27013290867959,
+      "ci_low": -22.07471145477844,
+      "ci_high": -12.88699298869202,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "none minus latest": {
+      "n_days": 364,
+      "mean_diff": -12.793379296197223,
+      "ci_low": -15.861875224488978,
+      "ci_high": -9.87428902484419,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "lag1-res minus none": {
+      "n_days": 364,
+      "mean_diff": -0.27835275457748404,
+      "ci_low": -2.774907693206629,
+      "ci_high": 2.508821940152131,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "lag1-all minus none": {
+      "n_days": 364,
+      "mean_diff": -4.476753612482368,
+      "ci_low": -7.636365284380782,
+      "ci_high": -1.5059451623473619,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    }
+  },
+  "v012_ml_published_net_eur": 79130.0,
+  "attribution": "Energy-Charts / SMARD - CC BY 4.0"
+}

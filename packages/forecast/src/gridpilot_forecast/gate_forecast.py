@@ -93,3 +93,45 @@ class MLGateForecaster:
         p10, p50, p90 = (np.asarray(q[k], float) for k in (0.10, 0.50, 0.90))
         lo, hi = np.minimum(p10, p50), np.maximum(p90, p50)  # keep the fan ordered
         return pd.DataFrame({"p10": lo, "p50": p50, "p90": hi}, index=hours)
+
+
+# ---------------------------------------------------------------------------------------------
+# v0.13.0 - fundamentals vintages (publication-time caveat of v0.12.0)
+# ---------------------------------------------------------------------------------------------
+#: Regulation (EU) No 543/2013: day-ahead total-load forecast published no later than two hours
+#: before the day-ahead gate closure (Art. 6(1)(b), deadline in 6(2)(b), "updated when significant changes
+#: occur"); day-ahead wind and solar forecasts (Art. 14(1)(d)) no later
+#: than 18:00 Brussels time on D-1 (Art. 14(2)(d)), i.e. after the 12:00 SDAC gate.
+RES_KEYS = ("solar_fc", "wind_onshore_fc", "wind_offshore_fc")
+VINTAGES = ("latest", "lag1-res", "lag1-all", "none")
+
+
+def lag_fundamentals(panels: dict[str, pd.DataFrame], vintage: str = "lag1-res") -> dict[str, pd.DataFrame] | None:
+    """Fundamentals panels as they could be known at the 12:00 D-1 gate.
+
+    ``latest``   - unchanged (v0.12.0: the cached, latest revision of each forecast).
+    ``lag1-res`` - wind/solar day-ahead forecasts for D replaced by the day-ahead forecasts for
+                   D-1 (published by 18:00 on D-2, so public at the gate); load kept, since its
+                   day-ahead forecast is due before gate closure. Strictly ex-ante for RES, at the
+                   cost of a one-day-stale weather signal.
+    ``lag1-all`` - the same one-day lag applied to the load forecast too (most conservative).
+    ``none``     - no fundamentals at all (price-only ML).
+
+    Derived panels (``wind_fc``, ``residual_load_fc``) are rebuilt from the lagged inputs.
+    """
+    if vintage not in VINTAGES:
+        raise ValueError(f"vintage must be one of {VINTAGES}")
+    if vintage == "none":
+        return None
+    out = {k: v.copy() for k, v in panels.items()}
+    if vintage == "latest":
+        return out
+    keys = RES_KEYS + (("load_fc",) if vintage == "lag1-all" else ())
+    for k in keys:
+        p = panels[k]
+        # value for day D = forecast issued for day D-1 (panels are local-date x hour, so a
+        # calendar-day shift is DST-safe); a missing D-1 row leaves D missing (no fill)
+        out[k] = p.shift(1, freq="D").reindex(p.index)
+    out["wind_fc"] = out["wind_onshore_fc"] + out["wind_offshore_fc"]
+    out["residual_load_fc"] = out["load_fc"] - out["solar_fc"] - out["wind_fc"]
+    return out

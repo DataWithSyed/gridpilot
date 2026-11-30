@@ -60,6 +60,9 @@ def main(argv: list[str] | None = None) -> None:
                           "or the ML ensemble with TSO day-ahead fundamentals + rolling CQR (historical scenario only; implies --info-set published)")
     run.add_argument("--info-set", default=None, choices=("strict", "published"),
                      help="Prices visible at gate closure: strict = before the gate tick (default), published = whole D-1 (public since ~12:45 D-2)")
+    run.add_argument("--fundamentals-vintage", default="latest", choices=("latest", "lag1-res", "lag1-all", "none"),
+                     help="--forecast ml only: latest = cached TSO forecasts (v0.12.0); lag1-res = wind/solar forecasts "
+                          "issued for D-1 (public at the 12:00 gate); lag1-all = load lagged too; none = price-only ML")
     run.add_argument("--warmup-days", type=int, default=0, help="Historical: days before --start visible to the forecaster only")
     run.add_argument("--gate-soc", action="store_true",
                      help="Plan D+1 from the SoC at gate closure (pre-0.10 behaviour) instead of the projected midnight SoC")
@@ -92,8 +95,9 @@ def main(argv: list[str] | None = None) -> None:
     if args.forecast == "ml":
         if args.scenario not in {"historical", "energy_charts"}:
             p.error("--forecast ml needs --scenario historical (TSO day-ahead fundamentals come from the Energy-Charts cache)")
-        from gridpilot_forecast.gate_forecast import fundamentals_from_cache
+        from gridpilot_forecast.gate_forecast import fundamentals_from_cache, lag_fundamentals
         fund = fundamentals_from_cache(args.cache or (root / "packages" / "forecast" / "data" / "cache" / "de_lu_hourly.csv.gz"))
+        fund = lag_fundamentals(fund, args.fundamentals_vintage)
     if args.scenario in {"historical", "energy_charts"}:
         cache = args.cache or (root / "packages" / "forecast" / "data" / "cache" / "de_lu_hourly.csv.gz")
         kwargs = {"cache": cache}

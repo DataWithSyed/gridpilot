@@ -71,7 +71,9 @@ gridpilot-sim run --scenario historical --start 2025-11-01 --end "2026-10-30 23:
 python packages/simulator/scripts/run_ml_forecast_sim.py   # all four arms, ~15-25 min, < 1.5 GB
 ```
 
-Caveat: day-ahead wind and solar TSO forecasts are due by 18:00 D-1 (Reg. (EU) 543/2013 Art. 14(1)(d)) and the cache holds the latest revision, so the ML arm may use slightly more information than a bidder had at 12:00 (see [`METHODOLOGY.md`](METHODOLOGY.md)).
+Caveat: day-ahead wind and solar TSO forecasts are due by 18:00 D-1 (Reg. (EU) 543/2013 Art. 14(1)(d) with 14(2)(d)) and the cache holds the latest revision, so the ML arm may use more information than a bidder had at 12:00 (see [`METHODOLOGY.md`](METHODOLOGY.md)).
+
+**v0.13.0 - fundamentals vintages.** `--fundamentals-vintage latest|lag1-res|lag1-all|none` (with `--forecast ml`): `lag1-res` replaces the wind/solar forecasts for D with those issued for D-1 (published by 18:00 on D-2), `lag1-all` lags the load forecast too, `none` runs the ML ensemble on prices only. `python packages/simulator/scripts/run_fundamentals_vintage_sim.py` runs all four arms (~11 min, < 0.3 GB) and writes [`benchmarks/FUND_VINTAGE_SIM.md`](../packages/simulator/benchmarks/FUND_VINTAGE_SIM.md): latest 79,130 € / lag1-res 74,295 € / lag1-all 72,556 € / price-only 74,475 €.
 
 ## How to run
 

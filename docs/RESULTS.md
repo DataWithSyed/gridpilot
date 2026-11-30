@@ -215,6 +215,30 @@ Perfect-foresight oracle 83,463 € (net, look-ahead, labelled). Daily differenc
 - **Caveat (not quantified):** day-ahead wind/solar TSO forecasts are due by 18:00 D-1, after the gate, and the cache stores the latest revision, so both ML figures may carry a little look-ahead through the fundamentals. A vintage (as-of-12:00) forecast archive would be needed to measure it.
 - Paper trading only. Not real-money performance.
 
+### 5j. Fundamentals publication time: how much of the ML lock is look-ahead? (2026-11-30, v0.13.0)
+
+Source: [`packages/simulator/benchmarks/FUND_VINTAGE_SIM.md`](../packages/simulator/benchmarks/FUND_VINTAGE_SIM.md), `fund_vintage_sim.json`, `fund_vintage_sim.png`, daily cash `fund_vintage_daily_*.csv`, script `packages/simulator/scripts/run_fundamentals_vintage_sim.py`. Same harness as 5i (ML, published D-1 info set, 100 warm-up days, lock at 12:00 D-1, sourced fee, wear 5 ASSUMED). Only the TSO day-ahead fundamentals fed to the ML ensemble change (`gate_forecast.lag_fundamentals`):
+
+* `latest` - the cached latest revision of the forecasts for D (v0.12.0);
+* `lag1-res` - wind/solar forecasts for D replaced by the forecasts issued for D-1. Those are due by 18:00 on D-2 (Reg. (EU) 543/2013 Art. 14(2)(d)), so they are public at the 12:00 D-1 gate. Load kept: its day-ahead forecast is due 2 h before gate closure (Art. 6(2)(b)), though "updated when significant changes occur";
+* `lag1-all` - load lagged too (most conservative);
+* `none` - price-only ML ensemble (no fundamentals).
+
+| Vintage | Net after wear + fee (€) | % of PF oracle | EFC | P50 MAE (€/MWh) | P10–P90 coverage |
+|---|---:|---:|---:|---:|---:|
+| latest (v0.12.0, reproduced) | 79,130 | 94.8 % | 475.4 | 16.62 | 71.0 % |
+| lag1-res | 74,295 | 89.0 % | 479.3 | 26.72 | 74.8 % |
+| lag1-all | 72,556 | 86.9 % | 489.8 | 26.63 | 74.1 % |
+| price-only (none) | 74,475 | 89.2 % | 475.3 | 25.08 | 74.4 % |
+| rolling 90, published (5i, for reference) | 60,371 | 72.3 % | 456.0 | 35.31 | 69.2 % |
+
+Daily market-cash differences (7-day block bootstrap, 400 draws, 90 % CI): lag1-res − latest **−13.07 [−16.13, −10.23] €/day**; lag1-all − latest −17.27 [−22.07, −12.89]; price-only − latest −12.79 [−15.86, −9.87]; **lag1-res − price-only −0.28 [−2.77, 2.51]** (no difference); lag1-all − price-only −4.48 [−7.64, −1.51].
+
+- **The whole fundamentals gain in v0.12.0 (~4.7 k€/yr, MAE 25.1 → 16.6) comes from same-day forecasts for D.** One-day-stale wind/solar forecasts add nothing over price-only ML, and a one-day-stale load forecast hurts (it carries the wrong weekday shape).
+- **Strictly ex-ante ML figure: 74.3–74.5 k€** (89 % of the oracle), still **+14 k€/yr over the rolling quantiles** (60.4 k€). 79,130 € is an upper bound that is only reachable if the TSO forecasts for D are public before 12:00 D-1. Regulation guarantees only 18:00; whether and when an earlier issue is published is not checked here.
+- Residual caveat for `lag1-res`: the cache holds the latest revision of the D-1 forecast, which may include intraday updates made on D-1 itself. Those concern D-1 hours, not D, so the remaining look-ahead is second order but not zero.
+- Paper trading only. Not real-money performance.
+
 ## 6. Post-DA re-optimisation — proxy-only
 
 Source: [`packages/forecast/results/INTRADAY_IMBALANCE.md`](../packages/forecast/results/INTRADAY_IMBALANCE.md). Same climatology DA lock as the bidding study (60,379 EUR). **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (Energy-Charts has no public ID series; official reBAP was not fetchable). These figures are **not** a measured ID-index or official reBAP backtest.
