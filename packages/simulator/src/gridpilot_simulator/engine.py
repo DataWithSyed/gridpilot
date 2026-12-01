@@ -25,6 +25,7 @@ from gridpilot_forecast.cost_aware_lp import solve_day_lp_with_costs, water_valu
 from gridpilot_forecast.bid_curves import build_curves_for_day, build_water_value_curves_for_day, rolling_hod_quantiles
 from gridpilot_forecast.cvar_lp import historical_day_scenarios, solve_day_lp_cvar
 from gridpilot_forecast.degradation import BUDGET_MODES, WARRANTY_BASES, WARRANTY_RESETS, EfcBudget, lp_caps
+from gridpilot_forecast.fan_calibration import CALIBRATIONS, make_calibrator
 from gridpilot_forecast.gate_forecast import INFO_SETS, MLGateForecaster, delivery_start_for_gate, published_history
 from gridpilot_forecast.intraday import IntradayLayerConfig, reoptimize_after_da
 from gridpilot_simulator.clock import (
@@ -37,7 +38,7 @@ from gridpilot_simulator.clock import (
 )
 from gridpilot_simulator.scenarios import Scenario
 
-FORECASTS = ("climatology", "rolling90", "ml")
+FORECASTS = ("climatology", "rolling90", "ml", "precomputed")
 POLICIES = ("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt")
 EFC_BUDGETS = ("none", *BUDGET_MODES)
 
@@ -118,6 +119,12 @@ class SimConfig:
     # behaviour); "published" = the whole of D-1 (its DA prices were public since ~12:45 on D-2).
     info_set: str = "strict"
     fundamentals: dict | None = field(default=None, repr=False)  # day x hour TSO day-ahead panels for forecast="ml"
+    # v0.14.0: replay stored daily fans ({"YYYY-MM-DD": DataFrame[p10, p50, p90] indexed by delivery hour});
+    # used with forecast="precomputed" so fan-calibration experiments do not refit the ML model per arm.
+    precomputed_fans: dict | None = field(default=None, repr=False)
+    # v0.14.0: causal online calibration of the P10/P90 tails at gate closure (P50 untouched).
+    fan_calibration: str = "none"  # none | quantile_tracking
+    fan_calibration_lr: float = 48.0  # EUR/MWh per scored delivery day (tool choice, pre-declared)
     project_soc: bool = True  # plan D+1 from the SoC the locked D plan reaches at midnight (False = SoC at gate closure, pre-0.10 behaviour)
 
     def __post_init__(self) -> None:
@@ -133,6 +140,10 @@ class SimConfig:
             raise ValueError(f"Unknown simulator policy {self.policy!r}. Known: {', '.join(POLICIES)}")
         if self.forecast not in FORECASTS:
             raise ValueError(f"forecast must be one of {FORECASTS}")
+        if self.forecast == "precomputed" and not self.precomputed_fans:
+            raise ValueError("forecast='precomputed' needs precomputed_fans")
+        if self.fan_calibration not in CALIBRATIONS:
+            raise ValueError(f"fan_calibration must be one of {CALIBRATIONS}")
         if self.info_set not in INFO_SETS:
             raise ValueError(f"info_set must be one of {INFO_SETS}")
         if self.forecast == "ml" and self.info_set != "published":
@@ -187,6 +198,9 @@ class Simulator:
         rows: list[dict[str, Any]] = []
         events: list[dict[str, Any]] = []
         forecasts: dict[str, pd.DataFrame] = {}
+        raw_fans: dict[str, pd.DataFrame] = {}
+        scored_days: set[str] = set()
+        calibrator = make_calibrator(cfg.fan_calibration, cfg.fan_calibration_lr)
         policy = cfg.policy
 
         # Oracle PF is computed once for the labelled baseline only; it is never
@@ -231,8 +245,25 @@ class Simulator:
                 elif cfg.forecast == "rolling90":
                     q = rolling_hod_quantiles(hist_fc, hours, lookback_days=90)
                     fan = pd.DataFrame({"p10": q[0.1] + bias, "p50": q[0.5] + bias, "p90": q[0.9] + bias})
+                elif cfg.forecast == "precomputed":
+                    pre = cfg.precomputed_fans.get(str(delivery.date()))
+                    if pre is None:
+                        fan = _hour_climatology(seen, hours, bias=bias)
+                    else:
+                        fan = pre[["p10", "p50", "p90"]].reindex(hours) + bias
                 else:
                     fan = _hour_climatology(seen, hours, bias=bias)
+                if calibrator is not None:
+                    # Score every earlier raw fan whose delivery day is fully public now (causal).
+                    for d0 in sorted(raw_fans):
+                        if d0 in scored_days:
+                            continue
+                        f0 = raw_fans[d0]
+                        if len(f0) and len(seen) and f0.index.max() <= seen.index.max():
+                            calibrator.update(f0, seen, day=d0)
+                            scored_days.add(d0)
+                    raw_fans[str(delivery.date())] = fan
+                    fan = calibrator.apply(fan)
                 forecasts[str(delivery.date())] = fan
                 if len(hours):
                     start_ml = BatteryState(soc=state_ml.soc)
@@ -474,6 +505,10 @@ class Simulator:
             ),
             "events": events,
             "forecasts": {k: v.to_dict(orient="list") | {"index": [str(i) for i in v.index]} for k, v in forecasts.items()},
+            "fan_calibration": None if calibrator is None else {
+                "kind": cfg.fan_calibration, "lr": cfg.fan_calibration_lr, "n_updates": calibrator.n_updates,
+                "final_m_lo": calibrator.m_lo, "final_m_hi": calibrator.m_hi, "path": calibrator.history},
+            "raw_forecasts": {k: v.to_dict(orient="list") | {"index": [str(i) for i in v.index]} for k, v in raw_fans.items()},
             "n_ticks": int(len(actions)),
             "limitations": [
                 "Paper trading only — no exchange connectivity, no real orders.",

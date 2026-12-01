@@ -2,7 +2,22 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.13.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.14.0**. **Paper trading only** throughout.
+
+## 0.14.0 — 2026-12-01
+
+### Added
+
+- `packages/forecast/src/gridpilot_forecast/fan_calibration.py`: `OnlineFanCalibrator` (online conformal quantile tracking per tail, one update per delivery day against the band actually applied, P50 unchanged), `make_calibrator`, `fan_scores` (coverage, tail misses, width, pinball), `pinball`.
+- Simulator: `SimConfig(forecast="precomputed", precomputed_fans=...)` replays stored daily fans; `SimConfig(fan_calibration="none"|"quantile_tracking", fan_calibration_lr=48.0)` calibrates causally at each gate (a day's fan is scored only once its prices are public); run JSON gets `fan_calibration` (margins path) and `raw_forecasts`. CLI `--fan-calibration`, `--fan-calibration-lr`.
+- `packages/simulator/scripts/run_fan_calibration_sim.py` → `benchmarks/FAN_CALIBRATION_SIM.md`, `fan_calibration_sim.json`, `fan_calibration_sim.png`.
+- 8 tests (`packages/forecast/tests/test_fan_calibration.py`, `packages/simulator/tests/test_sim_fan_calibration.py`).
+
+### Results (paper only, 2025-11-01 → 2026-10-30, ex-ante `lag1-res` ML fan, same harness as 0.13.0)
+
+- ML reference reproduces 74,295 €. Quantile tracking (lr 48 €/MWh per day, pre-declared) lifts P10–P90 coverage 74.8 % → 79.4 % (above-P90 misses 14.7 % → 10.2 %), width 75.9 → 91.6 €/MWh.
+- **No P&L gain**: lock unchanged by construction; quantile bids −0.18 [−1.40, 0.86], water-value bids −1.18 [−3.32, 1.02] €/day vs raw; lr 120 worse (−0.78 / −2.26). A first, hour-by-hour update variant missed the target (coverage 0.772 / 0.751 / 0.708) and was replaced before publishing.
+- Docs: RESULTS 5k, SIMULATOR, README.
 
 ## 0.13.0 — 2026-11-30
 

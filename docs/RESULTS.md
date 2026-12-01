@@ -239,6 +239,30 @@ Daily market-cash differences (7-day block bootstrap, 400 draws, 90 % CI): lag1-
 - Residual caveat for `lag1-res`: the cache holds the latest revision of the D-1 forecast, which may include intraday updates made on D-1 itself. Those concern D-1 hours, not D, so the remaining look-ahead is second order but not zero.
 - Paper trading only. Not real-money performance.
 
+### 5k. Fan calibration vs paper P&L on the ex-ante ML path (2026-12-01, v0.14.0)
+
+Source: [`packages/simulator/benchmarks/FAN_CALIBRATION_SIM.md`](../packages/simulator/benchmarks/FAN_CALIBRATION_SIM.md), `fan_calibration_sim.json`, `fan_calibration_sim.png`; script `packages/simulator/scripts/run_fan_calibration_sim.py`; code `packages/forecast/src/gridpilot_forecast/fan_calibration.py`, `SimConfig(forecast="precomputed", fan_calibration=...)`.
+
+Question (plan item 3): the ML fan under-covers (P10–P90 74.8 % with the strictly ex-ante `lag1-res` vintage). If the band is calibrated to 80 %, do the policies that read P10/P90 earn more?
+
+Harness: as 5j (2025-11-01 → 2026-10-30, lock at 12:00 D-1, published D-1 info set, 100 warm-up days, fee 0.015 €/MWh sourced, wear 5 €/MWh ASSUMED, 1 MW / 2 MWh). One ML run (reproduces **74,295 €**) stores its daily fans; every arm replays them (`forecast="precomputed"`; exact, since the fan depends only on public history).
+
+Method: online conformal quantile tracking (Angelopoulos, Candès & Tibshirani, NeurIPS 2023, "P" control; cf. adaptive conformal inference, Gibbs & Candès, NeurIPS 2021). One additive margin per tail is fixed at each gate and used for all hours of D; when D is public (at the next gate), each margin moves by `lr × (miss share of the applied band − 0.10)`. P50 unchanged. lr in €/MWh per scored day: **48 pre-declared**, 24 and 120 as sensitivity. A first version that updated hour by hour inside the day against the raw fan did not track the target (coverage 0.772 / 0.751 / 0.708) because misses cluster within days; it was replaced before publishing.
+
+| Arm (lr) | Coverage | Below P10 | Above P90 | Width (€/MWh) | Pinball P10 / P90 | Lock (€) | Quantile bids (€) | Water-value bids (€) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| raw | 74.8 % | 10.4 % | 14.7 % | 75.9 | 7.67 / 6.78 | 74,295 | 5,719 | 36,495 |
+| qt 24 | 79.3 % | 10.5 % | 10.2 % | 88.6 | 7.52 / 6.66 | 74,295 | 5,654 | 36,020 |
+| **qt 48** | **79.4 %** | 10.4 % | 10.2 % | 91.6 | 7.58 / 6.83 | 74,295 | 5,624 | 35,976 |
+| qt 120 | 79.6 % | 10.3 % | 10.2 % | 106.0 | 7.80 / 7.58 | 74,295 | 5,365 | 35,623 |
+
+Daily market-cash differences vs raw (7-day block bootstrap, 400 draws, 90 % CI): quantile bids −0.13 [−1.13, 0.72] / **−0.18 [−1.40, 0.86]** / −0.78 [−2.55, 0.79]; water-value bids −1.18 [−3.00, 0.68] / **−1.18 [−3.32, 1.02]** / −2.26 [−4.90, 0.26] €/day (lr 24 / 48 / 120). Lock: identical (0.00).
+
+- **Coverage is fixed; profit is not.** The miss was almost all in the upper tail (14.7 % above P90), which tracking brings to 10.2 %. The lower tail was already at 10 %, but its margin still swings (−40 … +100 €/MWh over the year), widening the band by 16 €/MWh at lr 48.
+- **No policy earns more.** The cost-aware lock reads only P50, so it is unchanged by construction. The bid policies lose slightly, more with larger steps; every CI includes 0. Interval scores barely move (pinball P10 improves 7.67 → 7.58, P90 worsens 6.78 → 6.83 at lr 48): coverage was bought mainly with width.
+- Bid curves remain far below the lock (water-value −116.50 [−134.69, −96.77], quantile −205.42 [−230.97, −178.69] €/day at lr 48), so calibration does not close the bid-vs-lock gap (the gap is bid placement, see 5b).
+- Decision: keep `fan_calibration="none"` as the default; use `quantile_tracking` when the bands are reported as risk ranges (they are then close to nominal). Paper trading only. Not real-money performance.
+
 ## 6. Post-DA re-optimisation — proxy-only
 
 Source: [`packages/forecast/results/INTRADAY_IMBALANCE.md`](../packages/forecast/results/INTRADAY_IMBALANCE.md). Same climatology DA lock as the bidding study (60,379 EUR). **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (Energy-Charts has no public ID series; official reBAP was not fetchable). These figures are **not** a measured ID-index or official reBAP backtest.

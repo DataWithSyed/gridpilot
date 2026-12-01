@@ -1,0 +1,65 @@
+"""Simulator v0.14.0: precomputed-fan replay and causal fan calibration (paper only)."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from gridpilot_simulator.engine import SimConfig, run_simulation
+from gridpilot_simulator.scenarios import Scenario
+
+
+def _scenario(days=10):
+    idx = pd.date_range("2026-03-02", periods=24 * days, freq="h", tz="Europe/Berlin")
+    rng = np.random.default_rng(3)
+    hod = np.r_[np.full(6, 40.0), np.full(6, 120.0), np.full(6, 30.0), np.full(6, 160.0)]
+    px = pd.Series(np.tile(hod, days) + rng.normal(0, 25, 24 * days), index=idx)
+    return Scenario(name="two_peak_noisy", kind="synthetic", prices=px, description="SYNTHETIC test days")
+
+
+def _fans(scen, half_width=5.0):
+    out = {}
+    for d, g in scen.prices.groupby(scen.prices.index.date):
+        hod = np.r_[np.full(6, 40.0), np.full(6, 120.0), np.full(6, 30.0), np.full(6, 160.0)][: len(g)]
+        out[str(d)] = pd.DataFrame({"p10": hod - half_width, "p50": hod, "p90": hod + half_width}, index=g.index)
+    return out
+
+
+def test_precomputed_replay_is_used_and_validated():
+    scen = _scenario()
+    fans = _fans(scen)
+    r = run_simulation(scen, SimConfig(forecast="precomputed", precomputed_fans=fans, info_set="published"))
+    day = sorted(r["forecasts"])[2]
+    assert r["forecasts"][day]["p50"] == pytest.approx(list(fans[day]["p50"]))
+    with pytest.raises(ValueError):
+        SimConfig(forecast="precomputed")
+    with pytest.raises(ValueError):
+        SimConfig(fan_calibration="isotonic")
+
+
+def test_calibration_leaves_cost_aware_pnl_unchanged_and_widens_tight_fans():
+    scen = _scenario()
+    fans = _fans(scen, half_width=2.0)  # far too narrow for noise sd 25
+    base = dict(forecast="precomputed", precomputed_fans=fans, info_set="published")
+    raw = run_simulation(scen, SimConfig(**base))
+    cal = run_simulation(scen, SimConfig(**base, fan_calibration="quantile_tracking", fan_calibration_lr=48.0))
+    assert cal["pnl"]["ml_net_eur"] == pytest.approx(raw["pnl"]["ml_net_eur"])  # P50 untouched
+    fc = cal["fan_calibration"]
+    assert fc["n_updates"] >= 7 and fc["final_m_hi"] > 0 and fc["final_m_lo"] > 0
+    last = [d for d in sorted(cal["forecasts"]) if len(cal["forecasts"][d]["p90"])][-1]
+    w_cal = np.subtract(cal["forecasts"][last]["p90"], cal["forecasts"][last]["p10"]).mean()
+    assert w_cal > 4.0 + 1.0
+
+
+def test_calibrator_only_scores_days_that_are_public():
+    scen = _scenario(days=6)
+    r = run_simulation(scen, SimConfig(forecast="precomputed", precomputed_fans=_fans(scen), info_set="published",
+                                       fan_calibration="quantile_tracking"))
+    gates = [e["delivery_day"] for e in r["events"] if e["type"] == "gate_closure"]
+    days = [p["day"] for p in r["fan_calibration"]["path"]]
+    # the gate for D (12:00 on D-1) may score the fan of D-1 (its prices are public since D-2 ~12:45),
+    # never the fan of D itself: so the fan of the first delivery day is scored at the second gate
+    assert days == sorted(set(days)) and set(days) <= set(gates)
+    assert len(days) <= len(gates)
+    first_two = r["fan_calibration"]["path"][:1]
+    assert first_two and first_two[0]["day"] == gates[0]

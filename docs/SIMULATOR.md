@@ -75,6 +75,8 @@ Caveat: day-ahead wind and solar TSO forecasts are due by 18:00 D-1 (Reg. (EU) 5
 
 **v0.13.0 - fundamentals vintages.** `--fundamentals-vintage latest|lag1-res|lag1-all|none` (with `--forecast ml`): `lag1-res` replaces the wind/solar forecasts for D with those issued for D-1 (published by 18:00 on D-2), `lag1-all` lags the load forecast too, `none` runs the ML ensemble on prices only. `python packages/simulator/scripts/run_fundamentals_vintage_sim.py` runs all four arms (~11 min, < 0.3 GB) and writes [`benchmarks/FUND_VINTAGE_SIM.md`](../packages/simulator/benchmarks/FUND_VINTAGE_SIM.md): latest 79,130 € / lag1-res 74,295 € / lag1-all 72,556 € / price-only 74,475 €.
 
+**v0.14.0 - fan replay and calibration.** `SimConfig(forecast="precomputed", precomputed_fans={day: DataFrame[p10, p50, p90]})` replays stored fans (used so calibration arms do not refit the ML model). `--fan-calibration quantile_tracking` (`--fan-calibration-lr`, default 48 €/MWh per scored day) widens or narrows each tail causally: the margins are fixed at each gate, and a delivery day is scored once its prices are public (all of D-1 at the 12:00 D-1 gate). P50 is never changed, so `cost_aware` P&L is unchanged by construction. `python packages/simulator/scripts/run_fan_calibration_sim.py` (~1 ML run + 12 replays, ~8 min, < 0.3 GB) writes [`benchmarks/FAN_CALIBRATION_SIM.md`](../packages/simulator/benchmarks/FAN_CALIBRATION_SIM.md): coverage 74.8 % → 79.4 %, no P&L gain for quantile or water-value bids (CIs include 0).
+
 ## How to run
 
 From the umbrella repo root:

@@ -63,6 +63,10 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument("--fundamentals-vintage", default="latest", choices=("latest", "lag1-res", "lag1-all", "none"),
                      help="--forecast ml only: latest = cached TSO forecasts (v0.12.0); lag1-res = wind/solar forecasts "
                           "issued for D-1 (public at the 12:00 gate); lag1-all = load lagged too; none = price-only ML")
+    run.add_argument("--fan-calibration", default="none", choices=("none", "quantile_tracking"),
+                     help="v0.14.0: causal online calibration of the P10/P90 tails at gate closure (P50 unchanged)")
+    run.add_argument("--fan-calibration-lr", type=float, default=48.0,
+                     help="Quantile-tracking step, EUR/MWh per scored delivery day (tool choice; default 48)")
     run.add_argument("--warmup-days", type=int, default=0, help="Historical: days before --start visible to the forecaster only")
     run.add_argument("--gate-soc", action="store_true",
                      help="Plan D+1 from the SoC at gate closure (pre-0.10 behaviour) instead of the projected midnight SoC")
@@ -114,7 +118,8 @@ def main(argv: list[str] | None = None) -> None:
                     warranty_basis=args.warranty_basis, warranty_reset=args.warranty_reset,
                     forecast=args.forecast, project_soc=not args.gate_soc,
                     info_set=args.info_set or ("published" if args.forecast == "ml" else "strict"),
-                    fundamentals=fund)
+                    fundamentals=fund, fan_calibration=args.fan_calibration,
+                    fan_calibration_lr=args.fan_calibration_lr)
     if scen.name == "forecast_failure":
         cfg.forecast_bias = 80.0
     print(
