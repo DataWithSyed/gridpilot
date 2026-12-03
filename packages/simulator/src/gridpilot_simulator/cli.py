@@ -46,6 +46,8 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument("--policy", default="cost_aware", choices=("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt"),
                     help="Agent policy locked at gate closure (paper only)")
     run.add_argument("--cvar-lambda", type=float, default=2.0)
+    run.add_argument("--cvar-scenarios", default="history", choices=("history", "fan_residual"),
+                     help="CVaR scenario set: realised-price history (default) or forecast P50 + its own past errors (v0.15.0)")
     run.add_argument("--start", default=None, help="Historical window start (Europe/Berlin date), e.g. 2025-11-01")
     run.add_argument("--end", default=None, help="Historical window end, e.g. '2026-10-30 23:00'")
     run.add_argument("--efc-budget", default="none", choices=("none", "flat", "bank", "shadow"),
@@ -112,7 +114,7 @@ def main(argv: list[str] | None = None) -> None:
         scen = load_scenario("historical", cache=cache, **win)
     else:
         scen = load_scenario(args.scenario, seed=args.seed, days=args.days)
-    cfg = SimConfig(speed=args.speed, seed=args.seed, policy=args.policy, cvar_lambda=args.cvar_lambda,
+    cfg = SimConfig(speed=args.speed, seed=args.seed, policy=args.policy, cvar_lambda=args.cvar_lambda, cvar_scenarios=args.cvar_scenarios,
                     efc_budget=args.efc_budget, efc_lambda_max=args.efc_lambda_max,
                     warranty_units_per_year=args.warranty_units, warranty_daily_max=args.warranty_daily_max,
                     warranty_basis=args.warranty_basis, warranty_reset=args.warranty_reset,

@@ -263,6 +263,28 @@ Daily market-cash differences vs raw (7-day block bootstrap, 400 draws, 90 % CI)
 - Bid curves remain far below the lock (water-value −116.50 [−134.69, −96.77], quantile −205.42 [−230.97, −178.69] €/day at lr 48), so calibration does not close the bid-vs-lock gap (the gap is bid placement, see 5b).
 - Decision: keep `fan_calibration="none"` as the default; use `quantile_tracking` when the bands are reported as risk ranges (they are then close to nominal). Paper trading only. Not real-money performance.
 
+### 5l. CVaR LP on the ML fan's own errors (2026-12-03, v0.15.0)
+
+Source: [`packages/simulator/benchmarks/CVAR_FAN_SIM.md`](../packages/simulator/benchmarks/CVAR_FAN_SIM.md), `cvar_fan_sim.json`, `cvar_fan_sim_daily_cash.csv`, `cvar_fan_sim.png`. Script: `packages/simulator/scripts/run_cvar_fan_sim.py`. Code: `gridpilot_forecast.cvar_lp.fan_residual_scenarios` and `SimConfig(cvar_scenarios="fan_residual")`.
+
+Question (plan item 2): the CVaR LP used to be fed raw price history. Does it help to feed it the ML fan's own recent errors instead, `P50(D) + (realised − P50)` over the last 60 public delivery days?
+
+Harness: as 5j/5k. The ex-ante `lag1-res` fans are replayed, and the lock reproduces **74,295 €**. The pre-declared arm is `fan_residual` with λ = 2 and α = 5 %.
+
+| Arm | Net (€) | EFC | Worst-5 %-days mean (€/day) | Loss days (sum €) | Δ vs lock €/day [90 % CI] |
+|---|---:|---:|---:|---:|---|
+| lock | 74,295 | 479 | 15.1 | 3 (−21) | — |
+| history λ0 / λ2 | 70,495 / 65,769 | 475 / 462 | 10.2 / 16.3 | 4 (−29) / 1 (−18) | −10.66 [−14.59, −5.65] / −24.37 [−31.21, −17.02] |
+| fan_residual λ0 | 75,028 | 477 | 10.4 | 4 (−45) | **+1.90 [0.47, 4.27]** |
+| fan_residual λ0.5 | 73,587 | 462 | 7.7 | 4 (−19) | −2.92 [−4.71, −0.85] |
+| **fan_residual λ2** | 71,182 | 442 | −0.2 | 1 (−3) | **−10.57 [−12.93, −8.18]** |
+| fan_residual λ5 | 68,595 | 427 | 0.0 | 0 (0) | −18.52 [−21.18, −15.37] |
+
+- **Fan-residual scenarios beat history scenarios** by +12.56 [8.30, 16.70] €/day at λ0 and +13.79 [6.70, 20.47] €/day at λ2.
+- **The risk-neutral λ0 arm edges past the lock** (+1.90 €/day, +733 €/yr). This is a sensitivity arm, so the margin is small.
+- **The pre-declared λ2 arm is a negative result: −10.57 €/day.** It trims the worst day (−14.4 → −3.1 €), the loss days (3 → 1) and EFC (−8 %). However, the worst-5 %-days mean *falls* by 15.2 [8.2, 23.4] €/day, because the LP sits out 20 days. The lock's downside was already tiny, so there was little to insure.
+- The ID re-opt layer is not stacked, because the ID = DA proxy would overwrite the risk choice (see [`docs/CVAR.md`](CVAR.md#v0150-scenarios-from-the-ml-fans-own-errors-2026-12-03)). The lock stays the default. Paper trading only. Not real-money performance.
+
 ## 6. Post-DA re-optimisation — proxy-only
 
 Source: [`packages/forecast/results/INTRADAY_IMBALANCE.md`](../packages/forecast/results/INTRADAY_IMBALANCE.md). Same climatology DA lock as the bidding study (60,379 EUR). **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (Energy-Charts has no public ID series; official reBAP was not fetchable). These figures are **not** a measured ID-index or official reBAP backtest.

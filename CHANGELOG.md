@@ -2,7 +2,23 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.14.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.15.0**. **Paper trading only** throughout.
+
+## 0.15.0 — 2026-12-03
+
+### Added
+
+- `gridpilot_forecast.cvar_lp.fan_residual_scenarios(p50, past_fans, realised, n_days=60, min_days=10)` builds CVaR scenarios as the forecast P50 for D plus the last N public daily forecast errors, by Berlin clock hour.
+- Simulator: `SimConfig(cvar_scenarios="history"|"fan_residual")`, validated, with a causal fallback to `history` below 10 scored days. The run JSON gains `cvar_scenarios` and `cvar_log`. New CLI option `--cvar-scenarios`.
+- `packages/simulator/scripts/run_cvar_fan_sim.py` writes `benchmarks/CVAR_FAN_SIM.md`, `cvar_fan_sim.json`, `cvar_fan_sim_daily_cash.csv` and `cvar_fan_sim.png`.
+- 3 tests: `packages/forecast/tests/test_cvar_fan_residual.py` (2) and 1 in `packages/simulator/tests/test_sim_fan_calibration.py`.
+
+### Results (paper only, 2025-11-01 → 2026-10-30, ex-ante `lag1-res` ML fans replayed, same harness as 0.14.0)
+
+- The lock reproduces 74,295 €. Fan-residual scenarios beat history scenarios by +12.56 [8.30, 16.70] €/day at λ0 and +13.79 [6.70, 20.47] €/day at λ2.
+- Fan-residual λ0 makes 75,028 €, +1.90 [0.47, 4.27] €/day versus the lock. **The pre-declared fan-residual λ2 makes 71,182 €, −10.57 [−12.93, −8.18] €/day versus the lock (negative).** Loss days fall 3 → 1, the worst day −14.4 → −3.1 € and EFC 479 → 442. The worst-5 %-days mean falls 15.1 → −0.2 €/day because the arm idles on 20 days. λ5 loses −18.52 €/day.
+- The ID re-opt layer is not stacked (the ID = DA proxy would overwrite the lock). The lock stays the default DA policy.
+- Docs: RESULTS 5l, CVAR, SIMULATOR and README.
 
 ## 0.14.0 — 2026-12-01
 

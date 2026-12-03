@@ -1,0 +1,237 @@
+{
+  "paper_trading_only": true,
+  "no_real_orders": true,
+  "window": [
+    "2025-11-01",
+    "2026-10-30 23:00"
+  ],
+  "warmup_days": 100,
+  "gate_closure": "12:00 Europe/Berlin D-1",
+  "info_set": "published",
+  "fundamentals_vintage": "lag1-res",
+  "forecast": "precomputed ML lag1-res fans (v0.13.0 dump)",
+  "costs": {
+    "fee_eur_per_mwh": 0.015,
+    "wear_eur_per_mwh_ASSUMED": 5.0
+  },
+  "cvar": {
+    "alpha": 0.05,
+    "n_scenarios": 60,
+    "pre_declared": {
+      "scenarios": "fan_residual",
+      "lambda": 2.0
+    },
+    "fan_residual": "P50(D) + (realised - P50) of the last 60 public delivery days, by Berlin clock hour; falls back to history scenarios when < 10 such days exist"
+  },
+  "v013_lag1res_net_eur": 74295.0,
+  "arms": {
+    "lock": {
+      "policy": "cost_aware",
+      "scenarios": null,
+      "lambda": null,
+      "net_after_wear_and_fee_eur": 74294.59157641957,
+      "market_cash_net_fee_eur": 83879.64050301246,
+      "efc": 479.25244632963984,
+      "daily_cvar5_eur": 15.057927598775313,
+      "worst_day_eur": -14.371639473684212,
+      "daily_std_eur": 164.90493661396465,
+      "days": 364,
+      "loss_days": 3,
+      "sum_of_daily_losses_eur": -20.813165789473786,
+      "idle_days_abs_cash_below_1eur": 3,
+      "fan_residual_fallback_days": null,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false
+    },
+    "cvar|history|0": {
+      "policy": "cvar",
+      "scenarios": "history",
+      "lambda": 0.0,
+      "net_after_wear_and_fee_eur": 70495.4423977839,
+      "market_cash_net_fee_eur": 79998.04087423821,
+      "efc": 475.12992382271466,
+      "daily_cvar5_eur": 10.183254058536205,
+      "worst_day_eur": -18.332071052631605,
+      "daily_std_eur": 156.1383221083847,
+      "days": 364,
+      "loss_days": 4,
+      "sum_of_daily_losses_eur": -29.067786184210632,
+      "idle_days_abs_cash_below_1eur": 1,
+      "fan_residual_fallback_days": null,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false
+    },
+    "cvar|history|2": {
+      "policy": "cvar",
+      "scenarios": "history",
+      "lambda": 2.0,
+      "net_after_wear_and_fee_eur": 65768.52366864149,
+      "market_cash_net_fee_eur": 75009.68167139615,
+      "efc": 462.0579001377346,
+      "daily_cvar5_eur": 16.345386363848434,
+      "worst_day_eur": -18.473514697715522,
+      "daily_std_eur": 145.08247680262954,
+      "days": 364,
+      "loss_days": 1,
+      "sum_of_daily_losses_eur": -18.473514697715522,
+      "idle_days_abs_cash_below_1eur": 1,
+      "fan_residual_fallback_days": null,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false
+    },
+    "cvar|fan_residual|0": {
+      "policy": "cvar",
+      "scenarios": "fan_residual",
+      "lambda": 0.0,
+      "net_after_wear_and_fee_eur": 75028.41091876716,
+      "market_cash_net_fee_eur": 84569.90260851801,
+      "efc": 477.0745844875346,
+      "daily_cvar5_eur": 10.401327977839308,
+      "worst_day_eur": -19.313736842105254,
+      "daily_std_eur": 167.47329885071247,
+      "days": 364,
+      "loss_days": 4,
+      "sum_of_daily_losses_eur": -45.15511842105268,
+      "idle_days_abs_cash_below_1eur": 3,
+      "fan_residual_fallback_days": 10,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false
+    },
+    "cvar|fan_residual|0.5": {
+      "policy": "cvar",
+      "scenarios": "fan_residual",
+      "lambda": 0.5,
+      "net_after_wear_and_fee_eur": 73587.39322082548,
+      "market_cash_net_fee_eur": 82817.23789728974,
+      "efc": 461.4922338232041,
+      "daily_cvar5_eur": 7.674714319054289,
+      "worst_day_eur": -10.683341550945471,
+      "daily_std_eur": 164.8880701169804,
+      "days": 364,
+      "loss_days": 4,
+      "sum_of_daily_losses_eur": -19.027407340419188,
+      "idle_days_abs_cash_below_1eur": 6,
+      "fan_residual_fallback_days": 10,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false
+    },
+    "cvar|fan_residual|2": {
+      "policy": "cvar",
+      "scenarios": "fan_residual",
+      "lambda": 2.0,
+      "net_after_wear_and_fee_eur": 71182.22097697553,
+      "market_cash_net_fee_eur": 80030.3613704984,
+      "efc": 442.4070196761314,
+      "daily_cvar5_eur": -0.16154284656357842,
+      "worst_day_eur": -3.0693140847079903,
+      "daily_std_eur": 162.67141992797394,
+      "days": 364,
+      "loss_days": 1,
+      "sum_of_daily_losses_eur": -3.0693140847079903,
+      "idle_days_abs_cash_below_1eur": 20,
+      "fan_residual_fallback_days": 10,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false
+    },
+    "cvar|fan_residual|5": {
+      "policy": "cvar",
+      "scenarios": "fan_residual",
+      "lambda": 5.0,
+      "net_after_wear_and_fee_eur": 68595.26041425933,
+      "market_cash_net_fee_eur": 77137.735985148,
+      "efc": 427.1237785444275,
+      "daily_cvar5_eur": 0.0,
+      "worst_day_eur": 0.0,
+      "daily_std_eur": 158.11117301149648,
+      "days": 364,
+      "loss_days": 0,
+      "sum_of_daily_losses_eur": 0.0,
+      "idle_days_abs_cash_below_1eur": 33,
+      "fan_residual_fallback_days": 10,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false
+    }
+  },
+  "daily_cash_ci": {
+    "cvar|history|0 minus lock": {
+      "n_days": 364,
+      "mean_diff": -10.663735243885286,
+      "ci_low": -14.59248788383061,
+      "ci_high": -5.64683131611292,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "cvar|history|2 minus lock": {
+      "n_days": 364,
+      "mean_diff": -24.368018768176686,
+      "ci_low": -31.21196332973309,
+      "ci_high": -17.017751626196755,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "cvar|fan_residual|0 minus lock": {
+      "n_days": 364,
+      "mean_diff": 1.8963244656745597,
+      "ci_low": 0.46604162708136465,
+      "ci_high": 4.266068760325977,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "cvar|fan_residual|0.5 minus lock": {
+      "n_days": 364,
+      "mean_diff": -2.918688477260179,
+      "ci_low": -4.712827924945706,
+      "ci_high": -0.8547763787348719,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "cvar|fan_residual|2 minus lock": {
+      "n_days": 364,
+      "mean_diff": -10.574942671741935,
+      "ci_low": -12.92757080244347,
+      "ci_high": -8.177374513688177,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "cvar|fan_residual|5 minus lock": {
+      "n_days": 364,
+      "mean_diff": -18.52171570841884,
+      "ci_low": -21.179763081192327,
+      "ci_high": -15.365697212717778,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "cvar|fan_residual|0 minus cvar|history|0": {
+      "n_days": 364,
+      "mean_diff": 12.560059709559843,
+      "ci_low": 8.295561533538754,
+      "ci_high": 16.70197424361607,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "cvar|fan_residual|2 minus cvar|history|2": {
+      "n_days": 364,
+      "mean_diff": 13.793076096434747,
+      "ci_low": 6.695649844452962,
+      "ci_high": 20.46610329694443,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    }
+  },
+  "daily_cvar5_diff_ci_pre_declared_vs_lock": {
+    "mean_diff": -15.219470445338892,
+    "lo": -23.443025753494496,
+    "hi": -8.18972106115439,
+    "alpha": 0.1,
+    "block": 7
+  },
+  "attribution": "Energy-Charts / SMARD - CC BY 4.0"
+}

@@ -23,7 +23,7 @@ from gridpilot_core.risk import RiskLimits, RiskManager
 from gridpilot_core.strategy import Decision, ThresholdArbitrage
 from gridpilot_forecast.cost_aware_lp import solve_day_lp_with_costs, water_value_on_path
 from gridpilot_forecast.bid_curves import build_curves_for_day, build_water_value_curves_for_day, rolling_hod_quantiles
-from gridpilot_forecast.cvar_lp import historical_day_scenarios, solve_day_lp_cvar
+from gridpilot_forecast.cvar_lp import fan_residual_scenarios, historical_day_scenarios, solve_day_lp_cvar
 from gridpilot_forecast.degradation import BUDGET_MODES, WARRANTY_BASES, WARRANTY_RESETS, EfcBudget, lp_caps
 from gridpilot_forecast.fan_calibration import CALIBRATIONS, make_calibrator
 from gridpilot_forecast.gate_forecast import INFO_SETS, MLGateForecaster, delivery_start_for_gate, published_history
@@ -105,6 +105,10 @@ class SimConfig:
     paper_trading_only: bool = True
     policy: str = "cost_aware"  # cost_aware | quantile_bids | water_value_bids | cvar | id_reopt
     cvar_lambda: float = 2.0
+    # v0.15.0: scenario set of the CVaR policy. "history" = last 60 realised days mapped onto today's hours
+    # (pre-0.15 behaviour, ignores the forecast); "fan_residual" = today's P50 + the forecaster's own errors on
+    # the last 60 public delivery days (integrates the ML fan with the cost-aware CVaR LP).
+    cvar_scenarios: str = "history"
     # Warranty EFC budget (v0.10.0). "none" keeps the original behaviour.
     efc_budget: str = "none"  # none | flat | bank | shadow
     efc_lambda_max: float = 5.0  # shadow mode: max extra wear addend, €/MWh (v0.9.0 out-of-sample pick)
@@ -138,6 +142,8 @@ class SimConfig:
             )
         if self.policy not in POLICIES:
             raise ValueError(f"Unknown simulator policy {self.policy!r}. Known: {', '.join(POLICIES)}")
+        if self.cvar_scenarios not in ("history", "fan_residual"):
+            raise ValueError("cvar_scenarios must be 'history' or 'fan_residual'")
         if self.forecast not in FORECASTS:
             raise ValueError(f"forecast must be one of {FORECASTS}")
         if self.forecast == "precomputed" and not self.precomputed_fans:
@@ -212,6 +218,7 @@ class Simulator:
         units_by_day: dict[str, float] = {}
         scheduled_days: list[str] = []
         budget_log: list[dict[str, Any]] = []
+        cvar_log: list[dict[str, Any]] = []
 
         hist_ml = pd.Series(dtype=float)
         ml_fc = MLGateForecaster(fundamentals=cfg.fundamentals) if cfg.forecast == "ml" else None
@@ -306,7 +313,14 @@ class Simulator:
                             fan["p10"], fan["p50"], fan["p90"], wv, batt, cfg.costs
                         ))
                     elif policy == "cvar":
-                        scen_paths = historical_day_scenarios(visible, hours, n_days=60)
+                        scen_paths = []
+                        if cfg.cvar_scenarios == "fan_residual":
+                            past = {d: f for d, f in forecasts.items() if d != str(delivery.date())}
+                            scen_paths = fan_residual_scenarios(fan["p50"].reindex(hours), past, seen, n_days=60)
+                            cvar_log.append({"delivery_day": str(delivery.date()), "n_scenarios": len(scen_paths),
+                                             "source": "fan_residual" if scen_paths else "history_fallback"})
+                        if not scen_paths:
+                            scen_paths = historical_day_scenarios(visible, hours, n_days=60)
                         if scen_paths:
                             plan_ml = {**keep_ml, **solve_day_lp_cvar(
                                 scen_paths, batt, start_ml, cfg.costs, lam=cfg.cvar_lambda, note="sim_cvar"
@@ -469,6 +483,8 @@ class Simulator:
             "gate_closure": "12:00 Europe/Berlin on D-1; no lookahead into delivery-day prices",
             "policy": policy,
             "cvar_lambda": cfg.cvar_lambda if policy == "cvar" else None,
+            "cvar_scenarios": cfg.cvar_scenarios if policy == "cvar" else None,
+            "cvar_log": cvar_log,
             "forecast": cfg.forecast,
             "info_set": cfg.info_set,
             "project_soc": cfg.project_soc,

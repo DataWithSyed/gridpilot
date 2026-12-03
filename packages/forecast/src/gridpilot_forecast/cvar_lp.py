@@ -61,6 +61,46 @@ def historical_day_scenarios(
     return out
 
 
+def fan_residual_scenarios(
+    p50: pd.Series,
+    past_fans: dict,
+    realised: pd.Series,
+    *,
+    n_days: int = DEFAULT_N_SCENARIOS,
+    min_days: int = 10,
+) -> list[pd.Series]:
+    """Scenarios centred on today's forecast: ``p50 + (realised - p50_d)`` of past delivery days (v0.15.0).
+
+    For each of the last ``n_days`` delivery days ``d`` whose fan is stored in ``past_fans`` and whose
+    hours are all in ``realised`` (i.e. already public at this gate - causal), the hourly forecast error
+    ``realised[d] - p50_d`` is mapped by Berlin clock hour onto today's hours (a missing hour on a DST day
+    falls back to that day's mean error) and added to today's P50. The scenario set therefore carries the
+    forecaster's own recent error distribution, including its bias, instead of raw price climatology.
+    Returns ``[]`` when fewer than ``min_days`` usable days exist (the caller falls back). Paper only.
+    """
+    if len(p50) == 0 or not past_fans:
+        return []
+    idx = p50.index
+    cutoff = idx[0]
+    hrs = [ts.tz_convert(GATE_TZ).hour for ts in idx]
+    days = sorted(d for d in past_fans if len(past_fans[d]) and past_fans[d].index.max() < cutoff)
+    out: list[pd.Series] = []
+    for d in reversed(days):
+        f = past_fans[d]
+        r = realised.reindex(f.index)
+        if r.isna().any():
+            continue
+        err = (r - f["p50"].astype(float))
+        by_hour: dict[int, float] = {}
+        for ts, e in err.items():
+            by_hour.setdefault(ts.tz_convert(GATE_TZ).hour, float(e))
+        fb = float(err.mean())
+        out.append(pd.Series(p50.to_numpy(float) + np.array([by_hour.get(h, fb) for h in hrs]), index=idx, dtype=float))
+        if len(out) >= int(n_days):
+            break
+    return out if len(out) >= int(min_days) else []
+
+
 def _loss_coeffs(prices: np.ndarray, costs: ExecutionCosts) -> tuple[np.ndarray, np.ndarray]:
     """Linear loss coefficients for (g_in, g_out) at these prices (slip=buy/sell)."""
     add = cycle_addend_eur_per_mwh(costs)

@@ -63,3 +63,19 @@ def test_calibrator_only_scores_days_that_are_public():
     assert len(days) <= len(gates)
     first_two = r["fan_calibration"]["path"][:1]
     assert first_two and first_two[0]["day"] == gates[0]
+
+
+def test_cvar_fan_residual_scenarios_in_simulator():
+    """v0.15.0: policy='cvar' with cvar_scenarios='fan_residual' uses the P50 + past-error set once enough days exist."""
+    scen = _scenario(days=16)
+    fans = _fans(scen)
+    base = dict(forecast="precomputed", precomputed_fans=fans, info_set="published", policy="cvar", cvar_lambda=2.0)
+    r = run_simulation(scen, SimConfig(**base, cvar_scenarios="fan_residual"))
+    log = r["cvar_log"]
+    assert log and log[0]["source"] == "history_fallback"
+    assert any(e["source"] == "fan_residual" for e in log)
+    assert r["cvar_scenarios"] == "fan_residual" and r["paper_trading_only"] is True
+    h = run_simulation(scen, SimConfig(**base))
+    assert h["cvar_log"] == [] and h["cvar_scenarios"] == "history"
+    with pytest.raises(ValueError):
+        SimConfig(cvar_scenarios="garch")
