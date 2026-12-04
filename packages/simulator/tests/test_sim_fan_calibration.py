@@ -79,3 +79,20 @@ def test_cvar_fan_residual_scenarios_in_simulator():
     assert h["cvar_log"] == [] and h["cvar_scenarios"] == "history"
     with pytest.raises(ValueError):
         SimConfig(cvar_scenarios="garch")
+
+
+def test_anchored_bids_inf_reproduces_lock_and_learned_logs():
+    """v0.16.0: anchored_bids with k = inf equals the cost-aware lock; 'learned' falls back, then logs choices."""
+    scen = _scenario(days=14)
+    base = dict(forecast="precomputed", precomputed_fans=_fans(scen, half_width=20.0), info_set="published")
+    lock = run_simulation(scen, SimConfig(**base))
+    inf = run_simulation(scen, SimConfig(**base, policy="anchored_bids", anchored_shade=float("inf")))
+    assert inf["pnl"]["ml_net_eur"] == pytest.approx(lock["pnl"]["ml_net_eur"])
+    tight = run_simulation(scen, SimConfig(**base, policy="anchored_bids", anchored_shade=0.0))
+    thr = lambda r: float(r["actions"]["grid_in_mwh"].sum() + r["actions"]["grid_out_mwh"].sum())  # noqa: E731
+    assert thr(tight) < thr(lock)
+    lrn = run_simulation(scen, SimConfig(**base, policy="anchored_bids", anchored_shade="learned", anchored_min_days=3))
+    log = lrn["anchored_learner_log"]
+    assert log and log[0]["source"] == "lock_fallback" and any(e["source"] == "learned" for e in log)
+    with pytest.raises(ValueError):
+        SimConfig(policy="anchored_bids", anchored_shade="adaptive")

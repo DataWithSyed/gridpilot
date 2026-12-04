@@ -2,7 +2,22 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.15.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.16.0**. **Paper trading only** throughout.
+
+## 0.16.0 — 2026-12-04
+
+### Added
+
+- `gridpilot_forecast.fill_learning`: `build_shaded_anchored_curves(fan, plan, k, power_mw)` bids the locked plan's netted MW with fan-scaled limits (charge ≤ P50 + k (P90 − P50), discharge ≥ P50 − k (P50 − P10); k = inf = price-taking lock; no offers in hold hours), `replay_day(...)` clears curves against realised prices with SoC limits and the simulator's net cost terms, and `FillLearner` (causal follow-the-leader over a shade grid scored on the last 60 public delivery days with their own fan, plan and realised start SoC; lock fallback below 10 days; ties → larger k; end-of-day energy vs the lock valued at η_d × the day's median price, ASSUMED).
+- Simulator: `policy="anchored_bids"` with `SimConfig(anchored_shade=<k>|"learned", anchored_grid, anchored_lookback_days, anchored_min_days)`, validated. The run JSON gains `anchored_shade`, `anchored_log` and `anchored_learner_log`. New CLI options `--policy anchored_bids --anchored-shade`.
+- `packages/simulator/scripts/run_anchored_bids_sim.py` (with `--plot-only`) writes `benchmarks/ANCHORED_BIDS_SIM.md` inputs `anchored_bids_sim.json`, `anchored_bids_sim_daily_cash.csv` and `anchored_bids_sim.png`. docs RESULTS 5m, BIDDING, README row and roadmap.
+- 4 tests: `packages/forecast/tests/test_fill_learning.py` (3) and 1 in `packages/simulator/tests/test_sim_fan_calibration.py` (k = inf reproduces the lock; learned falls back, then logs).
+
+### Results (paper only, 2025-11-01 → 2026-10-30, ex-ante `lag1-res` ML fans replayed, same harness as 0.15.0)
+
+- The lock reproduces 74,295 €, and anchored k = inf reproduces it exactly.
+- **Negative: every fixed limit loses versus the price-taking lock.** k = 4 −0.75 [−2.30, 0.59], k = 2 −5.19 [−8.07, −2.36], k = 1 −37.55, k = 0.5 −82.42, k = 0 −149.60 €/day (fill share 0.24, 49 loss days). Forecast errors move whole days, so per-hour limits break charge/discharge pairs.
+- The pre-declared learned arm picks k = inf on 241, 4 on 97 and 2 on 25 days (10 fallback days). Its market cash is identical to the lock; the net is 74,305 vs 74,295 € (+10 € from 0.1 % less wear). This is a tie. The lock stays the default.
 
 ## 0.15.0 — 2026-12-03
 

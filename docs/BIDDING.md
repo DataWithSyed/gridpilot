@@ -128,6 +128,17 @@ from the lock on this fan. The gap is intra-day: the reservations miss
 fills when realised prices leave the P50 shape. The price-taking lock
 remains the default DA policy.
 
+## Fill-learned shading of the anchored schedule (2026-12-04, v0.16.0)
+
+`policy="anchored_bids"` keeps the locked P50 LP volumes and adds only a limit, scaled by the hour's
+fan: buy planned charge at most at `P50 + k (P90 − P50)`, sell planned discharge at least at
+`P50 − k (P50 − P10)`; `k = inf` is the price-taking lock. `anchored_shade="learned"` lets
+`gridpilot_forecast.fill_learning.FillLearner` choose k at each gate from the replayed fills of the
+last 60 public delivery days (causal; price-taker ASSUMED). On the 12-month ex-ante ML harness every
+fixed limit loses against the lock (k = 2: −5.19 €/day; k = 0: −149.6 €/day), because day-level
+forecast errors break charge/discharge pairs. The learner converges to the lock (tie). Details:
+[`ANCHORED_BIDS_SIM.md`](../packages/simulator/benchmarks/ANCHORED_BIDS_SIM.md), RESULTS 5m.
+
 ## What this is not
 
 - Not an exchange API, order gateway, or real bidding interface.

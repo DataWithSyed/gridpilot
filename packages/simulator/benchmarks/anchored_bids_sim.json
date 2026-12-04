@@ -1,0 +1,5598 @@
+{
+  "paper_trading_only": true,
+  "no_real_orders": true,
+  "window": [
+    "2025-11-01",
+    "2026-10-30 23:00"
+  ],
+  "warmup_days": 100,
+  "gate_closure": "12:00 Europe/Berlin D-1",
+  "info_set": "published",
+  "fundamentals_vintage": "lag1-res",
+  "forecast": "precomputed ML lag1-res fans (v0.13.0 dump)",
+  "costs": {
+    "fee_eur_per_mwh": 0.015,
+    "wear_eur_per_mwh_ASSUMED": 5.0
+  },
+  "anchored": {
+    "limits": "charge <= P50 + k (P90 - P50); discharge >= P50 - k (P50 - P10); k = inf = lock",
+    "pre_declared": "learned",
+    "grid": [
+      0,
+      0.25,
+      0.5,
+      1,
+      2,
+      4,
+      "inf"
+    ],
+    "lookback_days": 60,
+    "min_days": 10,
+    "price_taker": "ASSUMED: a 1 MW bid does not move the SDAC clearing price",
+    "terminal_energy_value": "ASSUMED eta_discharge x median realised price of the replayed day"
+  },
+  "v013_lag1res_net_eur": 74295.0,
+  "arms": {
+    "lock": {
+      "policy": "cost_aware",
+      "shade": null,
+      "net_after_wear_and_fee_eur": 74294.59157641957,
+      "market_cash_net_fee_eur": 83879.64050301246,
+      "efc": 479.25244632963984,
+      "throughput_mwh": 1917.0097853185594,
+      "daily_cvar5_eur": 15.057927598775313,
+      "worst_day_eur": -14.371639473684212,
+      "loss_days": 3,
+      "days": 364,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "fill_share_of_lock_throughput": 1.0
+    },
+    "anchored|k=inf": {
+      "policy": "anchored_bids",
+      "shade": "inf",
+      "net_after_wear_and_fee_eur": 74294.59157641957,
+      "market_cash_net_fee_eur": 83879.64050301246,
+      "efc": 479.25244632963984,
+      "throughput_mwh": 1917.0097853185594,
+      "daily_cvar5_eur": 15.057927598775313,
+      "worst_day_eur": -14.371639473684212,
+      "loss_days": 3,
+      "days": 364,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "fill_share_of_lock_throughput": 1.0
+    },
+    "anchored|k=0": {
+      "policy": "anchored_bids",
+      "shade": 0.0,
+      "net_after_wear_and_fee_eur": 27148.721327666208,
+      "market_cash_net_fee_eur": 29425.06090522853,
+      "efc": 113.81697887811633,
+      "throughput_mwh": 455.2679155124654,
+      "daily_cvar5_eur": -184.88130777081207,
+      "worst_day_eur": -295.4126315789473,
+      "loss_days": 49,
+      "days": 364,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "fill_share_of_lock_throughput": 0.23748857152380742
+    },
+    "anchored|k=0.5": {
+      "policy": "anchored_bids",
+      "shade": 0.5,
+      "net_after_wear_and_fee_eur": 48650.13053500696,
+      "market_cash_net_fee_eur": 53877.71664996537,
+      "efc": 261.3793057479224,
+      "throughput_mwh": 1045.5172229916898,
+      "daily_cvar5_eur": -153.94075187162852,
+      "worst_day_eur": -244.91263157894736,
+      "loss_days": 37,
+      "days": 364,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "fill_share_of_lock_throughput": 0.5453896119877921
+    },
+    "anchored|k=1": {
+      "policy": "anchored_bids",
+      "shade": 1.0,
+      "net_after_wear_and_fee_eur": 62631.0844686287,
+      "market_cash_net_fee_eur": 70210.78772347645,
+      "efc": 378.9851627423823,
+      "throughput_mwh": 1515.940650969529,
+      "daily_cvar5_eur": -67.29201124252808,
+      "worst_day_eur": -162.39956052631578,
+      "loss_days": 21,
+      "days": 364,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "fill_share_of_lock_throughput": 0.7907839921211552
+    },
+    "anchored|k=2": {
+      "policy": "anchored_bids",
+      "shade": 2.0,
+      "net_after_wear_and_fee_eur": 72938.51587828939,
+      "market_cash_net_fee_eur": 81991.76071900968,
+      "efc": 452.66224203601104,
+      "throughput_mwh": 1810.6489681440441,
+      "daily_cvar5_eur": 1.903293958667437,
+      "worst_day_eur": -24.171163434903043,
+      "loss_days": 6,
+      "days": 364,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "fill_share_of_lock_throughput": 0.944517332154963
+    },
+    "anchored|k=4": {
+      "policy": "anchored_bids",
+      "shade": 4.0,
+      "net_after_wear_and_fee_eur": 74192.57403469521,
+      "market_cash_net_fee_eur": 83607.267525,
+      "efc": 470.73467451523544,
+      "throughput_mwh": 1882.9386980609415,
+      "daily_cvar5_eur": 8.582193103950999,
+      "worst_day_eur": -22.331385041551247,
+      "loss_days": 5,
+      "days": 364,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "fill_share_of_lock_throughput": 0.982226962262503
+    },
+    "anchored|learned": {
+      "policy": "anchored_bids",
+      "shade": "learned",
+      "net_after_wear_and_fee_eur": 74305.09228279076,
+      "market_cash_net_fee_eur": 83879.60104317867,
+      "efc": 478.72543801939054,
+      "throughput_mwh": 1914.901752077562,
+      "daily_cvar5_eur": 15.055850765417679,
+      "worst_day_eur": -14.371639473684212,
+      "loss_days": 3,
+      "days": 364,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "fill_share_of_lock_throughput": 0.9989003534269142
+    }
+  },
+  "daily_cash_ci": {
+    "anchored|k=inf minus lock": {
+      "n_days": 364,
+      "mean_diff": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "anchored|k=0 minus lock": {
+      "n_days": 364,
+      "mean_diff": -149.60049340050531,
+      "ci_low": -173.03125302296732,
+      "ci_high": -126.45206025182831,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "anchored|k=0.5 minus lock": {
+      "n_days": 364,
+      "mean_diff": -82.42286772815133,
+      "ci_low": -97.56893264712735,
+      "ci_high": -66.13305350623365,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "anchored|k=1 minus lock": {
+      "n_days": 364,
+      "mean_diff": -37.55179335037365,
+      "ci_low": -47.658780533707116,
+      "ci_high": -26.745326753699466,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "anchored|k=2 minus lock": {
+      "n_days": 364,
+      "mean_diff": -5.186482923084533,
+      "ci_low": -8.074643308584593,
+      "ci_high": -2.355466213580828,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "anchored|k=4 minus lock": {
+      "n_days": 364,
+      "mean_diff": -0.7482774121221577,
+      "ci_low": -2.298410506924256,
+      "ci_high": 0.5944657666671099,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "anchored|learned minus lock": {
+      "n_days": 364,
+      "mean_diff": -0.00010840613679948,
+      "ci_low": -0.00032521841039844,
+      "ci_high": 0.0,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    }
+  },
+  "learned": {
+    "chosen_k_counts": {
+      "inf": 241,
+      "4": 97,
+      "2": 25
+    },
+    "fallback_days": 10,
+    "log": [
+      {
+        "delivery_day": "2025-11-02",
+        "k": null,
+        "n_days": 0,
+        "source": "lock_fallback",
+        "mean_eur_per_day": {}
+      },
+      {
+        "delivery_day": "2025-11-03",
+        "k": null,
+        "n_days": 1,
+        "source": "lock_fallback",
+        "mean_eur_per_day": {}
+      },
+      {
+        "delivery_day": "2025-11-04",
+        "k": null,
+        "n_days": 2,
+        "source": "lock_fallback",
+        "mean_eur_per_day": {}
+      },
+      {
+        "delivery_day": "2025-11-05",
+        "k": null,
+        "n_days": 3,
+        "source": "lock_fallback",
+        "mean_eur_per_day": {}
+      },
+      {
+        "delivery_day": "2025-11-06",
+        "k": null,
+        "n_days": 4,
+        "source": "lock_fallback",
+        "mean_eur_per_day": {}
+      },
+      {
+        "delivery_day": "2025-11-07",
+        "k": null,
+        "n_days": 5,
+        "source": "lock_fallback",
+        "mean_eur_per_day": {}
+      },
+      {
+        "delivery_day": "2025-11-08",
+        "k": null,
+        "n_days": 6,
+        "source": "lock_fallback",
+        "mean_eur_per_day": {}
+      },
+      {
+        "delivery_day": "2025-11-09",
+        "k": null,
+        "n_days": 7,
+        "source": "lock_fallback",
+        "mean_eur_per_day": {}
+      },
+      {
+        "delivery_day": "2025-11-10",
+        "k": null,
+        "n_days": 8,
+        "source": "lock_fallback",
+        "mean_eur_per_day": {}
+      },
+      {
+        "delivery_day": "2025-11-11",
+        "k": null,
+        "n_days": 9,
+        "source": "lock_fallback",
+        "mean_eur_per_day": {}
+      },
+      {
+        "delivery_day": "2025-11-12",
+        "k": null,
+        "n_days": 10,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 24.592,
+          "0.25": 39.088,
+          "0.5": 44.17,
+          "1": 56.938,
+          "2": 76.554,
+          "4": 79.353,
+          "inf": 79.834
+        }
+      },
+      {
+        "delivery_day": "2025-11-13",
+        "k": null,
+        "n_days": 11,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 22.601,
+          "0.25": 35.779,
+          "0.5": 40.4,
+          "1": 59.892,
+          "2": 78.267,
+          "4": 80.812,
+          "inf": 81.249
+        }
+      },
+      {
+        "delivery_day": "2025-11-14",
+        "k": null,
+        "n_days": 12,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 36.368,
+          "0.25": 48.448,
+          "0.5": 52.684,
+          "1": 72.016,
+          "2": 88.991,
+          "4": 91.324,
+          "inf": 91.725
+        }
+      },
+      {
+        "delivery_day": "2025-11-15",
+        "k": null,
+        "n_days": 13,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 33.57,
+          "0.25": 44.721,
+          "0.5": 48.631,
+          "1": 68.072,
+          "2": 83.506,
+          "4": 85.659,
+          "inf": 86.029
+        }
+      },
+      {
+        "delivery_day": "2025-11-16",
+        "k": null,
+        "n_days": 14,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 33.511,
+          "0.25": 43.865,
+          "0.5": 48.392,
+          "1": 66.444,
+          "2": 78.661,
+          "4": 80.661,
+          "inf": 81.004
+        }
+      },
+      {
+        "delivery_day": "2025-11-17",
+        "k": null,
+        "n_days": 15,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 31.277,
+          "0.25": 40.941,
+          "0.5": 45.166,
+          "1": 64.095,
+          "2": 75.497,
+          "4": 77.363,
+          "inf": 77.684
+        }
+      },
+      {
+        "delivery_day": "2025-11-18",
+        "k": null,
+        "n_days": 16,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 29.69,
+          "0.25": 40.638,
+          "0.5": 45.402,
+          "1": 65.128,
+          "2": 75.818,
+          "4": 77.568,
+          "inf": 77.869
+        }
+      },
+      {
+        "delivery_day": "2025-11-19",
+        "k": null,
+        "n_days": 17,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 27.944,
+          "0.25": 38.247,
+          "0.5": 47.196,
+          "1": 66.715,
+          "2": 76.776,
+          "4": 78.423,
+          "inf": 78.706
+        }
+      },
+      {
+        "delivery_day": "2025-11-20",
+        "k": null,
+        "n_days": 18,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 26.391,
+          "0.25": 36.123,
+          "0.5": 45.827,
+          "1": 67.045,
+          "2": 76.547,
+          "4": 78.102,
+          "inf": 78.369
+        }
+      },
+      {
+        "delivery_day": "2025-11-21",
+        "k": null,
+        "n_days": 19,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 25.002,
+          "0.25": 34.221,
+          "0.5": 43.415,
+          "1": 67.483,
+          "2": 76.485,
+          "4": 79.648,
+          "inf": 79.902
+        }
+      },
+      {
+        "delivery_day": "2025-11-22",
+        "k": null,
+        "n_days": 20,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 23.752,
+          "0.25": 32.51,
+          "0.5": 41.244,
+          "1": 70.82,
+          "2": 83.996,
+          "4": 87.001,
+          "inf": 87.242
+        }
+      },
+      {
+        "delivery_day": "2025-11-23",
+        "k": null,
+        "n_days": 21,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 21.59,
+          "0.25": 29.931,
+          "0.5": 38.249,
+          "1": 68.235,
+          "2": 80.783,
+          "4": 83.645,
+          "inf": 83.874
+        }
+      },
+      {
+        "delivery_day": "2025-11-24",
+        "k": null,
+        "n_days": 22,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 20.608,
+          "0.25": 28.016,
+          "0.5": 35.741,
+          "1": 64.364,
+          "2": 76.149,
+          "4": 78.88,
+          "inf": 79.099
+        }
+      },
+      {
+        "delivery_day": "2025-11-25",
+        "k": null,
+        "n_days": 23,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 19.712,
+          "0.25": 26.798,
+          "0.5": 34.187,
+          "1": 62.691,
+          "2": 78.051,
+          "4": 81.387,
+          "inf": 81.596
+        }
+      },
+      {
+        "delivery_day": "2025-11-26",
+        "k": 4.0,
+        "n_days": 24,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 18.891,
+          "0.25": 25.681,
+          "0.5": 32.763,
+          "1": 74.179,
+          "2": 88.899,
+          "4": 92.097,
+          "inf": 84.531
+        }
+      },
+      {
+        "delivery_day": "2025-11-27",
+        "k": 4.0,
+        "n_days": 25,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 25.384,
+          "0.25": 32.115,
+          "0.5": 38.913,
+          "1": 78.335,
+          "2": 92.344,
+          "4": 95.414,
+          "inf": 88.151
+        }
+      },
+      {
+        "delivery_day": "2025-11-28",
+        "k": 4.0,
+        "n_days": 26,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 24.124,
+          "0.25": 30.596,
+          "0.5": 37.133,
+          "1": 76.956,
+          "2": 90.427,
+          "4": 93.378,
+          "inf": 86.395
+        }
+      },
+      {
+        "delivery_day": "2025-11-29",
+        "k": 4.0,
+        "n_days": 27,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 25.088,
+          "0.25": 31.32,
+          "0.5": 37.615,
+          "1": 74.329,
+          "2": 87.301,
+          "4": 90.143,
+          "inf": 83.418
+        }
+      },
+      {
+        "delivery_day": "2025-11-30",
+        "k": 4.0,
+        "n_days": 28,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 24.192,
+          "0.25": 30.202,
+          "0.5": 36.272,
+          "1": 71.643,
+          "2": 84.151,
+          "4": 86.892,
+          "inf": 80.407
+        }
+      },
+      {
+        "delivery_day": "2025-12-01",
+        "k": 4.0,
+        "n_days": 29,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 23.889,
+          "0.25": 29.51,
+          "0.5": 35.957,
+          "1": 70.108,
+          "2": 82.185,
+          "4": 84.831,
+          "inf": 78.571
+        }
+      },
+      {
+        "delivery_day": "2025-12-02",
+        "k": 4.0,
+        "n_days": 30,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 23.093,
+          "0.25": 28.526,
+          "0.5": 34.592,
+          "1": 67.138,
+          "2": 78.812,
+          "4": 81.37,
+          "inf": 75.318
+        }
+      },
+      {
+        "delivery_day": "2025-12-03",
+        "k": 4.0,
+        "n_days": 31,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 24.178,
+          "0.25": 31.845,
+          "0.5": 37.715,
+          "1": 69.211,
+          "2": 80.509,
+          "4": 82.984,
+          "inf": 77.127
+        }
+      },
+      {
+        "delivery_day": "2025-12-04",
+        "k": 4.0,
+        "n_days": 32,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 26.951,
+          "0.25": 38.553,
+          "0.5": 44.24,
+          "1": 75.126,
+          "2": 86.07,
+          "4": 88.469,
+          "inf": 82.795
+        }
+      },
+      {
+        "delivery_day": "2025-12-05",
+        "k": 4.0,
+        "n_days": 33,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 26.134,
+          "0.25": 37.385,
+          "0.5": 44.589,
+          "1": 74.539,
+          "2": 85.152,
+          "4": 87.477,
+          "inf": 81.976
+        }
+      },
+      {
+        "delivery_day": "2025-12-06",
+        "k": 4.0,
+        "n_days": 34,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 25.366,
+          "0.25": 39.534,
+          "0.5": 46.526,
+          "1": 75.595,
+          "2": 85.896,
+          "4": 88.153,
+          "inf": 82.813
+        }
+      },
+      {
+        "delivery_day": "2025-12-07",
+        "k": 4.0,
+        "n_days": 35,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 24.662,
+          "0.25": 38.425,
+          "0.5": 45.217,
+          "1": 73.456,
+          "2": 83.843,
+          "4": 86.036,
+          "inf": 80.849
+        }
+      },
+      {
+        "delivery_day": "2025-12-08",
+        "k": 4.0,
+        "n_days": 36,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 24.645,
+          "0.25": 38.739,
+          "0.5": 45.343,
+          "1": 72.797,
+          "2": 82.896,
+          "4": 85.027,
+          "inf": 79.984
+        }
+      },
+      {
+        "delivery_day": "2025-12-09",
+        "k": 4.0,
+        "n_days": 37,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 26.48,
+          "0.25": 40.193,
+          "0.5": 46.618,
+          "1": 73.33,
+          "2": 83.734,
+          "4": 85.808,
+          "inf": 80.901
+        }
+      },
+      {
+        "delivery_day": "2025-12-10",
+        "k": 4.0,
+        "n_days": 38,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 25.783,
+          "0.25": 39.135,
+          "0.5": 45.989,
+          "1": 71.998,
+          "2": 82.128,
+          "4": 84.147,
+          "inf": 79.369
+        }
+      },
+      {
+        "delivery_day": "2025-12-11",
+        "k": 4.0,
+        "n_days": 39,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 26.576,
+          "0.25": 39.585,
+          "0.5": 46.263,
+          "1": 72.275,
+          "2": 82.145,
+          "4": 84.113,
+          "inf": 79.457
+        }
+      },
+      {
+        "delivery_day": "2025-12-12",
+        "k": 4.0,
+        "n_days": 40,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 25.911,
+          "0.25": 38.595,
+          "0.5": 45.537,
+          "1": 71.212,
+          "2": 80.835,
+          "4": 82.754,
+          "inf": 78.215
+        }
+      },
+      {
+        "delivery_day": "2025-12-13",
+        "k": 4.0,
+        "n_days": 41,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 25.279,
+          "0.25": 37.654,
+          "0.5": 44.426,
+          "1": 70.91,
+          "2": 80.298,
+          "4": 82.17,
+          "inf": 77.742
+        }
+      },
+      {
+        "delivery_day": "2025-12-14",
+        "k": 4.0,
+        "n_days": 42,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 24.554,
+          "0.25": 37.042,
+          "0.5": 43.816,
+          "1": 69.67,
+          "2": 78.834,
+          "4": 80.662,
+          "inf": 76.339
+        }
+      },
+      {
+        "delivery_day": "2025-12-15",
+        "k": 4.0,
+        "n_days": 43,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 23.983,
+          "0.25": 36.05,
+          "0.5": 42.837,
+          "1": 68.136,
+          "2": 77.088,
+          "4": 78.873,
+          "inf": 74.65
+        }
+      },
+      {
+        "delivery_day": "2025-12-16",
+        "k": 4.0,
+        "n_days": 44,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 23.507,
+          "0.25": 35.3,
+          "0.5": 41.933,
+          "1": 67.079,
+          "2": 75.827,
+          "4": 77.571,
+          "inf": 73.445
+        }
+      },
+      {
+        "delivery_day": "2025-12-17",
+        "k": 4.0,
+        "n_days": 45,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 22.985,
+          "0.25": 34.516,
+          "0.5": 41.001,
+          "1": 67.886,
+          "2": 76.44,
+          "4": 78.145,
+          "inf": 74.111
+        }
+      },
+      {
+        "delivery_day": "2025-12-18",
+        "k": 4.0,
+        "n_days": 46,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 22.545,
+          "0.25": 34.321,
+          "0.5": 40.197,
+          "1": 66.816,
+          "2": 75.184,
+          "4": 76.852,
+          "inf": 72.905
+        }
+      },
+      {
+        "delivery_day": "2025-12-19",
+        "k": 4.0,
+        "n_days": 47,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 22.808,
+          "0.25": 34.755,
+          "0.5": 40.506,
+          "1": 66.992,
+          "2": 75.181,
+          "4": 76.814,
+          "inf": 72.951
+        }
+      },
+      {
+        "delivery_day": "2025-12-20",
+        "k": 4.0,
+        "n_days": 48,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 25.117,
+          "0.25": 37.001,
+          "0.5": 42.632,
+          "1": 68.377,
+          "2": 76.397,
+          "4": 77.995,
+          "inf": 74.213
+        }
+      },
+      {
+        "delivery_day": "2025-12-21",
+        "k": 4.0,
+        "n_days": 49,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 24.605,
+          "0.25": 36.246,
+          "0.5": 41.762,
+          "1": 66.982,
+          "2": 75.358,
+          "4": 76.924,
+          "inf": 73.219
+        }
+      },
+      {
+        "delivery_day": "2025-12-22",
+        "k": 4.0,
+        "n_days": 50,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 24.113,
+          "0.25": 35.521,
+          "0.5": 40.927,
+          "1": 65.468,
+          "2": 73.381,
+          "4": 74.916,
+          "inf": 71.285
+        }
+      },
+      {
+        "delivery_day": "2025-12-23",
+        "k": 4.0,
+        "n_days": 51,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 23.64,
+          "0.25": 34.958,
+          "0.5": 40.305,
+          "1": 64.634,
+          "2": 72.392,
+          "4": 73.897,
+          "inf": 70.337
+        }
+      },
+      {
+        "delivery_day": "2025-12-24",
+        "k": 4.0,
+        "n_days": 52,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 23.454,
+          "0.25": 34.554,
+          "0.5": 39.799,
+          "1": 63.66,
+          "2": 71.247,
+          "4": 72.723,
+          "inf": 69.231
+        }
+      },
+      {
+        "delivery_day": "2025-12-25",
+        "k": 4.0,
+        "n_days": 53,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 23.011,
+          "0.25": 33.902,
+          "0.5": 39.267,
+          "1": 62.957,
+          "2": 70.401,
+          "4": 71.849,
+          "inf": 68.424
+        }
+      },
+      {
+        "delivery_day": "2025-12-26",
+        "k": 4.0,
+        "n_days": 54,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 22.585,
+          "0.25": 33.275,
+          "0.5": 38.54,
+          "1": 61.792,
+          "2": 68.873,
+          "4": 70.687,
+          "inf": 67.325
+        }
+      },
+      {
+        "delivery_day": "2025-12-27",
+        "k": 4.0,
+        "n_days": 55,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 22.175,
+          "0.25": 32.67,
+          "0.5": 37.839,
+          "1": 60.895,
+          "2": 67.847,
+          "4": 69.739,
+          "inf": 66.438
+        }
+      },
+      {
+        "delivery_day": "2025-12-28",
+        "k": 4.0,
+        "n_days": 56,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 21.779,
+          "0.25": 32.086,
+          "0.5": 37.164,
+          "1": 59.807,
+          "2": 66.604,
+          "4": 68.211,
+          "inf": 64.968
+        }
+      },
+      {
+        "delivery_day": "2025-12-29",
+        "k": 4.0,
+        "n_days": 57,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 21.397,
+          "0.25": 31.523,
+          "0.5": 36.512,
+          "1": 58.982,
+          "2": 65.659,
+          "4": 67.263,
+          "inf": 64.078
+        }
+      },
+      {
+        "delivery_day": "2025-12-30",
+        "k": 4.0,
+        "n_days": 58,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 21.028,
+          "0.25": 30.791,
+          "0.5": 36.062,
+          "1": 58.215,
+          "2": 64.777,
+          "4": 66.354,
+          "inf": 63.223
+        }
+      },
+      {
+        "delivery_day": "2025-12-31",
+        "k": 4.0,
+        "n_days": 59,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 20.983,
+          "0.25": 30.937,
+          "0.5": 36.119,
+          "1": 57.896,
+          "2": 64.347,
+          "4": 65.897,
+          "inf": 62.82
+        }
+      },
+      {
+        "delivery_day": "2026-01-01",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 20.633,
+          "0.25": 30.643,
+          "0.5": 35.77,
+          "1": 57.184,
+          "2": 63.528,
+          "4": 65.052,
+          "inf": 62.026
+        }
+      },
+      {
+        "delivery_day": "2026-01-02",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 19.283,
+          "0.25": 29.292,
+          "0.5": 34.419,
+          "1": 55.834,
+          "2": 61.671,
+          "4": 63.595,
+          "inf": 60.592
+        }
+      },
+      {
+        "delivery_day": "2026-01-03",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 21.238,
+          "0.25": 31.248,
+          "0.5": 36.302,
+          "1": 57.899,
+          "2": 63.105,
+          "4": 65.073,
+          "inf": 62.071
+        }
+      },
+      {
+        "delivery_day": "2026-01-04",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 17.943,
+          "0.25": 27.952,
+          "0.5": 33.007,
+          "1": 54.032,
+          "2": 59.17,
+          "4": 61.127,
+          "inf": 58.125
+        }
+      },
+      {
+        "delivery_day": "2026-01-05",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 17.943,
+          "0.25": 27.952,
+          "0.5": 32.123,
+          "1": 52.325,
+          "2": 57.463,
+          "4": 59.42,
+          "inf": 56.418
+        }
+      },
+      {
+        "delivery_day": "2026-01-06",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 17.943,
+          "0.25": 27.952,
+          "0.5": 33.397,
+          "1": 52.944,
+          "2": 58.329,
+          "4": 60.889,
+          "inf": 57.887
+        }
+      },
+      {
+        "delivery_day": "2026-01-07",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 17.943,
+          "0.25": 27.952,
+          "0.5": 33.397,
+          "1": 53.9,
+          "2": 58.056,
+          "4": 60.293,
+          "inf": 57.012
+        }
+      },
+      {
+        "delivery_day": "2026-01-08",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 17.535,
+          "0.25": 28.51,
+          "0.5": 33.838,
+          "1": 54.496,
+          "2": 58.098,
+          "4": 60.335,
+          "inf": 57.053
+        }
+      },
+      {
+        "delivery_day": "2026-01-09",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 17.535,
+          "0.25": 28.51,
+          "0.5": 33.838,
+          "1": 57.434,
+          "2": 61.036,
+          "4": 63.273,
+          "inf": 59.992
+        }
+      },
+      {
+        "delivery_day": "2026-01-10",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 17.606,
+          "0.25": 27.894,
+          "0.5": 33.275,
+          "1": 56.845,
+          "2": 60.448,
+          "4": 62.684,
+          "inf": 59.403
+        }
+      },
+      {
+        "delivery_day": "2026-01-11",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 17.934,
+          "0.25": 26.493,
+          "0.5": 33.35,
+          "1": 56.92,
+          "2": 60.522,
+          "4": 62.759,
+          "inf": 59.478
+        }
+      },
+      {
+        "delivery_day": "2026-01-12",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 17.877,
+          "0.25": 26.809,
+          "0.5": 33.666,
+          "1": 55.79,
+          "2": 59.293,
+          "4": 61.529,
+          "inf": 58.248
+        }
+      },
+      {
+        "delivery_day": "2026-01-13",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 14.747,
+          "0.25": 24.282,
+          "0.5": 31.139,
+          "1": 52.971,
+          "2": 56.447,
+          "4": 58.684,
+          "inf": 55.402
+        }
+      },
+      {
+        "delivery_day": "2026-01-14",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 14.747,
+          "0.25": 24.282,
+          "0.5": 31.753,
+          "1": 53.239,
+          "2": 56.766,
+          "4": 59.003,
+          "inf": 55.722
+        }
+      },
+      {
+        "delivery_day": "2026-01-15",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 14.202,
+          "0.25": 23.737,
+          "0.5": 33.386,
+          "1": 54.872,
+          "2": 58.893,
+          "4": 61.13,
+          "inf": 57.848
+        }
+      },
+      {
+        "delivery_day": "2026-01-16",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 14.226,
+          "0.25": 24.448,
+          "0.5": 34.097,
+          "1": 54.906,
+          "2": 58.927,
+          "4": 61.163,
+          "inf": 57.882
+        }
+      },
+      {
+        "delivery_day": "2026-01-17",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 16.415,
+          "0.25": 26.133,
+          "0.5": 35.241,
+          "1": 55.522,
+          "2": 59.543,
+          "4": 61.779,
+          "inf": 58.498
+        }
+      },
+      {
+        "delivery_day": "2026-01-18",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 16.415,
+          "0.25": 26.133,
+          "0.5": 33.976,
+          "1": 54.717,
+          "2": 58.738,
+          "4": 60.975,
+          "inf": 57.694
+        }
+      },
+      {
+        "delivery_day": "2026-01-19",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 16.415,
+          "0.25": 26.133,
+          "0.5": 33.601,
+          "1": 53.507,
+          "2": 57.901,
+          "4": 60.138,
+          "inf": 56.857
+        }
+      },
+      {
+        "delivery_day": "2026-01-20",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 16.415,
+          "0.25": 26.133,
+          "0.5": 33.601,
+          "1": 53.404,
+          "2": 58.975,
+          "4": 60.676,
+          "inf": 57.395
+        }
+      },
+      {
+        "delivery_day": "2026-01-21",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 19.261,
+          "0.25": 28.979,
+          "0.5": 36.447,
+          "1": 54.013,
+          "2": 60.768,
+          "4": 62.47,
+          "inf": 59.189
+        }
+      },
+      {
+        "delivery_day": "2026-01-22",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 19.264,
+          "0.25": 28.982,
+          "0.5": 37.273,
+          "1": 55.377,
+          "2": 62.133,
+          "4": 63.834,
+          "inf": 60.553
+        }
+      },
+      {
+        "delivery_day": "2026-01-23",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 19.264,
+          "0.25": 29.185,
+          "0.5": 37.555,
+          "1": 56.25,
+          "2": 63.076,
+          "4": 64.778,
+          "inf": 61.497
+        }
+      },
+      {
+        "delivery_day": "2026-01-24",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 19.147,
+          "0.25": 29.47,
+          "0.5": 37.84,
+          "1": 56.829,
+          "2": 62.089,
+          "4": 63.513,
+          "inf": 60.232
+        }
+      },
+      {
+        "delivery_day": "2026-01-25",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 19.147,
+          "0.25": 29.47,
+          "0.5": 37.84,
+          "1": 51.189,
+          "2": 56.987,
+          "4": 58.411,
+          "inf": 58.236
+        }
+      },
+      {
+        "delivery_day": "2026-01-26",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 16.127,
+          "0.25": 26.361,
+          "0.5": 34.864,
+          "1": 48.567,
+          "2": 54.415,
+          "4": 55.839,
+          "inf": 55.664
+        }
+      },
+      {
+        "delivery_day": "2026-01-27",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 16.25,
+          "0.25": 28.254,
+          "0.5": 36.757,
+          "1": 49.629,
+          "2": 55.477,
+          "4": 56.901,
+          "inf": 56.726
+        }
+      },
+      {
+        "delivery_day": "2026-01-28",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 15.312,
+          "0.25": 27.689,
+          "0.5": 36.193,
+          "1": 50.373,
+          "2": 56.452,
+          "4": 57.876,
+          "inf": 57.701
+        }
+      },
+      {
+        "delivery_day": "2026-01-29",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 15.312,
+          "0.25": 27.689,
+          "0.5": 36.193,
+          "1": 51.303,
+          "2": 57.382,
+          "4": 58.806,
+          "inf": 58.631
+        }
+      },
+      {
+        "delivery_day": "2026-01-30",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 15.055,
+          "0.25": 27.52,
+          "0.5": 35.74,
+          "1": 51.847,
+          "2": 57.926,
+          "4": 59.35,
+          "inf": 59.175
+        }
+      },
+      {
+        "delivery_day": "2026-01-31",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 15.055,
+          "0.25": 27.454,
+          "0.5": 35.757,
+          "1": 52.229,
+          "2": 58.307,
+          "4": 59.731,
+          "inf": 59.556
+        }
+      },
+      {
+        "delivery_day": "2026-02-01",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 14.11,
+          "0.25": 25.547,
+          "0.5": 34.199,
+          "1": 50.672,
+          "2": 56.75,
+          "4": 58.174,
+          "inf": 57.999
+        }
+      },
+      {
+        "delivery_day": "2026-02-02",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 12.495,
+          "0.25": 21.619,
+          "0.5": 30.534,
+          "1": 46.806,
+          "2": 52.885,
+          "4": 54.309,
+          "inf": 54.134
+        }
+      },
+      {
+        "delivery_day": "2026-02-03",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 12.431,
+          "0.25": 21.555,
+          "0.5": 29.54,
+          "1": 46.069,
+          "2": 52.147,
+          "4": 53.572,
+          "inf": 53.397
+        }
+      },
+      {
+        "delivery_day": "2026-02-04",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 12.43,
+          "0.25": 19.714,
+          "0.5": 27.989,
+          "1": 44.459,
+          "2": 50.627,
+          "4": 52.051,
+          "inf": 51.876
+        }
+      },
+      {
+        "delivery_day": "2026-02-05",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 12.418,
+          "0.25": 19.358,
+          "0.5": 27.634,
+          "1": 44.641,
+          "2": 50.586,
+          "4": 52.01,
+          "inf": 51.835
+        }
+      },
+      {
+        "delivery_day": "2026-02-06",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 12.017,
+          "0.25": 18.793,
+          "0.5": 27.323,
+          "1": 44.33,
+          "2": 50.275,
+          "4": 51.699,
+          "inf": 51.524
+        }
+      },
+      {
+        "delivery_day": "2026-02-07",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 10.475,
+          "0.25": 17.251,
+          "0.5": 26.235,
+          "1": 43.242,
+          "2": 48.832,
+          "4": 50.256,
+          "inf": 50.081
+        }
+      },
+      {
+        "delivery_day": "2026-02-08",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 10.475,
+          "0.25": 17.251,
+          "0.5": 26.341,
+          "1": 43.348,
+          "2": 48.938,
+          "4": 50.362,
+          "inf": 50.187
+        }
+      },
+      {
+        "delivery_day": "2026-02-09",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 9.53,
+          "0.25": 16.306,
+          "0.5": 25.759,
+          "1": 42.331,
+          "2": 47.921,
+          "4": 49.345,
+          "inf": 49.17
+        }
+      },
+      {
+        "delivery_day": "2026-02-10",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 9.53,
+          "0.25": 16.306,
+          "0.5": 25.473,
+          "1": 44.237,
+          "2": 50.15,
+          "4": 51.574,
+          "inf": 51.399
+        }
+      },
+      {
+        "delivery_day": "2026-02-11",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 9.16,
+          "0.25": 15.936,
+          "0.5": 25.378,
+          "1": 43.267,
+          "2": 49.604,
+          "4": 51.029,
+          "inf": 50.854
+        }
+      },
+      {
+        "delivery_day": "2026-02-12",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 9.247,
+          "0.25": 16.025,
+          "0.5": 25.216,
+          "1": 43.105,
+          "2": 49.442,
+          "4": 50.866,
+          "inf": 50.691
+        }
+      },
+      {
+        "delivery_day": "2026-02-13",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 9.394,
+          "0.25": 16.266,
+          "0.5": 25.695,
+          "1": 43.551,
+          "2": 49.888,
+          "4": 51.312,
+          "inf": 51.137
+        }
+      },
+      {
+        "delivery_day": "2026-02-14",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 9.548,
+          "0.25": 16.799,
+          "0.5": 26.426,
+          "1": 43.973,
+          "2": 50.311,
+          "4": 51.735,
+          "inf": 51.56
+        }
+      },
+      {
+        "delivery_day": "2026-02-15",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 9.825,
+          "0.25": 17.308,
+          "0.5": 26.936,
+          "1": 42.759,
+          "2": 49.096,
+          "4": 50.52,
+          "inf": 50.345
+        }
+      },
+      {
+        "delivery_day": "2026-02-16",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 9.779,
+          "0.25": 16.882,
+          "0.5": 26.58,
+          "1": 41.908,
+          "2": 48.246,
+          "4": 49.67,
+          "inf": 49.495
+        }
+      },
+      {
+        "delivery_day": "2026-02-17",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 9.197,
+          "0.25": 15.971,
+          "0.5": 25.668,
+          "1": 40.657,
+          "2": 46.994,
+          "4": 49.783,
+          "inf": 49.608
+        }
+      },
+      {
+        "delivery_day": "2026-02-18",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 6.774,
+          "0.25": 13.398,
+          "0.5": 23.437,
+          "1": 38.787,
+          "2": 45.125,
+          "4": 47.914,
+          "inf": 47.739
+        }
+      },
+      {
+        "delivery_day": "2026-02-19",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 6.903,
+          "0.25": 13.528,
+          "0.5": 23.704,
+          "1": 40.524,
+          "2": 46.436,
+          "4": 49.226,
+          "inf": 49.051
+        }
+      },
+      {
+        "delivery_day": "2026-02-20",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 6.845,
+          "0.25": 13.47,
+          "0.5": 23.646,
+          "1": 40.894,
+          "2": 47.05,
+          "4": 49.839,
+          "inf": 49.664
+        }
+      },
+      {
+        "delivery_day": "2026-02-21",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 6.579,
+          "0.25": 13.09,
+          "0.5": 23.464,
+          "1": 40.616,
+          "2": 46.833,
+          "4": 49.622,
+          "inf": 49.447
+        }
+      },
+      {
+        "delivery_day": "2026-02-22",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 6.442,
+          "0.25": 12.953,
+          "0.5": 23.327,
+          "1": 41.106,
+          "2": 47.589,
+          "4": 50.378,
+          "inf": 50.203
+        }
+      },
+      {
+        "delivery_day": "2026-02-23",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 6.052,
+          "0.25": 12.563,
+          "0.5": 22.743,
+          "1": 40.275,
+          "2": 47.339,
+          "4": 50.129,
+          "inf": 49.954
+        }
+      },
+      {
+        "delivery_day": "2026-02-24",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 6.931,
+          "0.25": 13.442,
+          "0.5": 23.622,
+          "1": 41.466,
+          "2": 48.733,
+          "4": 51.167,
+          "inf": 50.992
+        }
+      },
+      {
+        "delivery_day": "2026-02-25",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 6.931,
+          "0.25": 13.442,
+          "0.5": 23.622,
+          "1": 41.258,
+          "2": 50.038,
+          "4": 52.372,
+          "inf": 52.197
+        }
+      },
+      {
+        "delivery_day": "2026-02-26",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 6.54,
+          "0.25": 13.051,
+          "0.5": 24.133,
+          "1": 41.769,
+          "2": 50.578,
+          "4": 53.147,
+          "inf": 52.972
+        }
+      },
+      {
+        "delivery_day": "2026-02-27",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 7.902,
+          "0.25": 14.413,
+          "0.5": 24.813,
+          "1": 43.37,
+          "2": 52.18,
+          "4": 54.724,
+          "inf": 54.549
+        }
+      },
+      {
+        "delivery_day": "2026-02-28",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 9.165,
+          "0.25": 15.601,
+          "0.5": 25.646,
+          "1": 44.135,
+          "2": 54.074,
+          "4": 56.618,
+          "inf": 56.443
+        }
+      },
+      {
+        "delivery_day": "2026-03-01",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 8.858,
+          "0.25": 14.944,
+          "0.5": 24.989,
+          "1": 43.135,
+          "2": 53.287,
+          "4": 55.832,
+          "inf": 55.657
+        }
+      },
+      {
+        "delivery_day": "2026-03-02",
+        "k": 4.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 11.603,
+          "0.25": 17.468,
+          "0.5": 27.481,
+          "1": 45.627,
+          "2": 55.779,
+          "4": 58.323,
+          "inf": 58.148
+        }
+      },
+      {
+        "delivery_day": "2026-03-03",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 15.516,
+          "0.25": 21.381,
+          "0.5": 32.089,
+          "1": 50.838,
+          "2": 60.99,
+          "4": 63.135,
+          "inf": 63.135
+        }
+      },
+      {
+        "delivery_day": "2026-03-04",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 15.372,
+          "0.25": 23.082,
+          "0.5": 33.789,
+          "1": 52.356,
+          "2": 63.919,
+          "4": 66.019,
+          "inf": 66.019
+        }
+      },
+      {
+        "delivery_day": "2026-03-05",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 18.921,
+          "0.25": 29.215,
+          "0.5": 39.922,
+          "1": 58.49,
+          "2": 70.121,
+          "4": 74.685,
+          "inf": 74.685
+        }
+      },
+      {
+        "delivery_day": "2026-03-06",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 22.815,
+          "0.25": 33.109,
+          "0.5": 43.816,
+          "1": 62.208,
+          "2": 73.839,
+          "4": 79.222,
+          "inf": 79.222
+        }
+      },
+      {
+        "delivery_day": "2026-03-07",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 24.972,
+          "0.25": 35.266,
+          "0.5": 46.163,
+          "1": 64.554,
+          "2": 75.222,
+          "4": 79.86,
+          "inf": 80.745
+        }
+      },
+      {
+        "delivery_day": "2026-03-08",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 29.266,
+          "0.25": 39.559,
+          "0.5": 50.456,
+          "1": 67.893,
+          "2": 78.56,
+          "4": 83.198,
+          "inf": 84.084
+        }
+      },
+      {
+        "delivery_day": "2026-03-09",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 33.115,
+          "0.25": 42.959,
+          "0.5": 53.972,
+          "1": 71.409,
+          "2": 82.076,
+          "4": 86.275,
+          "inf": 87.16
+        }
+      },
+      {
+        "delivery_day": "2026-03-10",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 33.115,
+          "0.25": 42.959,
+          "0.5": 58.723,
+          "1": 73.71,
+          "2": 84.378,
+          "4": 88.576,
+          "inf": 89.462
+        }
+      },
+      {
+        "delivery_day": "2026-03-11",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 32.569,
+          "0.25": 42.413,
+          "0.5": 58.288,
+          "1": 76.457,
+          "2": 87.402,
+          "4": 91.6,
+          "inf": 92.486
+        }
+      },
+      {
+        "delivery_day": "2026-03-12",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 32.993,
+          "0.25": 44.086,
+          "0.5": 58.43,
+          "1": 76.6,
+          "2": 88.246,
+          "4": 93.173,
+          "inf": 94.059
+        }
+      },
+      {
+        "delivery_day": "2026-03-13",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 35.354,
+          "0.25": 46.074,
+          "0.5": 60.71,
+          "1": 79.6,
+          "2": 91.404,
+          "4": 96.332,
+          "inf": 97.217
+        }
+      },
+      {
+        "delivery_day": "2026-03-14",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 39.543,
+          "0.25": 49.66,
+          "0.5": 64.296,
+          "1": 83.186,
+          "2": 94.99,
+          "4": 100.138,
+          "inf": 101.056
+        }
+      },
+      {
+        "delivery_day": "2026-03-15",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 39.543,
+          "0.25": 49.66,
+          "0.5": 63.682,
+          "1": 83.112,
+          "2": 94.929,
+          "4": 100.076,
+          "inf": 100.995
+        }
+      },
+      {
+        "delivery_day": "2026-03-16",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 41.676,
+          "0.25": 52.007,
+          "0.5": 63.641,
+          "1": 83.071,
+          "2": 94.887,
+          "4": 100.035,
+          "inf": 100.953
+        }
+      },
+      {
+        "delivery_day": "2026-03-17",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 45.312,
+          "0.25": 54.957,
+          "0.5": 66.591,
+          "1": 86.178,
+          "2": 99.175,
+          "4": 104.773,
+          "inf": 105.691
+        }
+      },
+      {
+        "delivery_day": "2026-03-18",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 43.025,
+          "0.25": 52.67,
+          "0.5": 67.315,
+          "1": 87.249,
+          "2": 100.246,
+          "4": 105.844,
+          "inf": 106.762
+        }
+      },
+      {
+        "delivery_day": "2026-03-19",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 46.408,
+          "0.25": 56.053,
+          "0.5": 70.698,
+          "1": 91.44,
+          "2": 104.437,
+          "4": 110.035,
+          "inf": 110.953
+        }
+      },
+      {
+        "delivery_day": "2026-03-20",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 52.001,
+          "0.25": 61.645,
+          "0.5": 76.29,
+          "1": 97.641,
+          "2": 110.264,
+          "4": 115.862,
+          "inf": 116.78
+        }
+      },
+      {
+        "delivery_day": "2026-03-21",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 52.001,
+          "0.25": 61.645,
+          "0.5": 76.29,
+          "1": 100.143,
+          "2": 112.522,
+          "4": 118.12,
+          "inf": 119.038
+        }
+      },
+      {
+        "delivery_day": "2026-03-22",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 51.924,
+          "0.25": 62.533,
+          "0.5": 77.178,
+          "1": 101.031,
+          "2": 110.684,
+          "4": 116.282,
+          "inf": 117.2
+        }
+      },
+      {
+        "delivery_day": "2026-03-23",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 57.162,
+          "0.25": 67.771,
+          "0.5": 81.593,
+          "1": 104.272,
+          "2": 113.925,
+          "4": 119.522,
+          "inf": 120.44
+        }
+      },
+      {
+        "delivery_day": "2026-03-24",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 57.162,
+          "0.25": 70.434,
+          "0.5": 84.255,
+          "1": 109.576,
+          "2": 119.228,
+          "4": 124.826,
+          "inf": 125.744
+        }
+      },
+      {
+        "delivery_day": "2026-03-25",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 56.606,
+          "0.25": 69.476,
+          "0.5": 83.298,
+          "1": 111.692,
+          "2": 121.344,
+          "4": 126.942,
+          "inf": 127.86
+        }
+      },
+      {
+        "delivery_day": "2026-03-26",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 58.327,
+          "0.25": 71.198,
+          "0.5": 87.16,
+          "1": 115.554,
+          "2": 124.559,
+          "4": 130.157,
+          "inf": 131.075
+        }
+      },
+      {
+        "delivery_day": "2026-03-27",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 62.591,
+          "0.25": 75.787,
+          "0.5": 91.616,
+          "1": 119.798,
+          "2": 128.803,
+          "4": 134.401,
+          "inf": 135.319
+        }
+      },
+      {
+        "delivery_day": "2026-03-28",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 62.591,
+          "0.25": 74.016,
+          "0.5": 92.291,
+          "1": 121.069,
+          "2": 130.074,
+          "4": 135.672,
+          "inf": 136.59
+        }
+      },
+      {
+        "delivery_day": "2026-03-29",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 63.305,
+          "0.25": 75.08,
+          "0.5": 94.12,
+          "1": 122.324,
+          "2": 132.245,
+          "4": 137.843,
+          "inf": 138.761
+        }
+      },
+      {
+        "delivery_day": "2026-03-30",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 64.286,
+          "0.25": 76.576,
+          "0.5": 95.615,
+          "1": 123.035,
+          "2": 132.956,
+          "4": 138.554,
+          "inf": 139.472
+        }
+      },
+      {
+        "delivery_day": "2026-03-31",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 65.619,
+          "0.25": 77.908,
+          "0.5": 96.947,
+          "1": 123.371,
+          "2": 133.292,
+          "4": 138.89,
+          "inf": 142.12
+        }
+      },
+      {
+        "delivery_day": "2026-04-01",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 65.619,
+          "0.25": 77.974,
+          "0.5": 97.014,
+          "1": 123.306,
+          "2": 133.227,
+          "4": 141.753,
+          "inf": 145.806
+        }
+      },
+      {
+        "delivery_day": "2026-04-02",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 65.619,
+          "0.25": 77.691,
+          "0.5": 96.381,
+          "1": 126.513,
+          "2": 136.434,
+          "4": 144.961,
+          "inf": 149.013
+        }
+      },
+      {
+        "delivery_day": "2026-04-03",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 67.728,
+          "0.25": 81.109,
+          "0.5": 99.537,
+          "1": 129.669,
+          "2": 139.59,
+          "4": 148.117,
+          "inf": 152.169
+        }
+      },
+      {
+        "delivery_day": "2026-04-04",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 67.793,
+          "0.25": 81.174,
+          "0.5": 101.908,
+          "1": 131.676,
+          "2": 140.419,
+          "4": 148.945,
+          "inf": 152.997
+        }
+      },
+      {
+        "delivery_day": "2026-04-05",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 71.601,
+          "0.25": 84.982,
+          "0.5": 105.426,
+          "1": 135.253,
+          "2": 143.906,
+          "4": 152.432,
+          "inf": 156.484
+        }
+      },
+      {
+        "delivery_day": "2026-04-06",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 71.601,
+          "0.25": 85.325,
+          "0.5": 105.769,
+          "1": 135.059,
+          "2": 143.712,
+          "4": 152.238,
+          "inf": 156.291
+        }
+      },
+      {
+        "delivery_day": "2026-04-07",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 71.405,
+          "0.25": 86.557,
+          "0.5": 106.747,
+          "1": 136.037,
+          "2": 145.192,
+          "4": 156.665,
+          "inf": 160.717
+        }
+      },
+      {
+        "delivery_day": "2026-04-08",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 76.806,
+          "0.25": 91.958,
+          "0.5": 111.694,
+          "1": 141.946,
+          "2": 151.101,
+          "4": 162.574,
+          "inf": 166.626
+        }
+      },
+      {
+        "delivery_day": "2026-04-09",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 81.7,
+          "0.25": 97.558,
+          "0.5": 117.646,
+          "1": 147.899,
+          "2": 157.054,
+          "4": 168.526,
+          "inf": 172.579
+        }
+      },
+      {
+        "delivery_day": "2026-04-10",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 84.536,
+          "0.25": 100.721,
+          "0.5": 120.963,
+          "1": 151.467,
+          "2": 160.622,
+          "4": 172.094,
+          "inf": 176.147
+        }
+      },
+      {
+        "delivery_day": "2026-04-11",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 84.579,
+          "0.25": 101.026,
+          "0.5": 121.269,
+          "1": 153.065,
+          "2": 161.896,
+          "4": 173.368,
+          "inf": 177.421
+        }
+      },
+      {
+        "delivery_day": "2026-04-12",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 89.236,
+          "0.25": 102.539,
+          "0.5": 119.515,
+          "1": 156.275,
+          "2": 164.703,
+          "4": 176.175,
+          "inf": 180.228
+        }
+      },
+      {
+        "delivery_day": "2026-04-13",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 89.236,
+          "0.25": 105.997,
+          "0.5": 123.11,
+          "1": 159.87,
+          "2": 168.298,
+          "4": 179.771,
+          "inf": 183.823
+        }
+      },
+      {
+        "delivery_day": "2026-04-14",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 89.089,
+          "0.25": 105.85,
+          "0.5": 123.384,
+          "1": 161.252,
+          "2": 169.681,
+          "4": 181.153,
+          "inf": 185.205
+        }
+      },
+      {
+        "delivery_day": "2026-04-15",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 88.884,
+          "0.25": 105.266,
+          "0.5": 123.364,
+          "1": 164.08,
+          "2": 172.508,
+          "4": 183.981,
+          "inf": 188.033
+        }
+      },
+      {
+        "delivery_day": "2026-04-16",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 91.315,
+          "0.25": 108.271,
+          "0.5": 126.369,
+          "1": 167.086,
+          "2": 175.514,
+          "4": 186.986,
+          "inf": 191.039
+        }
+      },
+      {
+        "delivery_day": "2026-04-17",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 92.102,
+          "0.25": 111.726,
+          "0.5": 130.113,
+          "1": 171.08,
+          "2": 179.508,
+          "4": 190.981,
+          "inf": 195.033
+        }
+      },
+      {
+        "delivery_day": "2026-04-18",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 94.712,
+          "0.25": 115.191,
+          "0.5": 133.578,
+          "1": 174.545,
+          "2": 182.974,
+          "4": 193.081,
+          "inf": 197.133
+        }
+      },
+      {
+        "delivery_day": "2026-04-19",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 98.28,
+          "0.25": 119.063,
+          "0.5": 137.108,
+          "1": 177.865,
+          "2": 186.293,
+          "4": 196.401,
+          "inf": 200.453
+        }
+      },
+      {
+        "delivery_day": "2026-04-20",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 99.492,
+          "0.25": 121.665,
+          "0.5": 139.914,
+          "1": 179.201,
+          "2": 187.629,
+          "4": 197.736,
+          "inf": 201.789
+        }
+      },
+      {
+        "delivery_day": "2026-04-21",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 101.128,
+          "0.25": 123.301,
+          "0.5": 142.046,
+          "1": 181.515,
+          "2": 189.945,
+          "4": 200.053,
+          "inf": 204.105
+        }
+      },
+      {
+        "delivery_day": "2026-04-22",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 104.142,
+          "0.25": 127.239,
+          "0.5": 146.102,
+          "1": 185.438,
+          "2": 193.808,
+          "4": 203.916,
+          "inf": 207.968
+        }
+      },
+      {
+        "delivery_day": "2026-04-23",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 107.34,
+          "0.25": 131.525,
+          "0.5": 150.688,
+          "1": 189.397,
+          "2": 197.52,
+          "4": 207.628,
+          "inf": 211.68
+        }
+      },
+      {
+        "delivery_day": "2026-04-24",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 111.533,
+          "0.25": 135.769,
+          "0.5": 155.76,
+          "1": 194.469,
+          "2": 202.011,
+          "4": 212.118,
+          "inf": 216.171
+        }
+      },
+      {
+        "delivery_day": "2026-04-25",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 113.967,
+          "0.25": 139.024,
+          "0.5": 159.262,
+          "1": 197.66,
+          "2": 205.201,
+          "4": 215.309,
+          "inf": 219.361
+        }
+      },
+      {
+        "delivery_day": "2026-04-26",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 120.256,
+          "0.25": 145.313,
+          "0.5": 165.552,
+          "1": 203.862,
+          "2": 209.936,
+          "4": 220.044,
+          "inf": 224.096
+        }
+      },
+      {
+        "delivery_day": "2026-04-27",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 137.812,
+          "0.25": 162.869,
+          "0.5": 182.206,
+          "1": 220.516,
+          "2": 226.591,
+          "4": 236.699,
+          "inf": 240.751
+        }
+      },
+      {
+        "delivery_day": "2026-04-28",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 140.376,
+          "0.25": 166.889,
+          "0.5": 186.907,
+          "1": 224.083,
+          "2": 230.158,
+          "4": 240.265,
+          "inf": 244.318
+        }
+      },
+      {
+        "delivery_day": "2026-04-29",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 138.604,
+          "0.25": 165.373,
+          "0.5": 189.251,
+          "1": 226.74,
+          "2": 231.685,
+          "4": 241.793,
+          "inf": 245.845
+        }
+      },
+      {
+        "delivery_day": "2026-04-30",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 143.782,
+          "0.25": 170.82,
+          "0.5": 195.064,
+          "1": 232.895,
+          "2": 237.628,
+          "4": 247.735,
+          "inf": 251.787
+        }
+      },
+      {
+        "delivery_day": "2026-05-01",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 146.135,
+          "0.25": 173.213,
+          "0.5": 197.457,
+          "1": 235.288,
+          "2": 240.021,
+          "4": 250.128,
+          "inf": 254.18
+        }
+      },
+      {
+        "delivery_day": "2026-05-02",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 162.367,
+          "0.25": 189.444,
+          "0.5": 212.994,
+          "1": 250.222,
+          "2": 254.954,
+          "4": 262.243,
+          "inf": 266.295
+        }
+      },
+      {
+        "delivery_day": "2026-05-03",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 166.375,
+          "0.25": 191.608,
+          "0.5": 211.033,
+          "1": 254.07,
+          "2": 257.759,
+          "4": 265.048,
+          "inf": 269.1
+        }
+      },
+      {
+        "delivery_day": "2026-05-04",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 162.825,
+          "0.25": 185.475,
+          "0.5": 208.883,
+          "1": 251.92,
+          "2": 255.609,
+          "4": 260.444,
+          "inf": 264.496
+        }
+      },
+      {
+        "delivery_day": "2026-05-05",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 158.932,
+          "0.25": 181.891,
+          "0.5": 205.299,
+          "1": 252.91,
+          "2": 256.599,
+          "4": 260.615,
+          "inf": 264.667
+        }
+      },
+      {
+        "delivery_day": "2026-05-06",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 156.775,
+          "0.25": 180.122,
+          "0.5": 202.067,
+          "1": 250.952,
+          "2": 254.641,
+          "4": 258.657,
+          "inf": 261.824
+        }
+      },
+      {
+        "delivery_day": "2026-05-07",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 152.481,
+          "0.25": 175.828,
+          "0.5": 197.935,
+          "1": 248.101,
+          "2": 251.79,
+          "4": 255.806,
+          "inf": 258.973
+        }
+      },
+      {
+        "delivery_day": "2026-05-08",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 149.04,
+          "0.25": 172.484,
+          "0.5": 194.591,
+          "1": 246.956,
+          "2": 250.645,
+          "4": 255.101,
+          "inf": 258.267
+        }
+      },
+      {
+        "delivery_day": "2026-05-09",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 148.82,
+          "0.25": 174.238,
+          "0.5": 191.922,
+          "1": 243.597,
+          "2": 247.286,
+          "4": 251.742,
+          "inf": 254.909
+        }
+      },
+      {
+        "delivery_day": "2026-05-10",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 148.82,
+          "0.25": 178.026,
+          "0.5": 195.71,
+          "1": 244.372,
+          "2": 247.784,
+          "4": 252.24,
+          "inf": 255.407
+        }
+      },
+      {
+        "delivery_day": "2026-05-11",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 148.396,
+          "0.25": 176.353,
+          "0.5": 197.467,
+          "1": 246.129,
+          "2": 248.839,
+          "4": 252.566,
+          "inf": 255.733
+        }
+      },
+      {
+        "delivery_day": "2026-05-12",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 146.047,
+          "0.25": 174.005,
+          "0.5": 195.131,
+          "1": 243.072,
+          "2": 245.836,
+          "4": 249.562,
+          "inf": 252.729
+        }
+      },
+      {
+        "delivery_day": "2026-05-13",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 141.537,
+          "0.25": 170.649,
+          "0.5": 193.66,
+          "1": 241.602,
+          "2": 244.365,
+          "4": 247.872,
+          "inf": 251.006
+        }
+      },
+      {
+        "delivery_day": "2026-05-14",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 141.537,
+          "0.25": 170.957,
+          "0.5": 193.968,
+          "1": 243.475,
+          "2": 246.227,
+          "4": 249.733,
+          "inf": 252.867
+        }
+      },
+      {
+        "delivery_day": "2026-05-15",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 139.404,
+          "0.25": 168.61,
+          "0.5": 195.439,
+          "1": 244.946,
+          "2": 247.698,
+          "4": 251.204,
+          "inf": 254.338
+        }
+      },
+      {
+        "delivery_day": "2026-05-16",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 135.743,
+          "0.25": 164.949,
+          "0.5": 194.46,
+          "1": 243.79,
+          "2": 245.361,
+          "4": 248.418,
+          "inf": 251.552
+        }
+      },
+      {
+        "delivery_day": "2026-05-17",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 138.971,
+          "0.25": 168.711,
+          "0.5": 195.538,
+          "1": 244.521,
+          "2": 246.092,
+          "4": 249.148,
+          "inf": 252.283
+        }
+      },
+      {
+        "delivery_day": "2026-05-18",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 135.588,
+          "0.25": 169.293,
+          "0.5": 196.12,
+          "1": 243.564,
+          "2": 245.135,
+          "4": 248.191,
+          "inf": 251.326
+        }
+      },
+      {
+        "delivery_day": "2026-05-19",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 129.996,
+          "0.25": 163.7,
+          "0.5": 190.527,
+          "1": 237.522,
+          "2": 242.511,
+          "4": 245.568,
+          "inf": 248.702
+        }
+      },
+      {
+        "delivery_day": "2026-05-20",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 129.996,
+          "0.25": 164.988,
+          "0.5": 192.685,
+          "1": 236.023,
+          "2": 239.902,
+          "4": 242.959,
+          "inf": 246.093
+        }
+      },
+      {
+        "delivery_day": "2026-05-21",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 128.207,
+          "0.25": 162.971,
+          "0.5": 191.796,
+          "1": 235.135,
+          "2": 239.014,
+          "4": 242.07,
+          "inf": 245.204
+        }
+      },
+      {
+        "delivery_day": "2026-05-22",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 128.41,
+          "0.25": 163.174,
+          "0.5": 192.0,
+          "1": 235.338,
+          "2": 239.217,
+          "4": 242.273,
+          "inf": 245.408
+        }
+      },
+      {
+        "delivery_day": "2026-05-23",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 134.024,
+          "0.25": 166.125,
+          "0.5": 194.951,
+          "1": 235.058,
+          "2": 238.937,
+          "4": 241.993,
+          "inf": 245.127
+        }
+      },
+      {
+        "delivery_day": "2026-05-24",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 137.683,
+          "0.25": 172.129,
+          "0.5": 200.954,
+          "1": 237.261,
+          "2": 241.14,
+          "4": 244.196,
+          "inf": 247.33
+        }
+      },
+      {
+        "delivery_day": "2026-05-25",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 140.889,
+          "0.25": 176.609,
+          "0.5": 203.293,
+          "1": 239.6,
+          "2": 243.588,
+          "4": 246.645,
+          "inf": 249.779
+        }
+      },
+      {
+        "delivery_day": "2026-05-26",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 136.625,
+          "0.25": 174.6,
+          "0.5": 204.181,
+          "1": 240.487,
+          "2": 244.476,
+          "4": 247.532,
+          "inf": 250.666
+        }
+      },
+      {
+        "delivery_day": "2026-05-27",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 136.625,
+          "0.25": 180.169,
+          "0.5": 207.304,
+          "1": 243.015,
+          "2": 247.003,
+          "4": 250.059,
+          "inf": 253.194
+        }
+      },
+      {
+        "delivery_day": "2026-05-28",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 136.013,
+          "0.25": 182.118,
+          "0.5": 209.43,
+          "1": 245.141,
+          "2": 247.983,
+          "4": 251.039,
+          "inf": 254.174
+        }
+      },
+      {
+        "delivery_day": "2026-05-29",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 135.031,
+          "0.25": 191.242,
+          "0.5": 218.554,
+          "1": 254.134,
+          "2": 256.976,
+          "4": 260.033,
+          "inf": 263.167
+        }
+      },
+      {
+        "delivery_day": "2026-05-30",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 136.727,
+          "0.25": 195.651,
+          "0.5": 222.964,
+          "1": 258.543,
+          "2": 261.386,
+          "4": 264.442,
+          "inf": 265.264
+        }
+      },
+      {
+        "delivery_day": "2026-05-31",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 136.727,
+          "0.25": 200.148,
+          "0.5": 227.461,
+          "1": 263.041,
+          "2": 265.883,
+          "4": 266.011,
+          "inf": 266.011
+        }
+      },
+      {
+        "delivery_day": "2026-06-01",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 136.727,
+          "0.25": 203.725,
+          "0.5": 231.568,
+          "1": 263.308,
+          "2": 266.15,
+          "4": 266.278,
+          "inf": 266.278
+        }
+      },
+      {
+        "delivery_day": "2026-06-02",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 134.35,
+          "0.25": 200.429,
+          "0.5": 228.273,
+          "1": 263.31,
+          "2": 269.621,
+          "4": 269.749,
+          "inf": 269.749
+        }
+      },
+      {
+        "delivery_day": "2026-06-03",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 134.35,
+          "0.25": 200.429,
+          "0.5": 225.966,
+          "1": 261.111,
+          "2": 269.889,
+          "4": 270.017,
+          "inf": 270.017
+        }
+      },
+      {
+        "delivery_day": "2026-06-04",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 131.028,
+          "0.25": 197.108,
+          "0.5": 223.945,
+          "1": 259.83,
+          "2": 268.608,
+          "4": 268.736,
+          "inf": 268.736
+        }
+      },
+      {
+        "delivery_day": "2026-06-05",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 132.86,
+          "0.25": 198.94,
+          "0.5": 225.777,
+          "1": 261.662,
+          "2": 271.614,
+          "4": 271.742,
+          "inf": 271.742
+        }
+      },
+      {
+        "delivery_day": "2026-06-06",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 133.056,
+          "0.25": 197.444,
+          "0.5": 228.242,
+          "1": 264.127,
+          "2": 273.577,
+          "4": 270.759,
+          "inf": 270.759
+        }
+      },
+      {
+        "delivery_day": "2026-06-07",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 129.154,
+          "0.25": 195.578,
+          "0.5": 226.859,
+          "1": 261.78,
+          "2": 271.231,
+          "4": 268.413,
+          "inf": 268.413
+        }
+      },
+      {
+        "delivery_day": "2026-06-08",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 126.014,
+          "0.25": 191.732,
+          "0.5": 222.176,
+          "1": 260.127,
+          "2": 269.578,
+          "4": 266.759,
+          "inf": 266.759
+        }
+      },
+      {
+        "delivery_day": "2026-06-09",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 123.178,
+          "0.25": 188.569,
+          "0.5": 222.143,
+          "1": 259.843,
+          "2": 269.097,
+          "4": 266.278,
+          "inf": 266.278
+        }
+      },
+      {
+        "delivery_day": "2026-06-10",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 122.698,
+          "0.25": 188.963,
+          "0.5": 225.36,
+          "1": 259.366,
+          "2": 268.62,
+          "4": 265.801,
+          "inf": 265.801
+        }
+      },
+      {
+        "delivery_day": "2026-06-11",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 118.41,
+          "0.25": 187.848,
+          "0.5": 227.236,
+          "1": 259.456,
+          "2": 268.688,
+          "4": 265.87,
+          "inf": 265.87
+        }
+      },
+      {
+        "delivery_day": "2026-06-12",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 120.62,
+          "0.25": 186.865,
+          "0.5": 226.634,
+          "1": 258.854,
+          "2": 268.086,
+          "4": 265.268,
+          "inf": 265.268
+        }
+      },
+      {
+        "delivery_day": "2026-06-13",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 120.477,
+          "0.25": 187.123,
+          "0.5": 226.052,
+          "1": 257.9,
+          "2": 267.242,
+          "4": 264.423,
+          "inf": 264.423
+        }
+      },
+      {
+        "delivery_day": "2026-06-14",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 122.138,
+          "0.25": 188.783,
+          "0.5": 226.951,
+          "1": 255.951,
+          "2": 266.811,
+          "4": 263.993,
+          "inf": 263.993
+        }
+      },
+      {
+        "delivery_day": "2026-06-15",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 119.429,
+          "0.25": 185.984,
+          "0.5": 224.152,
+          "1": 255.656,
+          "2": 266.517,
+          "4": 263.699,
+          "inf": 263.699
+        }
+      },
+      {
+        "delivery_day": "2026-06-16",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 118.334,
+          "0.25": 182.965,
+          "0.5": 224.864,
+          "1": 256.369,
+          "2": 267.23,
+          "4": 264.411,
+          "inf": 264.411
+        }
+      },
+      {
+        "delivery_day": "2026-06-17",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 115.724,
+          "0.25": 179.5,
+          "0.5": 221.366,
+          "1": 255.999,
+          "2": 266.86,
+          "4": 264.042,
+          "inf": 264.042
+        }
+      },
+      {
+        "delivery_day": "2026-06-18",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 112.353,
+          "0.25": 175.824,
+          "0.5": 218.871,
+          "1": 254.207,
+          "2": 265.068,
+          "4": 262.25,
+          "inf": 262.25
+        }
+      },
+      {
+        "delivery_day": "2026-06-19",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 122.48,
+          "0.25": 184.562,
+          "0.5": 227.267,
+          "1": 262.603,
+          "2": 273.464,
+          "4": 270.646,
+          "inf": 270.646
+        }
+      },
+      {
+        "delivery_day": "2026-06-20",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 123.341,
+          "0.25": 186.492,
+          "0.5": 229.701,
+          "1": 264.573,
+          "2": 275.434,
+          "4": 272.615,
+          "inf": 272.615
+        }
+      },
+      {
+        "delivery_day": "2026-06-21",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 120.593,
+          "0.25": 182.82,
+          "0.5": 227.862,
+          "1": 265.322,
+          "2": 276.183,
+          "4": 273.364,
+          "inf": 273.364
+        }
+      },
+      {
+        "delivery_day": "2026-06-22",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 117.3,
+          "0.25": 179.896,
+          "0.5": 227.112,
+          "1": 264.572,
+          "2": 275.433,
+          "4": 272.614,
+          "inf": 272.614
+        }
+      },
+      {
+        "delivery_day": "2026-06-23",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 113.497,
+          "0.25": 182.105,
+          "0.5": 228.494,
+          "1": 265.954,
+          "2": 276.815,
+          "4": 273.996,
+          "inf": 273.996
+        }
+      },
+      {
+        "delivery_day": "2026-06-24",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 110.183,
+          "0.25": 177.972,
+          "0.5": 224.113,
+          "1": 261.573,
+          "2": 285.466,
+          "4": 282.648,
+          "inf": 282.648
+        }
+      },
+      {
+        "delivery_day": "2026-06-25",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 103.894,
+          "0.25": 171.682,
+          "0.5": 217.824,
+          "1": 255.371,
+          "2": 295.514,
+          "4": 292.696,
+          "inf": 292.696
+        }
+      },
+      {
+        "delivery_day": "2026-06-26",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 86.729,
+          "0.25": 154.517,
+          "0.5": 203.841,
+          "1": 244.678,
+          "2": 284.821,
+          "4": 282.003,
+          "inf": 282.003
+        }
+      },
+      {
+        "delivery_day": "2026-06-27",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 82.803,
+          "0.25": 149.136,
+          "0.5": 198.46,
+          "1": 243.593,
+          "2": 286.836,
+          "4": 284.018,
+          "inf": 284.018
+        }
+      },
+      {
+        "delivery_day": "2026-06-28",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 83.313,
+          "0.25": 149.646,
+          "0.5": 200.99,
+          "1": 245.81,
+          "2": 289.054,
+          "4": 286.235,
+          "inf": 286.235
+        }
+      },
+      {
+        "delivery_day": "2026-06-29",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 78.135,
+          "0.25": 147.285,
+          "0.5": 199.388,
+          "1": 244.208,
+          "2": 287.452,
+          "4": 284.634,
+          "inf": 284.634
+        }
+      },
+      {
+        "delivery_day": "2026-06-30",
+        "k": 2.0,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 73.038,
+          "0.25": 142.147,
+          "0.5": 194.251,
+          "1": 244.419,
+          "2": 287.663,
+          "4": 284.844,
+          "inf": 284.844
+        }
+      },
+      {
+        "delivery_day": "2026-07-01",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 53.359,
+          "0.25": 122.469,
+          "0.5": 179.941,
+          "1": 234.437,
+          "2": 277.681,
+          "4": 277.681,
+          "inf": 277.681
+        }
+      },
+      {
+        "delivery_day": "2026-07-02",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 47.767,
+          "0.25": 117.306,
+          "0.5": 178.903,
+          "1": 230.521,
+          "2": 273.764,
+          "4": 273.764,
+          "inf": 273.764
+        }
+      },
+      {
+        "delivery_day": "2026-07-03",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 48.346,
+          "0.25": 117.885,
+          "0.5": 175.499,
+          "1": 228.876,
+          "2": 272.381,
+          "4": 272.381,
+          "inf": 272.381
+        }
+      },
+      {
+        "delivery_day": "2026-07-04",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 49.15,
+          "0.25": 118.38,
+          "0.5": 177.955,
+          "1": 227.355,
+          "2": 270.861,
+          "4": 270.861,
+          "inf": 270.861
+        }
+      },
+      {
+        "delivery_day": "2026-07-05",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 49.15,
+          "0.25": 117.992,
+          "0.5": 181.189,
+          "1": 229.315,
+          "2": 272.821,
+          "4": 272.821,
+          "inf": 272.821
+        }
+      },
+      {
+        "delivery_day": "2026-07-06",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 49.15,
+          "0.25": 117.992,
+          "0.5": 184.692,
+          "1": 231.537,
+          "2": 275.043,
+          "4": 275.043,
+          "inf": 275.043
+        }
+      },
+      {
+        "delivery_day": "2026-07-07",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 50.108,
+          "0.25": 118.336,
+          "0.5": 185.325,
+          "1": 230.79,
+          "2": 274.295,
+          "4": 274.295,
+          "inf": 274.295
+        }
+      },
+      {
+        "delivery_day": "2026-07-08",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 51.168,
+          "0.25": 117.423,
+          "0.5": 185.914,
+          "1": 231.379,
+          "2": 275.151,
+          "4": 275.151,
+          "inf": 275.151
+        }
+      },
+      {
+        "delivery_day": "2026-07-09",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 51.168,
+          "0.25": 113.635,
+          "0.5": 185.965,
+          "1": 231.43,
+          "2": 275.202,
+          "4": 275.202,
+          "inf": 275.202
+        }
+      },
+      {
+        "delivery_day": "2026-07-10",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 51.168,
+          "0.25": 113.635,
+          "0.5": 182.535,
+          "1": 230.385,
+          "2": 276.235,
+          "4": 276.235,
+          "inf": 276.235
+        }
+      },
+      {
+        "delivery_day": "2026-07-11",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 51.168,
+          "0.25": 113.635,
+          "0.5": 185.895,
+          "1": 233.745,
+          "2": 279.384,
+          "4": 279.384,
+          "inf": 279.384
+        }
+      },
+      {
+        "delivery_day": "2026-07-12",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 51.489,
+          "0.25": 112.801,
+          "0.5": 187.304,
+          "1": 235.154,
+          "2": 280.793,
+          "4": 280.793,
+          "inf": 280.793
+        }
+      },
+      {
+        "delivery_day": "2026-07-13",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 51.489,
+          "0.25": 115.675,
+          "0.5": 191.145,
+          "1": 236.89,
+          "2": 282.529,
+          "4": 282.529,
+          "inf": 282.529
+        }
+      },
+      {
+        "delivery_day": "2026-07-14",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 51.489,
+          "0.25": 117.505,
+          "0.5": 190.739,
+          "1": 236.484,
+          "2": 282.122,
+          "4": 282.122,
+          "inf": 282.122
+        }
+      },
+      {
+        "delivery_day": "2026-07-15",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 51.489,
+          "0.25": 117.505,
+          "0.5": 188.057,
+          "1": 235.701,
+          "2": 282.613,
+          "4": 282.613,
+          "inf": 282.613
+        }
+      },
+      {
+        "delivery_day": "2026-07-16",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 48.261,
+          "0.25": 113.743,
+          "0.5": 184.296,
+          "1": 235.438,
+          "2": 282.35,
+          "4": 282.35,
+          "inf": 282.35
+        }
+      },
+      {
+        "delivery_day": "2026-07-17",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 48.261,
+          "0.25": 109.778,
+          "0.5": 180.331,
+          "1": 231.473,
+          "2": 283.474,
+          "4": 283.474,
+          "inf": 283.474
+        }
+      },
+      {
+        "delivery_day": "2026-07-18",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 48.261,
+          "0.25": 109.778,
+          "0.5": 180.331,
+          "1": 231.314,
+          "2": 279.897,
+          "4": 281.117,
+          "inf": 281.117
+        }
+      },
+      {
+        "delivery_day": "2026-07-19",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 51.809,
+          "0.25": 112.475,
+          "0.5": 182.158,
+          "1": 233.142,
+          "2": 281.903,
+          "4": 283.123,
+          "inf": 283.123
+        }
+      },
+      {
+        "delivery_day": "2026-07-20",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 54.329,
+          "0.25": 114.709,
+          "0.5": 183.264,
+          "1": 234.247,
+          "2": 283.009,
+          "4": 284.229,
+          "inf": 284.229
+        }
+      },
+      {
+        "delivery_day": "2026-07-21",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 54.033,
+          "0.25": 114.413,
+          "0.5": 182.968,
+          "1": 233.951,
+          "2": 282.713,
+          "4": 283.933,
+          "inf": 283.933
+        }
+      },
+      {
+        "delivery_day": "2026-07-22",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 53.031,
+          "0.25": 113.411,
+          "0.5": 181.965,
+          "1": 232.949,
+          "2": 281.71,
+          "4": 282.93,
+          "inf": 282.93
+        }
+      },
+      {
+        "delivery_day": "2026-07-23",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 53.668,
+          "0.25": 111.543,
+          "0.5": 180.683,
+          "1": 231.666,
+          "2": 280.428,
+          "4": 281.648,
+          "inf": 281.648
+        }
+      },
+      {
+        "delivery_day": "2026-07-24",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 53.796,
+          "0.25": 110.397,
+          "0.5": 179.536,
+          "1": 230.519,
+          "2": 279.281,
+          "4": 280.501,
+          "inf": 280.501
+        }
+      },
+      {
+        "delivery_day": "2026-07-25",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 56.538,
+          "0.25": 112.932,
+          "0.5": 179.175,
+          "1": 230.159,
+          "2": 278.92,
+          "4": 280.14,
+          "inf": 280.14
+        }
+      },
+      {
+        "delivery_day": "2026-07-26",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 61.429,
+          "0.25": 112.254,
+          "0.5": 178.497,
+          "1": 229.481,
+          "2": 278.242,
+          "4": 279.462,
+          "inf": 279.462
+        }
+      },
+      {
+        "delivery_day": "2026-07-27",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 61.429,
+          "0.25": 110.49,
+          "0.5": 177.91,
+          "1": 229.063,
+          "2": 277.824,
+          "4": 279.044,
+          "inf": 279.044
+        }
+      },
+      {
+        "delivery_day": "2026-07-28",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 65.048,
+          "0.25": 104.622,
+          "0.5": 172.043,
+          "1": 223.195,
+          "2": 271.957,
+          "4": 273.176,
+          "inf": 273.176
+        }
+      },
+      {
+        "delivery_day": "2026-07-29",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 67.785,
+          "0.25": 104.645,
+          "0.5": 172.066,
+          "1": 223.235,
+          "2": 271.997,
+          "4": 273.217,
+          "inf": 273.217
+        }
+      },
+      {
+        "delivery_day": "2026-07-30",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 74.538,
+          "0.25": 106.9,
+          "0.5": 174.321,
+          "1": 225.491,
+          "2": 274.252,
+          "4": 275.472,
+          "inf": 275.472
+        }
+      },
+      {
+        "delivery_day": "2026-07-31",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 76.285,
+          "0.25": 107.736,
+          "0.5": 174.985,
+          "1": 226.155,
+          "2": 274.917,
+          "4": 276.136,
+          "inf": 276.136
+        }
+      },
+      {
+        "delivery_day": "2026-08-01",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 76.285,
+          "0.25": 107.432,
+          "0.5": 174.682,
+          "1": 222.554,
+          "2": 270.389,
+          "4": 271.608,
+          "inf": 271.608
+        }
+      },
+      {
+        "delivery_day": "2026-08-02",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 80.964,
+          "0.25": 112.112,
+          "0.5": 179.361,
+          "1": 227.233,
+          "2": 273.779,
+          "4": 274.999,
+          "inf": 274.999
+        }
+      },
+      {
+        "delivery_day": "2026-08-03",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 80.478,
+          "0.25": 116.365,
+          "0.5": 182.314,
+          "1": 229.446,
+          "2": 275.992,
+          "4": 277.212,
+          "inf": 277.212
+        }
+      },
+      {
+        "delivery_day": "2026-08-04",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 82.766,
+          "0.25": 119.165,
+          "0.5": 185.114,
+          "1": 232.247,
+          "2": 277.618,
+          "4": 278.838,
+          "inf": 278.838
+        }
+      },
+      {
+        "delivery_day": "2026-08-05",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 82.766,
+          "0.25": 119.165,
+          "0.5": 181.153,
+          "1": 228.286,
+          "2": 277.526,
+          "4": 278.746,
+          "inf": 278.746
+        }
+      },
+      {
+        "delivery_day": "2026-08-06",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 86.159,
+          "0.25": 120.522,
+          "0.5": 182.027,
+          "1": 229.16,
+          "2": 278.4,
+          "4": 279.62,
+          "inf": 279.62
+        }
+      },
+      {
+        "delivery_day": "2026-08-07",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 88.169,
+          "0.25": 122.532,
+          "0.5": 184.037,
+          "1": 228.809,
+          "2": 278.05,
+          "4": 279.27,
+          "inf": 279.27
+        }
+      },
+      {
+        "delivery_day": "2026-08-08",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 88.169,
+          "0.25": 124.704,
+          "0.5": 182.562,
+          "1": 229.114,
+          "2": 278.552,
+          "4": 279.772,
+          "inf": 279.772
+        }
+      },
+      {
+        "delivery_day": "2026-08-09",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 93.814,
+          "0.25": 129.211,
+          "0.5": 184.247,
+          "1": 230.8,
+          "2": 280.237,
+          "4": 281.457,
+          "inf": 281.457
+        }
+      },
+      {
+        "delivery_day": "2026-08-10",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 93.814,
+          "0.25": 133.797,
+          "0.5": 188.833,
+          "1": 232.102,
+          "2": 281.54,
+          "4": 282.76,
+          "inf": 282.76
+        }
+      },
+      {
+        "delivery_day": "2026-08-11",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 95.349,
+          "0.25": 135.235,
+          "0.5": 190.458,
+          "1": 233.727,
+          "2": 283.165,
+          "4": 284.385,
+          "inf": 284.385
+        }
+      },
+      {
+        "delivery_day": "2026-08-12",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 95.747,
+          "0.25": 137.754,
+          "0.5": 195.473,
+          "1": 238.006,
+          "2": 287.335,
+          "4": 288.554,
+          "inf": 288.554
+        }
+      },
+      {
+        "delivery_day": "2026-08-13",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 98.501,
+          "0.25": 143.348,
+          "0.5": 201.066,
+          "1": 243.599,
+          "2": 291.409,
+          "4": 292.628,
+          "inf": 292.628
+        }
+      },
+      {
+        "delivery_day": "2026-08-14",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 107.674,
+          "0.25": 151.806,
+          "0.5": 209.524,
+          "1": 249.553,
+          "2": 297.362,
+          "4": 298.581,
+          "inf": 298.581
+        }
+      },
+      {
+        "delivery_day": "2026-08-15",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 114.606,
+          "0.25": 157.993,
+          "0.5": 211.981,
+          "1": 252.009,
+          "2": 299.818,
+          "4": 301.038,
+          "inf": 301.038
+        }
+      },
+      {
+        "delivery_day": "2026-08-16",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 114.606,
+          "0.25": 162.863,
+          "0.5": 216.882,
+          "1": 253.783,
+          "2": 301.592,
+          "4": 302.811,
+          "inf": 302.811
+        }
+      },
+      {
+        "delivery_day": "2026-08-17",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 114.606,
+          "0.25": 162.863,
+          "0.5": 215.703,
+          "1": 254.381,
+          "2": 304.282,
+          "4": 305.502,
+          "inf": 305.502
+        }
+      },
+      {
+        "delivery_day": "2026-08-18",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 103.137,
+          "0.25": 151.394,
+          "0.5": 204.234,
+          "1": 243.086,
+          "2": 292.987,
+          "4": 295.353,
+          "inf": 295.353
+        }
+      },
+      {
+        "delivery_day": "2026-08-19",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 100.697,
+          "0.25": 147.886,
+          "0.5": 199.904,
+          "1": 238.757,
+          "2": 289.791,
+          "4": 292.156,
+          "inf": 292.156
+        }
+      },
+      {
+        "delivery_day": "2026-08-20",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 100.697,
+          "0.25": 147.886,
+          "0.5": 197.851,
+          "1": 234.116,
+          "2": 286.565,
+          "4": 288.93,
+          "inf": 288.93
+        }
+      },
+      {
+        "delivery_day": "2026-08-21",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 102.305,
+          "0.25": 148.035,
+          "0.5": 197.168,
+          "1": 233.434,
+          "2": 285.882,
+          "4": 288.248,
+          "inf": 288.248
+        }
+      },
+      {
+        "delivery_day": "2026-08-22",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 102.305,
+          "0.25": 141.972,
+          "0.5": 191.337,
+          "1": 227.603,
+          "2": 280.914,
+          "4": 283.279,
+          "inf": 283.279
+        }
+      },
+      {
+        "delivery_day": "2026-08-23",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 106.553,
+          "0.25": 146.316,
+          "0.5": 195.682,
+          "1": 231.948,
+          "2": 272.226,
+          "4": 274.592,
+          "inf": 274.592
+        }
+      },
+      {
+        "delivery_day": "2026-08-24",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 111.351,
+          "0.25": 151.114,
+          "0.5": 200.479,
+          "1": 236.745,
+          "2": 260.727,
+          "4": 263.092,
+          "inf": 263.092
+        }
+      },
+      {
+        "delivery_day": "2026-08-25",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 111.351,
+          "0.25": 155.593,
+          "0.5": 201.776,
+          "1": 234.751,
+          "2": 258.733,
+          "4": 261.099,
+          "inf": 261.099
+        }
+      },
+      {
+        "delivery_day": "2026-08-26",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 112.46,
+          "0.25": 156.294,
+          "0.5": 205.566,
+          "1": 234.245,
+          "2": 255.127,
+          "4": 257.493,
+          "inf": 257.493
+        }
+      },
+      {
+        "delivery_day": "2026-08-27",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 112.46,
+          "0.25": 156.429,
+          "0.5": 200.073,
+          "1": 231.447,
+          "2": 252.328,
+          "4": 254.694,
+          "inf": 254.694
+        }
+      },
+      {
+        "delivery_day": "2026-08-28",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 114.721,
+          "0.25": 157.842,
+          "0.5": 200.704,
+          "1": 232.077,
+          "2": 252.959,
+          "4": 255.324,
+          "inf": 255.324
+        }
+      },
+      {
+        "delivery_day": "2026-08-29",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 114.721,
+          "0.25": 157.842,
+          "0.5": 200.704,
+          "1": 227.575,
+          "2": 249.142,
+          "4": 251.508,
+          "inf": 251.508
+        }
+      },
+      {
+        "delivery_day": "2026-08-30",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 119.813,
+          "0.25": 162.934,
+          "0.5": 200.427,
+          "1": 222.969,
+          "2": 244.537,
+          "4": 246.902,
+          "inf": 246.902
+        }
+      },
+      {
+        "delivery_day": "2026-08-31",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 124.9,
+          "0.25": 167.591,
+          "0.5": 205.084,
+          "1": 224.696,
+          "2": 246.264,
+          "4": 248.629,
+          "inf": 248.629
+        }
+      },
+      {
+        "delivery_day": "2026-09-01",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 128.483,
+          "0.25": 171.174,
+          "0.5": 209.554,
+          "1": 227.058,
+          "2": 248.364,
+          "4": 250.729,
+          "inf": 250.729
+        }
+      },
+      {
+        "delivery_day": "2026-09-02",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 127.679,
+          "0.25": 175.75,
+          "0.5": 212.61,
+          "1": 229.517,
+          "2": 250.822,
+          "4": 253.188,
+          "inf": 253.188
+        }
+      },
+      {
+        "delivery_day": "2026-09-03",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 127.679,
+          "0.25": 175.75,
+          "0.5": 209.403,
+          "1": 226.605,
+          "2": 251.47,
+          "4": 253.836,
+          "inf": 253.836
+        }
+      },
+      {
+        "delivery_day": "2026-09-04",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 131.919,
+          "0.25": 178.677,
+          "0.5": 210.332,
+          "1": 227.814,
+          "2": 252.679,
+          "4": 255.045,
+          "inf": 255.045
+        }
+      },
+      {
+        "delivery_day": "2026-09-05",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 130.391,
+          "0.25": 177.15,
+          "0.5": 211.113,
+          "1": 229.732,
+          "2": 254.698,
+          "4": 257.064,
+          "inf": 257.064
+        }
+      },
+      {
+        "delivery_day": "2026-09-06",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 129.551,
+          "0.25": 176.31,
+          "0.5": 209.88,
+          "1": 230.089,
+          "2": 254.788,
+          "4": 257.154,
+          "inf": 257.154
+        }
+      },
+      {
+        "delivery_day": "2026-09-07",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 129.551,
+          "0.25": 176.31,
+          "0.5": 211.819,
+          "1": 232.027,
+          "2": 256.727,
+          "4": 259.092,
+          "inf": 259.092
+        }
+      },
+      {
+        "delivery_day": "2026-09-08",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 129.551,
+          "0.25": 177.063,
+          "0.5": 215.33,
+          "1": 234.971,
+          "2": 257.592,
+          "4": 259.957,
+          "inf": 259.957
+        }
+      },
+      {
+        "delivery_day": "2026-09-09",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 136.33,
+          "0.25": 184.894,
+          "0.5": 219.498,
+          "1": 239.139,
+          "2": 261.76,
+          "4": 264.125,
+          "inf": 264.125
+        }
+      },
+      {
+        "delivery_day": "2026-09-10",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 135.915,
+          "0.25": 185.072,
+          "0.5": 217.886,
+          "1": 239.031,
+          "2": 261.652,
+          "4": 264.018,
+          "inf": 264.018
+        }
+      },
+      {
+        "delivery_day": "2026-09-11",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 135.915,
+          "0.25": 181.891,
+          "0.5": 218.933,
+          "1": 242.837,
+          "2": 265.844,
+          "4": 268.209,
+          "inf": 268.209
+        }
+      },
+      {
+        "delivery_day": "2026-09-12",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 135.915,
+          "0.25": 180.061,
+          "0.5": 215.733,
+          "1": 240.005,
+          "2": 267.021,
+          "4": 269.386,
+          "inf": 269.386
+        }
+      },
+      {
+        "delivery_day": "2026-09-13",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 141.529,
+          "0.25": 185.675,
+          "0.5": 221.347,
+          "1": 243.897,
+          "2": 269.639,
+          "4": 272.005,
+          "inf": 272.005
+        }
+      },
+      {
+        "delivery_day": "2026-09-14",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 141.529,
+          "0.25": 185.675,
+          "0.5": 221.347,
+          "1": 240.398,
+          "2": 269.367,
+          "4": 271.733,
+          "inf": 271.733
+        }
+      },
+      {
+        "delivery_day": "2026-09-15",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 141.529,
+          "0.25": 185.675,
+          "0.5": 221.347,
+          "1": 248.038,
+          "2": 279.376,
+          "4": 281.742,
+          "inf": 281.742
+        }
+      },
+      {
+        "delivery_day": "2026-09-16",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 148.108,
+          "0.25": 192.254,
+          "0.5": 228.883,
+          "1": 255.573,
+          "2": 286.912,
+          "4": 288.058,
+          "inf": 288.058
+        }
+      },
+      {
+        "delivery_day": "2026-09-17",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 144.56,
+          "0.25": 189.256,
+          "0.5": 225.885,
+          "1": 255.968,
+          "2": 287.307,
+          "4": 288.452,
+          "inf": 288.452
+        }
+      },
+      {
+        "delivery_day": "2026-09-18",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 146.705,
+          "0.25": 191.253,
+          "0.5": 228.006,
+          "1": 258.089,
+          "2": 289.427,
+          "4": 290.573,
+          "inf": 290.573
+        }
+      },
+      {
+        "delivery_day": "2026-09-19",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 146.841,
+          "0.25": 192.302,
+          "0.5": 229.534,
+          "1": 259.617,
+          "2": 290.956,
+          "4": 292.101,
+          "inf": 292.101
+        }
+      },
+      {
+        "delivery_day": "2026-09-20",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 142.019,
+          "0.25": 187.48,
+          "0.5": 224.712,
+          "1": 254.795,
+          "2": 287.467,
+          "4": 290.148,
+          "inf": 290.148
+        }
+      },
+      {
+        "delivery_day": "2026-09-21",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 138.396,
+          "0.25": 184.161,
+          "0.5": 220.808,
+          "1": 250.891,
+          "2": 285.534,
+          "4": 288.216,
+          "inf": 288.216
+        }
+      },
+      {
+        "delivery_day": "2026-09-22",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 143.423,
+          "0.25": 189.188,
+          "0.5": 225.835,
+          "1": 255.918,
+          "2": 290.561,
+          "4": 293.243,
+          "inf": 293.243
+        }
+      },
+      {
+        "delivery_day": "2026-09-23",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 140.681,
+          "0.25": 184.072,
+          "0.5": 220.719,
+          "1": 252.837,
+          "2": 298.534,
+          "4": 301.216,
+          "inf": 301.216
+        }
+      },
+      {
+        "delivery_day": "2026-09-24",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 138.604,
+          "0.25": 186.129,
+          "0.5": 223.421,
+          "1": 255.539,
+          "2": 301.236,
+          "4": 303.918,
+          "inf": 303.918
+        }
+      },
+      {
+        "delivery_day": "2026-09-25",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 142.343,
+          "0.25": 188.349,
+          "0.5": 223.521,
+          "1": 259.539,
+          "2": 305.236,
+          "4": 307.917,
+          "inf": 307.917
+        }
+      },
+      {
+        "delivery_day": "2026-09-26",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 138.723,
+          "0.25": 190.24,
+          "0.5": 225.413,
+          "1": 262.827,
+          "2": 308.524,
+          "4": 311.206,
+          "inf": 311.206
+        }
+      },
+      {
+        "delivery_day": "2026-09-27",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 136.307,
+          "0.25": 190.469,
+          "0.5": 225.68,
+          "1": 263.077,
+          "2": 308.774,
+          "4": 311.456,
+          "inf": 311.456
+        }
+      },
+      {
+        "delivery_day": "2026-09-28",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 133.819,
+          "0.25": 187.982,
+          "0.5": 224.118,
+          "1": 260.969,
+          "2": 306.666,
+          "4": 309.347,
+          "inf": 309.347
+        }
+      },
+      {
+        "delivery_day": "2026-09-29",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 132.072,
+          "0.25": 183.57,
+          "0.5": 220.142,
+          "1": 257.79,
+          "2": 308.086,
+          "4": 310.767,
+          "inf": 310.767
+        }
+      },
+      {
+        "delivery_day": "2026-09-30",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 132.072,
+          "0.25": 184.115,
+          "0.5": 224.671,
+          "1": 262.318,
+          "2": 310.073,
+          "4": 312.755,
+          "inf": 312.755
+        }
+      },
+      {
+        "delivery_day": "2026-10-01",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 130.707,
+          "0.25": 184.655,
+          "0.5": 227.719,
+          "1": 265.367,
+          "2": 313.122,
+          "4": 315.804,
+          "inf": 315.804
+        }
+      },
+      {
+        "delivery_day": "2026-10-02",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 130.707,
+          "0.25": 179.916,
+          "0.5": 222.981,
+          "1": 262.021,
+          "2": 309.776,
+          "4": 315.64,
+          "inf": 315.64
+        }
+      },
+      {
+        "delivery_day": "2026-10-03",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 127.548,
+          "0.25": 177.381,
+          "0.5": 220.445,
+          "1": 259.486,
+          "2": 310.954,
+          "4": 316.818,
+          "inf": 316.818
+        }
+      },
+      {
+        "delivery_day": "2026-10-04",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 127.548,
+          "0.25": 179.852,
+          "0.5": 224.702,
+          "1": 263.743,
+          "2": 311.343,
+          "4": 317.207,
+          "inf": 317.207
+        }
+      },
+      {
+        "delivery_day": "2026-10-05",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 122.656,
+          "0.25": 179.689,
+          "0.5": 224.539,
+          "1": 263.58,
+          "2": 311.179,
+          "4": 317.043,
+          "inf": 317.043
+        }
+      },
+      {
+        "delivery_day": "2026-10-06",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 121.217,
+          "0.25": 182.531,
+          "0.5": 227.999,
+          "1": 266.37,
+          "2": 313.97,
+          "4": 319.834,
+          "inf": 319.834
+        }
+      },
+      {
+        "delivery_day": "2026-10-07",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 121.217,
+          "0.25": 182.264,
+          "0.5": 227.731,
+          "1": 267.797,
+          "2": 317.342,
+          "4": 323.206,
+          "inf": 323.206
+        }
+      },
+      {
+        "delivery_day": "2026-10-08",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 116.009,
+          "0.25": 177.056,
+          "0.5": 222.524,
+          "1": 266.052,
+          "2": 316.21,
+          "4": 322.074,
+          "inf": 322.074
+        }
+      },
+      {
+        "delivery_day": "2026-10-09",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 115.571,
+          "0.25": 172.006,
+          "0.5": 217.473,
+          "1": 262.464,
+          "2": 313.481,
+          "4": 319.345,
+          "inf": 319.345
+        }
+      },
+      {
+        "delivery_day": "2026-10-10",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 111.409,
+          "0.25": 167.386,
+          "0.5": 212.285,
+          "1": 261.259,
+          "2": 312.338,
+          "4": 318.203,
+          "inf": 318.203
+        }
+      },
+      {
+        "delivery_day": "2026-10-11",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 114.865,
+          "0.25": 168.304,
+          "0.5": 210.765,
+          "1": 260.488,
+          "2": 311.964,
+          "4": 317.828,
+          "inf": 317.828
+        }
+      },
+      {
+        "delivery_day": "2026-10-12",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 110.451,
+          "0.25": 166.666,
+          "0.5": 209.324,
+          "1": 259.047,
+          "2": 310.523,
+          "4": 316.387,
+          "inf": 316.387
+        }
+      },
+      {
+        "delivery_day": "2026-10-13",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 101.278,
+          "0.25": 157.492,
+          "0.5": 200.151,
+          "1": 254.584,
+          "2": 306.06,
+          "4": 311.924,
+          "inf": 311.924
+        }
+      },
+      {
+        "delivery_day": "2026-10-14",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 94.034,
+          "0.25": 150.249,
+          "0.5": 193.935,
+          "1": 250.382,
+          "2": 301.858,
+          "4": 307.723,
+          "inf": 307.723
+        }
+      },
+      {
+        "delivery_day": "2026-10-15",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 96.441,
+          "0.25": 152.357,
+          "0.5": 196.043,
+          "1": 252.491,
+          "2": 303.967,
+          "4": 309.831,
+          "inf": 309.831
+        }
+      },
+      {
+        "delivery_day": "2026-10-16",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 96.441,
+          "0.25": 152.357,
+          "0.5": 199.744,
+          "1": 254.739,
+          "2": 304.123,
+          "4": 309.987,
+          "inf": 309.987
+        }
+      },
+      {
+        "delivery_day": "2026-10-17",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 96.441,
+          "0.25": 152.357,
+          "0.5": 199.744,
+          "1": 255.711,
+          "2": 306.979,
+          "4": 311.697,
+          "inf": 311.697
+        }
+      },
+      {
+        "delivery_day": "2026-10-18",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 97.406,
+          "0.25": 153.322,
+          "0.5": 200.53,
+          "1": 255.336,
+          "2": 307.582,
+          "4": 312.301,
+          "inf": 312.301
+        }
+      },
+      {
+        "delivery_day": "2026-10-19",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 97.406,
+          "0.25": 153.479,
+          "0.5": 200.551,
+          "1": 255.836,
+          "2": 307.108,
+          "4": 311.826,
+          "inf": 311.826
+        }
+      },
+      {
+        "delivery_day": "2026-10-20",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 95.799,
+          "0.25": 151.872,
+          "0.5": 197.302,
+          "1": 256.267,
+          "2": 307.539,
+          "4": 312.257,
+          "inf": 312.257
+        }
+      },
+      {
+        "delivery_day": "2026-10-21",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 95.799,
+          "0.25": 151.872,
+          "0.5": 198.554,
+          "1": 259.047,
+          "2": 309.456,
+          "4": 314.175,
+          "inf": 314.175
+        }
+      },
+      {
+        "delivery_day": "2026-10-22",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 91.55,
+          "0.25": 147.527,
+          "0.5": 195.872,
+          "1": 256.364,
+          "2": 306.628,
+          "4": 311.347,
+          "inf": 311.347
+        }
+      },
+      {
+        "delivery_day": "2026-10-23",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 91.208,
+          "0.25": 147.185,
+          "0.5": 195.53,
+          "1": 258.209,
+          "2": 308.473,
+          "4": 313.192,
+          "inf": 313.192
+        }
+      },
+      {
+        "delivery_day": "2026-10-24",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 91.208,
+          "0.25": 142.706,
+          "0.5": 191.354,
+          "1": 254.338,
+          "2": 304.398,
+          "4": 309.116,
+          "inf": 309.116
+        }
+      },
+      {
+        "delivery_day": "2026-10-25",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 90.269,
+          "0.25": 142.174,
+          "0.5": 187.735,
+          "1": 250.718,
+          "2": 300.778,
+          "4": 305.496,
+          "inf": 308.015
+        }
+      },
+      {
+        "delivery_day": "2026-10-26",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 90.111,
+          "0.25": 141.881,
+          "0.5": 187.188,
+          "1": 247.478,
+          "2": 297.538,
+          "4": 302.256,
+          "inf": 306.089
+        }
+      },
+      {
+        "delivery_day": "2026-10-27",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 92.622,
+          "0.25": 140.458,
+          "0.5": 185.422,
+          "1": 247.493,
+          "2": 298.389,
+          "4": 303.108,
+          "inf": 306.94
+        }
+      },
+      {
+        "delivery_day": "2026-10-28",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 96.445,
+          "0.25": 147.437,
+          "0.5": 192.402,
+          "1": 253.626,
+          "2": 303.837,
+          "4": 308.556,
+          "inf": 312.388
+        }
+      },
+      {
+        "delivery_day": "2026-10-29",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 91.354,
+          "0.25": 142.346,
+          "0.5": 187.31,
+          "1": 250.227,
+          "2": 302.233,
+          "4": 307.682,
+          "inf": 311.514
+        }
+      },
+      {
+        "delivery_day": "2026-10-30",
+        "k": null,
+        "n_days": 60,
+        "source": "learned",
+        "mean_eur_per_day": {
+          "0": 86.266,
+          "0.25": 137.258,
+          "0.5": 182.223,
+          "1": 245.14,
+          "2": 302.525,
+          "4": 309.442,
+          "inf": 313.275
+        }
+      }
+    ]
+  },
+  "attribution": "Energy-Charts / SMARD - CC BY 4.0"
+}

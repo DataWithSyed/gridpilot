@@ -43,11 +43,13 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument("--days", type=int, default=7)
     run.add_argument("--out", type=Path, default=None)
     run.add_argument("--cache", type=Path, default=None, help="Hourly DE-LU cache for --scenario historical")
-    run.add_argument("--policy", default="cost_aware", choices=("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt"),
+    run.add_argument("--policy", default="cost_aware", choices=("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt", "anchored_bids"),
                     help="Agent policy locked at gate closure (paper only)")
     run.add_argument("--cvar-lambda", type=float, default=2.0)
     run.add_argument("--cvar-scenarios", default="history", choices=("history", "fan_residual"),
                      help="CVaR scenario set: realised-price history (default) or forecast P50 + its own past errors (v0.15.0)")
+    run.add_argument("--anchored-shade", default="learned",
+                     help="anchored_bids: fan-scaled limit shade k (number >= 0, 'inf' = lock) or 'learned' (v0.16.0)")
     run.add_argument("--start", default=None, help="Historical window start (Europe/Berlin date), e.g. 2025-11-01")
     run.add_argument("--end", default=None, help="Historical window end, e.g. '2026-10-30 23:00'")
     run.add_argument("--efc-budget", default="none", choices=("none", "flat", "bank", "shadow"),
@@ -121,7 +123,8 @@ def main(argv: list[str] | None = None) -> None:
                     forecast=args.forecast, project_soc=not args.gate_soc,
                     info_set=args.info_set or ("published" if args.forecast == "ml" else "strict"),
                     fundamentals=fund, fan_calibration=args.fan_calibration,
-                    fan_calibration_lr=args.fan_calibration_lr)
+                    fan_calibration_lr=args.fan_calibration_lr,
+                    anchored_shade=args.anchored_shade if args.anchored_shade == "learned" else float(args.anchored_shade))
     if scen.name == "forecast_failure":
         cfg.forecast_bias = 80.0
     print(

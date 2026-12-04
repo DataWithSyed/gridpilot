@@ -22,6 +22,7 @@ from gridpilot_core.battery import BatteryConfig, BatteryState, apply_dispatch
 from gridpilot_core.risk import RiskLimits, RiskManager
 from gridpilot_core.strategy import Decision, ThresholdArbitrage
 from gridpilot_forecast.cost_aware_lp import solve_day_lp_with_costs, water_value_on_path
+from gridpilot_forecast.fill_learning import DEFAULT_SHADE_GRID, FillLearner, build_shaded_anchored_curves
 from gridpilot_forecast.bid_curves import build_curves_for_day, build_water_value_curves_for_day, rolling_hod_quantiles
 from gridpilot_forecast.cvar_lp import fan_residual_scenarios, historical_day_scenarios, solve_day_lp_cvar
 from gridpilot_forecast.degradation import BUDGET_MODES, WARRANTY_BASES, WARRANTY_RESETS, EfcBudget, lp_caps
@@ -39,7 +40,7 @@ from gridpilot_simulator.clock import (
 from gridpilot_simulator.scenarios import Scenario
 
 FORECASTS = ("climatology", "rolling90", "ml", "precomputed")
-POLICIES = ("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt")
+POLICIES = ("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt", "anchored_bids")
 EFC_BUDGETS = ("none", *BUDGET_MODES)
 
 # Match the paper 1 MW / 2 MWh agent used in backtests.
@@ -109,6 +110,13 @@ class SimConfig:
     # (pre-0.15 behaviour, ignores the forecast); "fan_residual" = today's P50 + the forecaster's own errors on
     # the last 60 public delivery days (integrates the ML fan with the cost-aware CVaR LP).
     cvar_scenarios: str = "history"
+    # v0.16.0: policy="anchored_bids" bids the locked P50 schedule with fan-scaled limits
+    # (charge limit P50 + k (P90 - P50), discharge limit P50 - k (P50 - P10)); k = inf is the lock.
+    # anchored_shade = a number (fixed k) or "learned" (FillLearner on the last public delivery days).
+    anchored_shade: float | str = "learned"
+    anchored_grid: tuple = DEFAULT_SHADE_GRID
+    anchored_lookback_days: int = 60
+    anchored_min_days: int = 10
     # Warranty EFC budget (v0.10.0). "none" keeps the original behaviour.
     efc_budget: str = "none"  # none | flat | bank | shadow
     efc_lambda_max: float = 5.0  # shadow mode: max extra wear addend, €/MWh (v0.9.0 out-of-sample pick)
@@ -142,6 +150,11 @@ class SimConfig:
             )
         if self.policy not in POLICIES:
             raise ValueError(f"Unknown simulator policy {self.policy!r}. Known: {', '.join(POLICIES)}")
+        if isinstance(self.anchored_shade, str):
+            if self.anchored_shade != "learned":
+                raise ValueError("anchored_shade must be a number >= 0 or 'learned'")
+        elif not (float(self.anchored_shade) >= 0):
+            raise ValueError("anchored_shade must be >= 0")
         if self.cvar_scenarios not in ("history", "fan_residual"):
             raise ValueError("cvar_scenarios must be 'history' or 'fan_residual'")
         if self.forecast not in FORECASTS:
@@ -219,6 +232,9 @@ class Simulator:
         scheduled_days: list[str] = []
         budget_log: list[dict[str, Any]] = []
         cvar_log: list[dict[str, Any]] = []
+        learner = (FillLearner(batt, cfg.costs, grid=tuple(cfg.anchored_grid), lookback_days=cfg.anchored_lookback_days,
+                               min_days=cfg.anchored_min_days) if policy == "anchored_bids" else None)
+        anchored_log: list[dict[str, Any]] = []
 
         hist_ml = pd.Series(dtype=float)
         ml_fc = MLGateForecaster(fundamentals=cfg.fundamentals) if cfg.forecast == "ml" else None
@@ -312,6 +328,16 @@ class Simulator:
                         bid_curves.update(build_water_value_curves_for_day(
                             fan["p10"], fan["p50"], fan["p90"], wv, batt, cfg.costs
                         ))
+                    elif policy == "anchored_bids":
+                        dkey = str(delivery.date())
+                        fan_d = fan.reindex(hours)
+                        if cfg.anchored_shade == "learned":
+                            k = learner.choose(dkey, seen)
+                        else:
+                            k = float(cfg.anchored_shade)
+                        learner.record_plan(dkey, fan_d, plan_da)
+                        bid_curves.update(build_shaded_anchored_curves(fan_d, plan_da, k, batt.power_mw))
+                        anchored_log.append({"delivery_day": dkey, "k": None if np.isinf(k) else float(k)})
                     elif policy == "cvar":
                         scen_paths = []
                         if cfg.cvar_scenarios == "fan_residual":
@@ -388,7 +414,9 @@ class Simulator:
                 return new_st, gin, gout, ch, dh
 
             risk.reset_day(str(delivery_day(ts).date()))
-            if policy in ("quantile_bids", "water_value_bids") and ts in bid_curves and np.isfinite(raw_px):
+            if learner is not None:
+                learner.record_start_soc(str(ts.date()), state_ml.soc)  # realised SoC at the day's first tick
+            if policy in ("quantile_bids", "water_value_bids", "anchored_bids") and ts in bid_curves and np.isfinite(raw_px):
                 ch_b, dh_b = bid_curves[ts].accepted_volume(float(raw_px))
                 plan_ml[ts] = Decision(charge_mw=ch_b, discharge_mw=dh_b, note="sim_bid_clear")
             state_ml, gin_m, gout_m, ch_m, dh_m = _act(plan_ml, state_ml, count_cycles=True)
@@ -485,6 +513,9 @@ class Simulator:
             "cvar_lambda": cfg.cvar_lambda if policy == "cvar" else None,
             "cvar_scenarios": cfg.cvar_scenarios if policy == "cvar" else None,
             "cvar_log": cvar_log,
+            "anchored_shade": (cfg.anchored_shade if policy == "anchored_bids" else None),
+            "anchored_log": anchored_log,
+            "anchored_learner_log": learner.log if learner is not None else [],
             "forecast": cfg.forecast,
             "info_set": cfg.info_set,
             "project_soc": cfg.project_soc,

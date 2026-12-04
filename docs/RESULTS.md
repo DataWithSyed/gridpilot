@@ -285,6 +285,26 @@ Harness: as 5j/5k. The ex-ante `lag1-res` fans are replayed, and the lock reprod
 - **The pre-declared λ2 arm is a negative result: −10.57 €/day.** It trims the worst day (−14.4 → −3.1 €), the loss days (3 → 1) and EFC (−8 %). However, the worst-5 %-days mean *falls* by 15.2 [8.2, 23.4] €/day, because the LP sits out 20 days. The lock's downside was already tiny, so there was little to insure.
 - The ID re-opt layer is not stacked, because the ID = DA proxy would overwrite the risk choice (see [`docs/CVAR.md`](CVAR.md#v0150-scenarios-from-the-ml-fans-own-errors-2026-12-03)). The lock stays the default. Paper trading only. Not real-money performance.
 
+### 5m. Fill-learned shading of schedule-anchored bids (2026-12-04, v0.16.0)
+
+Source: [`packages/simulator/benchmarks/ANCHORED_BIDS_SIM.md`](../packages/simulator/benchmarks/ANCHORED_BIDS_SIM.md), `anchored_bids_sim.json`, `anchored_bids_sim_daily_cash.csv`, `anchored_bids_sim.png`. Script: `packages/simulator/scripts/run_anchored_bids_sim.py`. Code: `gridpilot_forecast.fill_learning` and `SimConfig(policy="anchored_bids", anchored_shade=...)`.
+
+Question (plan item 1 remainder): can the bid *limit* on the locked P50 schedule, learned causally from realised fills, beat the price-taking lock? Planned charge is bid at `P50 + k (P90 − P50)`, planned discharge at `P50 − k (P50 − P10)`. `k = inf` is the lock. The pre-declared `learned` arm picks k from {0, 0.25, 0.5, 1, 2, 4, inf} at each gate. It does this by replaying the last 60 public delivery days with their own fan, plan and realised start SoC (price-taker ASSUMED; end-of-day energy valued at η × the day's median price, ASSUMED).
+
+Harness: as 5j–5l. The lock reproduces **74,295 €**, and anchored k = inf reproduces it exactly.
+
+| Arm | Net (€) | EFC | Fill share | Worst-5 %-days mean (€/day) | Loss days | Δ vs lock €/day [90 % CI] |
+|---|---:|---:|---:|---:|---:|---|
+| lock | 74,295 | 479 | 1.000 | 15.1 | 3 | — |
+| k = 0 / 0.5 / 1 | 27,149 / 48,650 / 62,631 | 114 / 261 / 379 | 0.24 / 0.55 / 0.79 | −184.9 / −153.9 / −67.3 | 49 / 37 / 21 | −149.60 / −82.42 / −37.55 (all CIs < 0) |
+| k = 2 | 72,939 | 453 | 0.945 | 1.9 | 6 | −5.19 [−8.07, −2.36] |
+| k = 4 | 74,193 | 471 | 0.982 | 8.6 | 5 | −0.75 [−2.30, 0.59] |
+| **learned (pre-declared)** | **74,305** | 479 | 0.999 | 15.1 | 3 | **−0.0001 [−0.0003, 0.0000]** |
+
+- **Negative result: a limit on the planned volume never beats the price-taking lock.** Net falls monotonically as the limit tightens. Forecast errors shift whole days, so a per-hour "better than my forecast" test fills one leg of a charge/discharge pair and skips the other (k = 0: 49 loss days).
+- The learner sees this in its own replays. It chose k = inf on 241 days, 4 on 97 and 2 on 25 (10 fallback days), and market cash is identical to the lock. The +10 €/yr comes only from 0.1 % less throughput (wear). That is a tie, not a gain.
+- The lock stays the default. A spread-aware placement (limits on the charge/discharge price difference, block or linked orders) is the open follow-up. Paper trading only. Not real-money performance.
+
 ## 6. Post-DA re-optimisation — proxy-only
 
 Source: [`packages/forecast/results/INTRADAY_IMBALANCE.md`](../packages/forecast/results/INTRADAY_IMBALANCE.md). Same climatology DA lock as the bidding study (60,379 EUR). **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (Energy-Charts has no public ID series; official reBAP was not fetchable). These figures are **not** a measured ID-index or official reBAP backtest.
