@@ -22,6 +22,7 @@ from gridpilot_core.battery import BatteryConfig, BatteryState, apply_dispatch
 from gridpilot_core.risk import RiskLimits, RiskManager
 from gridpilot_core.strategy import Decision, ThresholdArbitrage
 from gridpilot_forecast.cost_aware_lp import solve_day_lp_with_costs, water_value_on_path
+from gridpilot_forecast.block_orders import apply_outcome, build_spread_family, clear_linked_pair
 from gridpilot_forecast.fill_learning import DEFAULT_SHADE_GRID, FillLearner, build_shaded_anchored_curves
 from gridpilot_forecast.bid_curves import build_curves_for_day, build_water_value_curves_for_day, rolling_hod_quantiles
 from gridpilot_forecast.cvar_lp import fan_residual_scenarios, historical_day_scenarios, solve_day_lp_cvar
@@ -40,7 +41,7 @@ from gridpilot_simulator.clock import (
 from gridpilot_simulator.scenarios import Scenario
 
 FORECASTS = ("climatology", "rolling90", "ml", "precomputed")
-POLICIES = ("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt", "anchored_bids")
+POLICIES = ("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt", "anchored_bids", "spread_blocks")
 EFC_BUDGETS = ("none", *BUDGET_MODES)
 
 # Match the paper 1 MW / 2 MWh agent used in backtests.
@@ -117,6 +118,12 @@ class SimConfig:
     anchored_grid: tuple = DEFAULT_SHADE_GRID
     anchored_lookback_days: int = 60
     anchored_min_days: int = 10
+    # v0.17.0: policy="spread_blocks" submits the locked P50 schedule as one SDAC linked block family
+    # (parent BUY on the charge hours, child SELL on the discharge hours, fill-or-kill). The whole cycle
+    # executes iff its market cash at the realised DA prices covers margin_mult x (fee + slip + wear) x
+    # throughput and the discharge VWAP >= spread_sell_floor. Days with one side empty keep the lock.
+    spread_margin_mult: float = 1.0
+    spread_sell_floor: float = 0.0
     # Warranty EFC budget (v0.10.0). "none" keeps the original behaviour.
     efc_budget: str = "none"  # none | flat | bank | shadow
     efc_lambda_max: float = 5.0  # shadow mode: max extra wear addend, €/MWh (v0.9.0 out-of-sample pick)
@@ -155,6 +162,8 @@ class SimConfig:
                 raise ValueError("anchored_shade must be a number >= 0 or 'learned'")
         elif not (float(self.anchored_shade) >= 0):
             raise ValueError("anchored_shade must be >= 0")
+        if self.spread_margin_mult < 0:
+            raise ValueError("spread_margin_mult must be >= 0")
         if self.cvar_scenarios not in ("history", "fan_residual"):
             raise ValueError("cvar_scenarios must be 'history' or 'fan_residual'")
         if self.forecast not in FORECASTS:
@@ -235,6 +244,8 @@ class Simulator:
         learner = (FillLearner(batt, cfg.costs, grid=tuple(cfg.anchored_grid), lookback_days=cfg.anchored_lookback_days,
                                min_days=cfg.anchored_min_days) if policy == "anchored_bids" else None)
         anchored_log: list[dict[str, Any]] = []
+        spread_log: list[dict[str, Any]] = []
+        pending_family = None
 
         hist_ml = pd.Series(dtype=float)
         ml_fc = MLGateForecaster(fundamentals=cfg.fundamentals) if cfg.forecast == "ml" else None
@@ -338,6 +349,13 @@ class Simulator:
                         learner.record_plan(dkey, fan_d, plan_da)
                         bid_curves.update(build_shaded_anchored_curves(fan_d, plan_da, k, batt.power_mw))
                         anchored_log.append({"delivery_day": dkey, "k": None if np.isinf(k) else float(k)})
+                    elif policy == "spread_blocks":
+                        dkey = str(delivery.date())
+                        pending_family = build_spread_family(
+                            plan_da, hours, cfg.costs, margin_mult=cfg.spread_margin_mult,
+                            sell_floor=cfg.spread_sell_floor, delivery_day=dkey)
+                        if pending_family is None:
+                            spread_log.append({"delivery_day": dkey, "outcome": "lock_fallback_one_sided"})
                     elif policy == "cvar":
                         scen_paths = []
                         if cfg.cvar_scenarios == "fan_residual":
@@ -385,6 +403,26 @@ class Simulator:
                         "id_price_source": out["id_price_source"],
                         "id_throughput_mwh": out["id_throughput_mwh"],
                     })
+
+            if policy == "spread_blocks" and is_da_publication_tick(ts) and pending_family is not None:
+                fam, pending_family = pending_family, None
+                fam_hours = sorted(set(fam.parent.volumes) | set(fam.child.volumes))
+                day_px = prices.reindex(fam_hours)
+                entry = {"delivery_day": fam.delivery_day, "margin_eur": round(fam.margin_eur, 3),
+                         "charge_limit": round(fam.parent.limit, 3), "sell_floor": fam.child.limit,
+                         "v_charge_mwh": round(fam.parent.volume_mwh, 4), "v_discharge_mwh": round(fam.child.volume_mwh, 4),
+                         "limits_clipped": fam.limits_clipped}
+                if day_px.isna().any():
+                    entry["outcome"] = "lock_fallback_price_gap"  # outage: hourly price-taking lock stays
+                else:
+                    # DA results for D are public at this tick (about 12:57 D-1); the exchange clears the
+                    # blocks with the same prices, so applying the outcome now is not lookahead.
+                    res = clear_linked_pair(fam.parent, fam.child, day_px)
+                    plan_ml.update(apply_outcome(fam, res["outcome"]))
+                    entry.update({k: (round(v, 3) if isinstance(v, float) else v) for k, v in res.items()})
+                spread_log.append(entry)
+                events.append({"ts": str(ts), "type": "spread_block_clearing", "delivery_day": fam.delivery_day,
+                               "outcome": entry["outcome"]})
 
             # Settlement at delivery ticks uses the realised (possibly NaN) price.
             def _act(plan, st, *, count_cycles=True):
@@ -516,6 +554,10 @@ class Simulator:
             "anchored_shade": (cfg.anchored_shade if policy == "anchored_bids" else None),
             "anchored_log": anchored_log,
             "anchored_learner_log": learner.log if learner is not None else [],
+            "spread_blocks": None if policy != "spread_blocks" else {
+                "margin_mult": cfg.spread_margin_mult, "sell_floor": cfg.spread_sell_floor,
+                "assumptions": "price taker; no paradoxically rejected blocks; hourly blocks vs hourly-mean DA; MAR = 1",
+                "log": spread_log},
             "forecast": cfg.forecast,
             "info_set": cfg.info_set,
             "project_soc": cfg.project_soc,

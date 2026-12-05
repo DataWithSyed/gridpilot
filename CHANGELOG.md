@@ -2,7 +2,22 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.16.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.17.0**. **Paper trading only** throughout.
+
+## 0.17.0 — 2026-12-05
+
+### Added
+
+- `gridpilot_forecast.block_orders`: `BlockOrder` (sense, one limit, per-hour volumes, fill-or-kill; surplus and VWAP), `sdac_min_price` (−500 €/MWh, −600 from delivery 29 May 2026; max +4,000), `build_spread_family(plan, hours, costs, margin_mult, sell_floor)` (locked plan → parent BUY on charge hours + child SELL on discharge hours with limits chosen so family surplus = cycle cash − margin), `clear_linked_pair` (price-taking EUPHEMIA 5.4.1 acceptance: none / parent only / both, welfare-max) and `apply_outcome`.
+- Simulator: `policy="spread_blocks"` with `SimConfig(spread_margin_mult, spread_sell_floor)`. Families are built at the 12:00 gate, cleared at the 13:00 DA-publication tick, and the outcome is written into the schedule. One-sided days keep the lock. The run JSON gains `spread_blocks.log`, and events gain `spread_block_clearing`. New CLI options `--policy spread_blocks --spread-margin`.
+- `packages/simulator/scripts/run_spread_blocks_sim.py` (with `--plot-only`) writes `SPREAD_BLOCKS_SIM.md` inputs `spread_blocks_sim.json`, `spread_blocks_sim_daily_cash.csv`, `spread_blocks_sim_daily_net.csv` and `spread_blocks_sim.png`. Docs: RESULTS 5n, BIDDING, SIMULATOR, README row and roadmap.
+- 6 tests: `packages/forecast/tests/test_block_orders.py` (5) and 1 in `packages/simulator/tests/test_sim_fan_calibration.py` (margin 0 reproduces the lock; an unaffordable margin rejects every two-sided family).
+
+### Results (paper only, 2025-11-01 → 2026-10-30, ex-ante `lag1-res` ML fans replayed, same harness as 0.16.0)
+
+- The lock reproduces 74,295 €.
+- Pre-declared m = 1: net 74,434 €, **+0.38 [+0.16, +0.65] €/day** (90 % block bootstrap on daily net). 9 of 362 families were rejected: exactly the lock's 9 net-loss days (−139.9 €). Every other day is identical, and net-loss days fall from 9 to 0. Market cash alone is −0.17 [−0.46, +0.03] €/day, so the gain is avoided ASSUMED wear. m = 0 +0.21, m = 0.5 +0.35, m = 2 −0.88, m = 5 −13.20 €/day.
+- Price taker and no paradoxical rejection are ASSUMED. The lock stays the default.
 
 ## 0.16.0 — 2026-12-04
 

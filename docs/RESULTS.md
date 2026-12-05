@@ -305,6 +305,28 @@ Harness: as 5j–5l. The lock reproduces **74,295 €**, and anchored k = inf re
 - The learner sees this in its own replays. It chose k = inf on 241 days, 4 on 97 and 2 on 25 (10 fallback days), and market cash is identical to the lock. The +10 €/yr comes only from 0.1 % less throughput (wear). That is a tie, not a gain.
 - The lock stays the default. A spread-aware placement (limits on the charge/discharge price difference, block or linked orders) is the open follow-up. Paper trading only. Not real-money performance.
 
+### 5n. Spread-aware linked block family (2026-12-05, v0.17.0)
+
+Paper only. Same harness as 5i-5m (2025-11-01 → 2026-10-30, ex-ante `lag1-res` ML fans replayed, gate 12:00 D-1,
+sourced fee, wear 5 €/MWh ASSUMED). The lock reproduces 74,295 €. `policy="spread_blocks"` submits each day's locked
+cycle as one linked fill-or-kill family (parent BUY on the charge hours, child SELL on the discharge hours; EUPHEMIA 5.4.1
+rules; SDAC limits −500/−600 to +4,000 €/MWh). It executes iff cash ≥ m × (fee + wear) × throughput and the discharge VWAP ≥ 0.
+
+| Arm | Net (€) | EFC | Families both / none | Net loss days | Δ net vs lock €/day [90 % CI] |
+|---|---:|---:|---|---:|---|
+| lock | 74,295 | 479.3 | - | 9 | - |
+| m = 0 | 74,369 | 476.5 | 359 / 3 | 6 | +0.21 [+0.05, +0.42] |
+| m = 0.5 | 74,421 | 472.8 | 356 / 6 | 3 | +0.35 [+0.14, +0.60] |
+| **m = 1 (pre-declared)** | **74,434** | 469.2 | 353 / 9 | 0 | **+0.38 [+0.16, +0.65]** |
+| m = 2 | 73,976 | 428.3 | 323 / 39 | 0 | −0.88 [−1.43, −0.45] |
+| m = 5 | 69,491 | 333.3 | 249 / 113 | 0 | −13.20 [−16.94, −9.72] |
+
+The pre-declared arm rejects 9 families. Those are exactly the lock's 9 net-loss days (−0.9 to −32.4 €, sum −139.9 €),
+and every other day is identical. The gain is real but small (+0.19 %). It is wear avoided: on market cash alone it is
+−0.17 [−0.46, +0.03] €/day. No parent-only (charge-only) outcome occurred, and one one-sided day kept the lock.
+Decision: the lock stays the default, and `spread_blocks` with m = 1 is the recommended variant where an SAB portfolio
+exists. Not real-money performance. Source: [`SPREAD_BLOCKS_SIM.md`](../packages/simulator/benchmarks/SPREAD_BLOCKS_SIM.md).
+
 ## 6. Post-DA re-optimisation — proxy-only
 
 Source: [`packages/forecast/results/INTRADAY_IMBALANCE.md`](../packages/forecast/results/INTRADAY_IMBALANCE.md). Same climatology DA lock as the bidding study (60,379 EUR). **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (Energy-Charts has no public ID series; official reBAP was not fetchable). These figures are **not** a measured ID-index or official reBAP backtest.

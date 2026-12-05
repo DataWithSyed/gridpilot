@@ -96,3 +96,23 @@ def test_anchored_bids_inf_reproduces_lock_and_learned_logs():
     assert log and log[0]["source"] == "lock_fallback" and any(e["source"] == "learned" for e in log)
     with pytest.raises(ValueError):
         SimConfig(policy="anchored_bids", anchored_shade="adaptive")
+
+
+def test_spread_blocks_reproduce_lock_at_zero_margin_and_idle_when_unaffordable():
+    """v0.17.0: linked block family on the locked schedule. Wide two-peak spreads -> every family
+    clears at margin 0 (= lock); an unaffordable margin rejects every two-sided family."""
+    scen = _scenario(days=10)
+    base = dict(forecast="precomputed", precomputed_fans=_fans(scen), info_set="published")
+    lock = run_simulation(scen, SimConfig(**base))
+    sb0 = run_simulation(scen, SimConfig(**base, policy="spread_blocks", spread_margin_mult=0.0))
+    log0 = sb0["spread_blocks"]["log"]
+    assert log0 and all(e["outcome"] in ("both", "lock_fallback_one_sided") for e in log0)
+    assert sb0["pnl"]["ml_net_eur"] == pytest.approx(lock["pnl"]["ml_net_eur"])
+    big = run_simulation(scen, SimConfig(**base, policy="spread_blocks", spread_margin_mult=50.0))
+    cleared = [e for e in big["spread_blocks"]["log"] if "family_surplus" in e]
+    assert cleared and all(e["outcome"] != "both" for e in cleared)
+    thr = lambda r: float(r["actions"]["grid_in_mwh"].sum() + r["actions"]["grid_out_mwh"].sum())  # noqa: E731
+    assert thr(big) < thr(lock)
+    assert any(ev["type"] == "spread_block_clearing" for ev in big["events"])
+    with pytest.raises(ValueError):
+        SimConfig(policy="spread_blocks", spread_margin_mult=-0.5)

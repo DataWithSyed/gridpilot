@@ -150,3 +150,17 @@ forecast errors break charge/discharge pairs. The learner converges to the lock 
 - Not a substitute for official SDAC block-order / curve matching.
 
 Paper trading only.
+
+## Spread-aware linked block family (2026-12-05, v0.17.0)
+
+`policy="spread_blocks"` submits the locked P50 cycle as one SDAC linked block family. The parent is a
+BUY block on the planned charge hours and the child a SELL block on the planned discharge hours, both
+fill-or-kill (EUPHEMIA public description 5.4 / 5.4.1; EPEX Operational Rules 16 Apr 2025; DE-LU allows 10
+families per SAB portfolio). With the sell floor L_d = 0 and the charge limit L_c = (L_d V_d − M) / V_c,
+the family surplus equals the cycle's cash minus M = m × (fee + slip + wear) × throughput. So the
+exchange executes the cycle only when it pays for itself. This avoids the pair-breaking of the v0.16.0
+per-hour limits. On the 12-month ex-ante ML harness the pre-declared m = 1 gives +0.38 [+0.16, +0.65] €/day.
+That is exactly the lock's 9 net-loss days avoided. It depends on the ASSUMED wear and on price-taking with
+no paradoxical rejection. The lock stays the default. Details:
+[`SPREAD_BLOCKS_SIM.md`](../packages/simulator/benchmarks/SPREAD_BLOCKS_SIM.md), RESULTS 5n.
+
