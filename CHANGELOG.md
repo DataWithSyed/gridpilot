@@ -2,7 +2,22 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.17.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.18.0**. **Paper trading only** throughout.
+
+## 0.18.0 — 2026-12-06
+
+### Added
+
+- `gridpilot_forecast.exclusive_links`: EPEX Exclusive Links family for a battery. `build_alternative` (exclusive BUY parent on a candidate's charge hours + one single-period SELL child per discharge hour, limits so the alternative's value = cash − m × (fee + slip + wear) × throughput), `build_exclusive_links` (distinct two-sided candidates only; enforces the EPEX SDAC limits of 24 exclusive blocks, 25 children per parent, 200 children), `clear_exclusive_links` (price-taking EUPHEMIA 5.4.1 / 5.4.2 acceptance: in-the-money children, at most one parent, maximum surplus, ties keep the lock), `apply_exclusive_outcome`, `candidate_price_paths` (lock, early, late, p10, p90, one_cycle).
+- Simulator: `policy="exclusive_links"` with `SimConfig(xlinks_candidates=...)` (reuses `spread_margin_mult`, `spread_sell_floor`). Candidates are solved at the 12:00 gate from the same fan and projected SoC, the family clears at the 13:00 DA-publication tick. The run JSON gains `exclusive_links.log`, events gain `exclusive_links_clearing`. CLI `--policy exclusive_links --xlinks-candidates`.
+- `packages/simulator/scripts/run_exclusive_links_sim.py` (with `--plot-only`) → `EXCLUSIVE_LINKS_SIM.md` inputs `exclusive_links_sim.json`, `exclusive_links_sim_daily_cash.csv`, `exclusive_links_sim_daily_net.csv`, `exclusive_links_sim.png`. Docs: RESULTS 5o, BIDDING, SIMULATOR, README row and roadmap.
+- 6 tests: `packages/forecast/tests/test_exclusive_links.py` (5) and 1 in `packages/simulator/tests/test_sim_fan_calibration.py` (lock-only margin-0 family reproduces the lock; accepted value never below the lock candidate's; config validation).
+
+### Results (paper only, 2025-11-01 → 2026-10-30, ex-ante `lag1-res` ML fans replayed, same harness as 0.17.0)
+
+- The lock reproduces 74,295 €.
+- Pre-declared six candidates, m = 1: net **78,065 €, +10.36 [+8.27, +12.83] €/day** (90 % block bootstrap on daily net); market cash alone +9.07 [+6.98, +11.28] €/day; PF capture 89.0 % → 93.5 %; lock kept on 131 of 355 accepted days; 0 net-loss days; imbalance proxy 3.6 MWh. Lock only +0.90, lock ± 1 h +5.05, six candidates m = 0 +9.59 €/day.
+- Price taker, no paradoxical rejection and no SAB fee are ASSUMED. Recommended variant where an SAB portfolio exists; the lock stays the default.
 
 ## 0.17.0 — 2026-12-05
 

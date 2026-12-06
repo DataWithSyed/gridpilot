@@ -164,3 +164,14 @@ That is exactly the lock's 9 net-loss days avoided. It depends on the ASSUMED we
 no paradoxical rejection. The lock stays the default. Details:
 [`SPREAD_BLOCKS_SIM.md`](../packages/simulator/benchmarks/SPREAD_BLOCKS_SIM.md), RESULTS 5n.
 
+## Exclusive Links: candidate cycles (2026-12-06, v0.18.0)
+
+`policy="exclusive_links"` offers up to six candidate cycles per day in one EPEX Exclusive Links family: an
+exclusive BUY parent per candidate on its charge hours and a single-period SELL child per discharge hour (EPEX
+Operational Rules 16 Apr 2025, Title 1 s.3 and SDAC parameters; EUPHEMIA 5.4.1 / 5.4.2). Limits are set as in
+v0.17.0, so each alternative's value equals its cash minus m × (fee + slip + wear) × throughput, and the exchange keeps
+the best valid one or none. Candidates are fixed at the 12:00 gate (lock P50, P50 ±1 h, P10, P90, one-EFC cap).
+On the 12-month ex-ante ML harness the pre-declared six-candidate m = 1 arm gives **+10.36 [+8.27, +12.83] €/day**
+(78,065 vs 74,295 €; market cash alone +9.07 €/day). The lock is kept on only 131 of 355 accepted days. It relies on
+price-taking, no paradoxical rejection and an SAB portfolio; the lock stays the default. Details:
+[`EXCLUSIVE_LINKS_SIM.md`](../packages/simulator/benchmarks/EXCLUSIVE_LINKS_SIM.md), RESULTS 5o.

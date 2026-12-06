@@ -1,0 +1,301 @@
+{
+  "paper_trading_only": true,
+  "no_real_orders": true,
+  "window": [
+    "2025-11-01",
+    "2026-10-30 23:00"
+  ],
+  "warmup_days": 100,
+  "gate_closure": "12:00 Europe/Berlin D-1",
+  "info_set": "published",
+  "fundamentals_vintage": "lag1-res",
+  "forecast": "precomputed ML lag1-res fans (v0.13.0 dump)",
+  "costs": {
+    "fee_eur_per_mwh": 0.015,
+    "wear_eur_per_mwh_ASSUMED": 5.0
+  },
+  "exclusive_links": {
+    "product": "one EPEX Exclusive Links family per delivery day: exclusive BUY parent per candidate cycle (charge hours), one single-period SELL child per discharge hour; at most one parent accepted",
+    "rules": "EUPHEMIA public description (18 Dec 2025) s.5.4, 5.4.1, 5.4.2; EPEX SPOT Operational Rules 16 Apr 2025 Title 1 s.3 Exclusive Links + SDAC parameters (3 families / portfolio + area, 24 exclusive blocks / family, 25 children / parent, 1 period / child, 200 children); EPEX press release 12 Sep 2024",
+    "candidates": "lock = P50 LP; early / late = P50 shifted -1 / +1 h; p10 / p90 = LP on the fan tails; one_cycle = P50 LP with throughput <= 2 x E",
+    "pre_declared": "xlinks all6|m=1",
+    "sell_floor_eur_mwh": 0.0,
+    "price_taker": "ASSUMED: a 1 MW family does not move the SDAC clearing price",
+    "no_paradoxical_rejection": "ASSUMED: valid in-the-money families are not rejected",
+    "resolution": "hourly blocks vs the hourly mean of 15-min DA prices",
+    "acceptance_known": "at DA publication (~12:57 D-1); not lookahead (the exchange uses the same prices)",
+    "imbalance_proxy": "accepted block MWh minus delivered MWh on accepted days (physical clipping after a dropped child)"
+  },
+  "v013_lag1res_net_eur": 74295.0,
+  "v017_spread_m1_net_eur": 74434.0,
+  "arms": {
+    "lock": {
+      "policy": "cost_aware",
+      "margin_mult": null,
+      "candidates": null,
+      "net_after_wear_and_fee_eur": 74294.59157641957,
+      "market_cash_net_fee_eur": 83879.64050301246,
+      "efc": 479.25244632963984,
+      "throughput_mwh": 1917.0097853185594,
+      "daily_cvar5_eur": 15.057927598775313,
+      "worst_day_eur": -14.371639473684212,
+      "loss_days": 3,
+      "days": 364,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "outcomes": {},
+      "chosen": {},
+      "mean_distinct_alternatives": null,
+      "days_with_dropped_children": 0,
+      "dropped_children": 0,
+      "accepted_minus_delivered_mwh_imbalance_proxy": 0.0,
+      "fill_share_of_lock_throughput": 1.0,
+      "net_loss_days": 9,
+      "worst_net_day_eur": -32.39532368421054,
+      "days_differing_from_lock": 0
+    },
+    "xlinks lock-only|m=1": {
+      "policy": "exclusive_links",
+      "margin_mult": 1.0,
+      "candidates": [
+        "lock"
+      ],
+      "net_after_wear_and_fee_eur": 74623.78836471598,
+      "market_cash_net_fee_eur": 83988.49511679362,
+      "efc": 468.23533760387807,
+      "throughput_mwh": 1872.9413504155123,
+      "daily_cvar5_eur": 11.823383102493064,
+      "worst_day_eur": 0.0,
+      "loss_days": 0,
+      "days": 364,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "outcomes": {
+        "accepted": 353,
+        "none": 9,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "lock": 353
+      },
+      "mean_distinct_alternatives": 1.0,
+      "days_with_dropped_children": 2,
+      "dropped_children": 2,
+      "accepted_minus_delivered_mwh_imbalance_proxy": 2.0045811634349877,
+      "fill_share_of_lock_throughput": 0.9770118883896443,
+      "net_loss_days": 0,
+      "worst_net_day_eur": 0.0,
+      "days_differing_from_lock": 11
+    },
+    "xlinks shifts|m=1": {
+      "policy": "exclusive_links",
+      "margin_mult": 1.0,
+      "candidates": [
+        "lock",
+        "early",
+        "late"
+      ],
+      "net_after_wear_and_fee_eur": 76133.41452461909,
+      "market_cash_net_fee_eur": 85508.66144290165,
+      "efc": 468.7623459141273,
+      "throughput_mwh": 1875.0493836565095,
+      "daily_cvar5_eur": 13.817000415512457,
+      "worst_day_eur": 0.0,
+      "loss_days": 0,
+      "days": 364,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "outcomes": {
+        "accepted": 354,
+        "none": 8,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "early": 59,
+        "lock": 246,
+        "late": 49
+      },
+      "mean_distinct_alternatives": 3.0,
+      "days_with_dropped_children": 3,
+      "dropped_children": 3,
+      "accepted_minus_delivered_mwh_imbalance_proxy": 2.7912847645430214,
+      "fill_share_of_lock_throughput": 0.97811153496273,
+      "net_loss_days": 0,
+      "worst_net_day_eur": 0.0,
+      "days_differing_from_lock": 117
+    },
+    "xlinks all6|m=1": {
+      "policy": "exclusive_links",
+      "margin_mult": 1.0,
+      "candidates": [
+        "lock",
+        "early",
+        "late",
+        "p10",
+        "p90",
+        "one_cycle"
+      ],
+      "net_after_wear_and_fee_eur": 78065.31638477831,
+      "market_cash_net_fee_eur": 87180.26863547084,
+      "efc": 455.747612534626,
+      "throughput_mwh": 1822.990450138504,
+      "daily_cvar5_eur": 17.522507479224366,
+      "worst_day_eur": 0.0,
+      "loss_days": 0,
+      "days": 364,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "outcomes": {
+        "accepted": 355,
+        "none": 7,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "one_cycle": 29,
+        "early": 36,
+        "p10": 51,
+        "p90": 78,
+        "lock": 131,
+        "late": 30
+      },
+      "mean_distinct_alternatives": 5.3646408839779,
+      "days_with_dropped_children": 4,
+      "dropped_children": 4,
+      "accepted_minus_delivered_mwh_imbalance_proxy": 3.6245761772853995,
+      "fill_share_of_lock_throughput": 0.9509552137395941,
+      "net_loss_days": 0,
+      "worst_net_day_eur": 0.0,
+      "days_differing_from_lock": 230
+    },
+    "xlinks all6|m=0": {
+      "policy": "exclusive_links",
+      "margin_mult": 0.0,
+      "candidates": [
+        "lock",
+        "early",
+        "late",
+        "p10",
+        "p90",
+        "one_cycle"
+      ],
+      "net_after_wear_and_fee_eur": 77786.17543306499,
+      "market_cash_net_fee_eur": 87577.18374878156,
+      "efc": 489.5504157858288,
+      "throughput_mwh": 1958.2016631433153,
+      "daily_cvar5_eur": 22.59981855226708,
+      "worst_day_eur": 0.0,
+      "loss_days": 0,
+      "days": 364,
+      "pf_oracle_net_eur": 83462.5859654085,
+      "killed": false,
+      "outcomes": {
+        "accepted": 361,
+        "none": 1,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "p10": 55,
+        "early": 41,
+        "lock": 130,
+        "p90": 86,
+        "late": 38,
+        "one_cycle": 11
+      },
+      "mean_distinct_alternatives": 5.3646408839779,
+      "days_with_dropped_children": 4,
+      "dropped_children": 5,
+      "accepted_minus_delivered_mwh_imbalance_proxy": 6.772457909316325,
+      "fill_share_of_lock_throughput": 1.0214875678466664,
+      "net_loss_days": 6,
+      "worst_net_day_eur": -14.863924238227142,
+      "days_differing_from_lock": 231
+    }
+  },
+  "daily_cash_ci": {
+    "xlinks lock-only|m=1 minus lock": {
+      "n_days": 364,
+      "mean_diff": 0.2990511367614386,
+      "ci_low": -0.24827599932269775,
+      "ci_high": 0.9475209279635706,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "xlinks shifts|m=1 minus lock": {
+      "n_days": 364,
+      "mean_diff": 4.475332252442848,
+      "ci_low": 3.0473509744423675,
+      "ci_high": 5.4606322571658765,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "xlinks all6|m=1 minus lock": {
+      "n_days": 364,
+      "mean_diff": 9.067659704556,
+      "ci_low": 6.978646529814951,
+      "ci_high": 11.277879214342052,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "xlinks all6|m=0 minus lock": {
+      "n_days": 364,
+      "mean_diff": 10.15808584002505,
+      "ci_low": 8.011605831640587,
+      "ci_high": 12.389902409759818,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    }
+  },
+  "daily_net_ci": {
+    "xlinks lock-only|m=1 minus lock": {
+      "n_days": 364,
+      "mean_diff": 0.9043867810340628,
+      "ci_low": 0.2948093061474539,
+      "ci_high": 1.730037413082934,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "xlinks shifts|m=1 minus lock": {
+      "n_days": 364,
+      "mean_diff": 5.051711396152324,
+      "ci_low": 3.6546295266078284,
+      "ci_high": 6.073518602606276,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "xlinks all6|m=1 minus lock": {
+      "n_days": 364,
+      "mean_diff": 10.359134088897422,
+      "ci_low": 8.265848353744646,
+      "ci_high": 12.83277450820914,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "xlinks all6|m=0 minus lock": {
+      "n_days": 364,
+      "mean_diff": 9.592263342432254,
+      "ci_low": 7.356987051396583,
+      "ci_high": 11.997325661569047,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "xlinks all6|m=1 minus xlinks lock-only|m=1": {
+      "n_days": 364,
+      "mean_diff": 9.45474730786336,
+      "ci_low": 7.434121918755971,
+      "ci_high": 11.835802192849577,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    }
+  },
+  "ci_note": "daily_cash = market cash - fee; daily_net also subtracts the ASSUMED wear (the objective the margin targets); 7-day moving-block bootstrap, 400 draws, 90 %, seed 0",
+  "attribution": "Energy-Charts / SMARD - CC BY 4.0"
+}

@@ -116,3 +116,26 @@ def test_spread_blocks_reproduce_lock_at_zero_margin_and_idle_when_unaffordable(
     assert any(ev["type"] == "spread_block_clearing" for ev in big["events"])
     with pytest.raises(ValueError):
         SimConfig(policy="spread_blocks", spread_margin_mult=-0.5)
+
+
+def test_exclusive_links_lock_only_matches_lock_and_more_candidates_never_pick_worse_value():
+    """v0.18.0: Exclusive Links. With only the lock as candidate and margin 0 on wide spreads the
+    family always clears the lock cycle (= lock P&L). With six candidates the accepted value is the
+    best valid candidate's, so it is never below the lock candidate's value on the same day."""
+    scen = _scenario(days=10)
+    base = dict(forecast="precomputed", precomputed_fans=_fans(scen), info_set="published")
+    lock = run_simulation(scen, SimConfig(**base))
+    x1 = run_simulation(scen, SimConfig(**base, policy="exclusive_links", spread_margin_mult=0.0,
+                                        xlinks_candidates=("lock",)))
+    log1 = x1["exclusive_links"]["log"]
+    assert log1 and all(e["outcome"] in ("accepted", "lock_fallback_one_sided") for e in log1)
+    assert x1["pnl"]["ml_net_eur"] == pytest.approx(lock["pnl"]["ml_net_eur"], abs=1e-6)
+    x6 = run_simulation(scen, SimConfig(**base, policy="exclusive_links", spread_margin_mult=1.0))
+    for e in x6["exclusive_links"]["log"]:
+        if e.get("outcome") == "accepted":
+            assert e["accepted_surplus"] >= e["values"]["lock"] - 1e-9 or "lock" not in e["values"]
+    assert any(ev["type"] == "exclusive_links_clearing" for ev in x6["events"])
+    with pytest.raises(ValueError):
+        SimConfig(policy="exclusive_links", xlinks_candidates=("early", "late"))
+    with pytest.raises(ValueError):
+        SimConfig(policy="exclusive_links", xlinks_candidates=("lock", "sideways"))

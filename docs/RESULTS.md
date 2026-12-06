@@ -327,6 +327,29 @@ and every other day is identical. The gain is real but small (+0.19 %). It is we
 Decision: the lock stays the default, and `spread_blocks` with m = 1 is the recommended variant where an SAB portfolio
 exists. Not real-money performance. Source: [`SPREAD_BLOCKS_SIM.md`](../packages/simulator/benchmarks/SPREAD_BLOCKS_SIM.md).
 
+### 5o. Exclusive Links: candidate cycles chosen by the exchange (2026-12-06, v0.18.0)
+
+Paper only. Same harness as 5i-5n (lock reproduces 74,295 €). `policy="exclusive_links"` submits up to six
+candidate cycles per day as one EPEX Exclusive Links family: one exclusive BUY parent per candidate (charge hours)
+and one single-period SELL child per discharge hour (EPEX Operational Rules 16 Apr 2025: 24 exclusive blocks per
+family, 25 children per parent, 1 period per child; EUPHEMIA 5.4.1 / 5.4.2). The exchange keeps at most one parent,
+the valid one with the largest surplus. Candidates are fixed at the 12:00 gate: lock (P50), P50 shifted ±1 h,
+LPs on P10 and P90, and P50 with a one-EFC cap.
+
+| Arm | Net (€) | EFC | Lock kept (of accepted) | Net loss days | Δ net vs lock €/day [90 % CI] |
+|---|---:|---:|---:|---:|---|
+| lock | 74,295 | 479.3 | - | 9 | - |
+| lock only, m = 1 | 74,624 | 468.2 | 353 / 353 | 0 | +0.90 [+0.29, +1.73] |
+| lock + early + late, m = 1 | 76,133 | 468.8 | 246 / 354 | 0 | +5.05 [+3.65, +6.07] |
+| **all six, m = 1 (pre-declared)** | **78,065** | 455.7 | 131 / 355 | 0 | **+10.36 [+8.27, +12.83]** |
+| all six, m = 0 | 77,786 | 489.6 | 130 / 361 | 6 | +9.59 [+7.36, +12.00] |
+
+Market cash alone (no wear) for the pre-declared arm: +9.07 [+6.98, +11.28] €/day; PF capture 89.0 % → 93.5 %.
+Imbalance proxy from dropped children: 3.6 MWh in the year. Price taker, no paradoxical rejection and no SAB fee are
+ASSUMED, and they matter more here because the exchange selects on the clearing price. Decision: recommended variant
+where an SAB portfolio exists; the lock stays the default. Not real-money performance. Source:
+[`EXCLUSIVE_LINKS_SIM.md`](../packages/simulator/benchmarks/EXCLUSIVE_LINKS_SIM.md).
+
 ## 6. Post-DA re-optimisation — proxy-only
 
 Source: [`packages/forecast/results/INTRADAY_IMBALANCE.md`](../packages/forecast/results/INTRADAY_IMBALANCE.md). Same climatology DA lock as the bidding study (60,379 EUR). **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (Energy-Charts has no public ID series; official reBAP was not fetchable). These figures are **not** a measured ID-index or official reBAP backtest.

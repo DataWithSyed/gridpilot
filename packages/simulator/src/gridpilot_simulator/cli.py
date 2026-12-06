@@ -43,14 +43,17 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument("--days", type=int, default=7)
     run.add_argument("--out", type=Path, default=None)
     run.add_argument("--cache", type=Path, default=None, help="Hourly DE-LU cache for --scenario historical")
-    run.add_argument("--policy", default="cost_aware", choices=("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt", "anchored_bids", "spread_blocks"),
+    run.add_argument("--policy", default="cost_aware", choices=("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt", "anchored_bids", "spread_blocks", "exclusive_links"),
                     help="Agent policy locked at gate closure (paper only)")
     run.add_argument("--cvar-lambda", type=float, default=2.0)
     run.add_argument("--cvar-scenarios", default="history", choices=("history", "fan_residual"),
                      help="CVaR scenario set: realised-price history (default) or forecast P50 + its own past errors (v0.15.0)")
     run.add_argument("--spread-margin", type=float, default=1.0,
                      help="spread_blocks: execute the linked charge/discharge family only if its cash covers "
-                          "this multiple of (fee + slippage + wear) x throughput (v0.17.0)")
+                          "this multiple of (fee + slippage + wear) x throughput (v0.17.0; also exclusive_links)")
+    run.add_argument("--xlinks-candidates", default="lock,early,late,p10,p90,one_cycle",
+                     help="exclusive_links: comma-separated candidate cycles submitted as one EPEX Exclusive Links "
+                          "family; the exchange keeps at most one (v0.18.0)")
     run.add_argument("--anchored-shade", default="learned",
                      help="anchored_bids: fan-scaled limit shade k (number >= 0, 'inf' = lock) or 'learned' (v0.16.0)")
     run.add_argument("--start", default=None, help="Historical window start (Europe/Berlin date), e.g. 2025-11-01")
@@ -128,7 +131,8 @@ def main(argv: list[str] | None = None) -> None:
                     fundamentals=fund, fan_calibration=args.fan_calibration,
                     fan_calibration_lr=args.fan_calibration_lr,
                     anchored_shade=args.anchored_shade if args.anchored_shade == "learned" else float(args.anchored_shade),
-                    spread_margin_mult=args.spread_margin)
+                    spread_margin_mult=args.spread_margin,
+                    xlinks_candidates=tuple(c.strip() for c in args.xlinks_candidates.split(",") if c.strip()))
     if scen.name == "forecast_failure":
         cfg.forecast_bias = 80.0
     print(

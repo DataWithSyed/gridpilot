@@ -23,6 +23,8 @@ from gridpilot_core.risk import RiskLimits, RiskManager
 from gridpilot_core.strategy import Decision, ThresholdArbitrage
 from gridpilot_forecast.cost_aware_lp import solve_day_lp_with_costs, water_value_on_path
 from gridpilot_forecast.block_orders import apply_outcome, build_spread_family, clear_linked_pair
+from gridpilot_forecast.exclusive_links import (DEFAULT_CANDIDATES, apply_exclusive_outcome, build_exclusive_links,
+                                                candidate_price_paths, clear_exclusive_links)
 from gridpilot_forecast.fill_learning import DEFAULT_SHADE_GRID, FillLearner, build_shaded_anchored_curves
 from gridpilot_forecast.bid_curves import build_curves_for_day, build_water_value_curves_for_day, rolling_hod_quantiles
 from gridpilot_forecast.cvar_lp import fan_residual_scenarios, historical_day_scenarios, solve_day_lp_cvar
@@ -41,7 +43,7 @@ from gridpilot_simulator.clock import (
 from gridpilot_simulator.scenarios import Scenario
 
 FORECASTS = ("climatology", "rolling90", "ml", "precomputed")
-POLICIES = ("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt", "anchored_bids", "spread_blocks")
+POLICIES = ("cost_aware", "quantile_bids", "water_value_bids", "cvar", "id_reopt", "anchored_bids", "spread_blocks", "exclusive_links")
 EFC_BUDGETS = ("none", *BUDGET_MODES)
 
 # Match the paper 1 MW / 2 MWh agent used in backtests.
@@ -124,6 +126,10 @@ class SimConfig:
     # throughput and the discharge VWAP >= spread_sell_floor. Days with one side empty keep the lock.
     spread_margin_mult: float = 1.0
     spread_sell_floor: float = 0.0
+    # v0.18.0: policy="exclusive_links" submits several candidate cycles per delivery day as one EPEX
+    # Exclusive Links family (exclusive BUY parents, single-period SELL children); the exchange accepts at
+    # most one parent, the valid one with the largest surplus. Uses spread_margin_mult / spread_sell_floor.
+    xlinks_candidates: tuple = DEFAULT_CANDIDATES
     # Warranty EFC budget (v0.10.0). "none" keeps the original behaviour.
     efc_budget: str = "none"  # none | flat | bank | shadow
     efc_lambda_max: float = 5.0  # shadow mode: max extra wear addend, €/MWh (v0.9.0 out-of-sample pick)
@@ -164,6 +170,9 @@ class SimConfig:
             raise ValueError("anchored_shade must be >= 0")
         if self.spread_margin_mult < 0:
             raise ValueError("spread_margin_mult must be >= 0")
+        if not self.xlinks_candidates or "lock" not in self.xlinks_candidates:
+            raise ValueError("xlinks_candidates must include 'lock'")
+        candidate_price_paths(pd.DataFrame({"p10": [0.0], "p50": [0.0], "p90": [0.0]}), self.xlinks_candidates)
         if self.cvar_scenarios not in ("history", "fan_residual"):
             raise ValueError("cvar_scenarios must be 'history' or 'fan_residual'")
         if self.forecast not in FORECASTS:
@@ -356,6 +365,22 @@ class Simulator:
                             sell_floor=cfg.spread_sell_floor, delivery_day=dkey)
                         if pending_family is None:
                             spread_log.append({"delivery_day": dkey, "outcome": "lock_fallback_one_sided"})
+                    elif policy == "exclusive_links":
+                        dkey = str(delivery.date())
+                        fan_d = fan.reindex(hours)
+                        cand_plans = {}
+                        for cname, path in candidate_price_paths(fan_d, cfg.xlinks_candidates).items():
+                            if cname == "lock":
+                                cand_plans[cname] = plan_da
+                                continue
+                            extra = {"max_throughput_mwh": 2.0 * batt.energy_mwh} if cname == "one_cycle" else caps
+                            cand_plans[cname] = solve_day_lp_with_costs(
+                                path, batt, start_ml, lp_costs, dt_h=1.0, note=f"sim_xlinks_{cname}", **extra)
+                        pending_family = build_exclusive_links(
+                            cand_plans, hours, cfg.costs, margin_mult=cfg.spread_margin_mult,
+                            sell_floor=cfg.spread_sell_floor, delivery_day=dkey)
+                        if pending_family is None:
+                            spread_log.append({"delivery_day": dkey, "outcome": "lock_fallback_one_sided"})
                     elif policy == "cvar":
                         scen_paths = []
                         if cfg.cvar_scenarios == "fan_residual":
@@ -403,6 +428,29 @@ class Simulator:
                         "id_price_source": out["id_price_source"],
                         "id_throughput_mwh": out["id_throughput_mwh"],
                     })
+
+            if policy == "exclusive_links" and is_da_publication_tick(ts) and pending_family is not None:
+                fam, pending_family = pending_family, None
+                day_px = prices.reindex(fam.hours)
+                entry = {"delivery_day": fam.delivery_day, "n_alternatives": len(fam.alternatives),
+                         "alternatives": [a.name for a in fam.alternatives], "duplicates": fam.meta["duplicates"],
+                         "n_children": fam.meta["n_children"]}
+                if day_px.isna().any():
+                    entry["outcome"] = "lock_fallback_price_gap"
+                else:
+                    # Same publication-tick logic as spread_blocks: the exchange uses these prices.
+                    res = clear_exclusive_links(fam, day_px)
+                    plan_ml.update(apply_exclusive_outcome(fam, res))
+                    entry.update({"outcome": "accepted" if res["chosen"] else "none", "chosen": res["chosen"],
+                                  "accepted_surplus": round(res["accepted_surplus"], 3),
+                                  "n_dropped_children": res["n_dropped_children"],
+                                  "accepted_mwh": round(sum(abs(_net_decision(d.charge_mw, d.discharge_mw)[0])
+                                                            + abs(_net_decision(d.charge_mw, d.discharge_mw)[1])
+                                                            for d in apply_exclusive_outcome(fam, res).values()), 4),
+                                  "values": {k: round(v["value"], 3) for k, v in res["per_alt"].items()}})
+                spread_log.append(entry)
+                events.append({"ts": str(ts), "type": "exclusive_links_clearing", "delivery_day": fam.delivery_day,
+                               "outcome": entry["outcome"]})
 
             if policy == "spread_blocks" and is_da_publication_tick(ts) and pending_family is not None:
                 fam, pending_family = pending_family, None
@@ -557,6 +605,11 @@ class Simulator:
             "spread_blocks": None if policy != "spread_blocks" else {
                 "margin_mult": cfg.spread_margin_mult, "sell_floor": cfg.spread_sell_floor,
                 "assumptions": "price taker; no paradoxically rejected blocks; hourly blocks vs hourly-mean DA; MAR = 1",
+                "log": spread_log},
+            "exclusive_links": None if policy != "exclusive_links" else {
+                "margin_mult": cfg.spread_margin_mult, "sell_floor": cfg.spread_sell_floor,
+                "candidates": list(cfg.xlinks_candidates),
+                "assumptions": "price taker; no paradoxically rejected blocks; hourly blocks vs hourly-mean DA; MAR = 1; no SAB fee",
                 "log": spread_log},
             "forecast": cfg.forecast,
             "info_set": cfg.info_set,
