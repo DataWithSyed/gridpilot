@@ -114,3 +114,7 @@ docker run --rm -p 8502:8502 gridpilot-sim
 | Synthetic data | `normal`, `price_spike`, `negative_prices`, `data_outage`, and `forecast_failure` are **synthetic and labelled**. Do not present them as market results. |
 
 If you are evaluating this as a product demo, treat it as a **research and sales sandbox** for the agent loop, not as a trading system that is ready to send orders.
+
+## Own-volume price impact (v0.19.0)
+
+`SimConfig(price_impact_eur_mwh_per_mw=k)` / `gridpilot-sim run --price-impact K` drops the price-taker assumption. With k > 0 every settled tick pays p + k·q (q = net bought MW), for the agent, the threshold baseline and the PF oracle (repriced, not re-optimised). The P&L uses the action columns `price_eff` / `th_price_eff` / `pf_price_eff`. Under `exclusive_links`, each alternative is cleared at its own impacted prices. k = slope × fleet MW. `gridpilot_forecast.price_impact.within_day_slope` estimates a PROXY slope from the DA price and the TSO residual-load forecast (3.57 €/MWh per GW before the 12-month window). Default 0 = price taker; every earlier result is unchanged. See RESULTS 5p and `benchmarks/PRICE_IMPACT_SIM.md`.

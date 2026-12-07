@@ -1,0 +1,478 @@
+{
+  "paper_trading_only": true,
+  "no_real_orders": true,
+  "window": [
+    "2025-11-01",
+    "2026-10-30 23:00"
+  ],
+  "warmup_days": 100,
+  "gate_closure": "12:00 Europe/Berlin D-1",
+  "info_set": "published",
+  "fundamentals_vintage": "lag1-res",
+  "forecast": "precomputed ML lag1-res fans (v0.13.0 dump)",
+  "costs": {
+    "fee_eur_per_mwh": 0.015,
+    "wear_eur_per_mwh_ASSUMED": 5.0
+  },
+  "slope_proxy": {
+    "slope_eur_mwh_per_mw": 0.0035665928773240844,
+    "slope_eur_mwh_per_gw": 3.5665928773240845,
+    "hours": 24840,
+    "days": 1035,
+    "within_r2": 0.6934760784435074,
+    "sample": "2023-01-01 -> 2025-10-31 (before the sim window)",
+    "regressor": "TSO DA residual-load forecast = load_fc - solar_fc - wind_on_fc - wind_off_fc",
+    "in_window_check_eur_mwh_per_gw": 4.003459849139514
+  },
+  "pre_declared": {
+    "fleet_mw": 1000,
+    "comparison": "xlinks all6|m=1 minus lock"
+  },
+  "impact_model": "linear own-volume impact k = slope x fleet MW per MW of the simulated unit's net position; every settled tick at p + k q; Exclusive Links cleared on each alternative's impacted prices; PROXY slope (reduced form), not an observed bid-curve slope; PF oracle dispatch fixed (no re-optimisation)",
+  "v018_reference_net_eur": {
+    "lock": 74295.0,
+    "xlinks all6|m=1": 78065.0
+  },
+  "arms": [
+    {
+      "arm": "lock",
+      "fleet_mw": 0,
+      "k_eur_mwh_per_mw": 0.0,
+      "clearing": "hourly orders",
+      "net_eur": 74294.59157641957,
+      "pf_net_eur_fixed_dispatch": 83462.5859654085,
+      "throughput_mwh": 1917.0097853185594,
+      "efc": 479.25244632963984,
+      "own_impact_cost_eur": 0.0,
+      "net_loss_days": 9,
+      "outcomes": {},
+      "chosen": {},
+      "capture_pct": 89.01544412631947
+    },
+    {
+      "arm": "xlinks all6|m=1",
+      "fleet_mw": 0,
+      "k_eur_mwh_per_mw": 0.0,
+      "clearing": "impact-aware",
+      "net_eur": 78065.31638477831,
+      "pf_net_eur_fixed_dispatch": 83462.5859654085,
+      "throughput_mwh": 1822.990450138504,
+      "efc": 455.747612534626,
+      "own_impact_cost_eur": 0.0,
+      "net_loss_days": 0,
+      "outcomes": {
+        "accepted": 355,
+        "none": 7,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "one_cycle": 29,
+        "early": 36,
+        "p10": 51,
+        "p90": 78,
+        "lock": 131,
+        "late": 30
+      },
+      "capture_pct": 93.53330654903608
+    },
+    {
+      "arm": "lock",
+      "fleet_mw": 1,
+      "k_eur_mwh_per_mw": 0.0035665928773240844,
+      "clearing": "hourly orders",
+      "net_eur": 74288.30618570214,
+      "pf_net_eur_fixed_dispatch": 83456.14322265275,
+      "throughput_mwh": 1917.0097853185594,
+      "efc": 479.25244632963984,
+      "own_impact_cost_eur": 6.285390717600941,
+      "net_loss_days": 9,
+      "outcomes": {},
+      "chosen": {},
+      "capture_pct": 89.01478467260137
+    },
+    {
+      "arm": "xlinks all6|m=1",
+      "fleet_mw": 1,
+      "k_eur_mwh_per_mw": 0.0035665928773240844,
+      "clearing": "impact-aware",
+      "net_eur": 78062.36106449901,
+      "pf_net_eur_fixed_dispatch": 83456.14322265275,
+      "throughput_mwh": 1822.3949238227146,
+      "efc": 455.59873095567866,
+      "own_impact_cost_eur": 5.941884753027102,
+      "net_loss_days": 0,
+      "outcomes": {
+        "accepted": 355,
+        "none": 7,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "one_cycle": 29,
+        "early": 36,
+        "p10": 51,
+        "p90": 78,
+        "lock": 131,
+        "late": 30
+      },
+      "capture_pct": 93.53698607451382
+    },
+    {
+      "arm": "lock",
+      "fleet_mw": 100,
+      "k_eur_mwh_per_mw": 0.35665928773240846,
+      "clearing": "hourly orders",
+      "net_eur": 73666.05250465948,
+      "pf_net_eur_fixed_dispatch": 82818.3116898198,
+      "throughput_mwh": 1917.0097853185594,
+      "efc": 479.25244632963984,
+      "own_impact_cost_eur": 628.5390717600941,
+      "net_loss_days": 9,
+      "outcomes": {},
+      "chosen": {},
+      "capture_pct": 88.94899087119964
+    },
+    {
+      "arm": "xlinks all6|m=1",
+      "fleet_mw": 100,
+      "k_eur_mwh_per_mw": 0.35665928773240846,
+      "clearing": "impact-aware",
+      "net_eur": 77474.33748778983,
+      "pf_net_eur_fixed_dispatch": 82818.3116898198,
+      "throughput_mwh": 1820.682153739612,
+      "efc": 455.170538434903,
+      "own_impact_cost_eur": 593.4989282347992,
+      "net_loss_days": 0,
+      "outcomes": {
+        "accepted": 355,
+        "none": 7,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "one_cycle": 30,
+        "early": 36,
+        "p10": 51,
+        "p90": 78,
+        "lock": 130,
+        "late": 30
+      },
+      "capture_pct": 93.54735191651237
+    },
+    {
+      "arm": "lock",
+      "fleet_mw": 250,
+      "k_eur_mwh_per_mw": 0.8916482193310211,
+      "clearing": "hourly orders",
+      "net_eur": 72723.24389701933,
+      "pf_net_eur_fixed_dispatch": 81851.90027643682,
+      "throughput_mwh": 1917.0097853185594,
+      "efc": 479.25244632963984,
+      "own_impact_cost_eur": 1571.3476794002354,
+      "net_loss_days": 9,
+      "outcomes": {},
+      "chosen": {},
+      "capture_pct": 88.84734948292288
+    },
+    {
+      "arm": "xlinks all6|m=1",
+      "fleet_mw": 250,
+      "k_eur_mwh_per_mw": 0.8916482193310211,
+      "clearing": "impact-aware",
+      "net_eur": 76587.92798635628,
+      "pf_net_eur_fixed_dispatch": 81851.90027643682,
+      "throughput_mwh": 1805.3409626038779,
+      "efc": 451.33524065096947,
+      "own_impact_cost_eur": 1470.614173650949,
+      "net_loss_days": 0,
+      "outcomes": {
+        "accepted": 355,
+        "none": 7,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "one_cycle": 33,
+        "early": 36,
+        "p10": 51,
+        "p90": 76,
+        "lock": 128,
+        "late": 31
+      },
+      "capture_pct": 93.56890643674413
+    },
+    {
+      "arm": "lock",
+      "fleet_mw": 500,
+      "k_eur_mwh_per_mw": 1.7832964386620422,
+      "clearing": "hourly orders",
+      "net_eur": 71151.89621761913,
+      "pf_net_eur_fixed_dispatch": 80241.21458746503,
+      "throughput_mwh": 1917.0097853185594,
+      "efc": 479.25244632963984,
+      "own_impact_cost_eur": 3142.695358800471,
+      "net_loss_days": 16,
+      "outcomes": {},
+      "chosen": {},
+      "capture_pct": 88.67250649609957
+    },
+    {
+      "arm": "xlinks all6|m=1",
+      "fleet_mw": 500,
+      "k_eur_mwh_per_mw": 1.7832964386620422,
+      "clearing": "impact-aware",
+      "net_eur": 75005.94359289433,
+      "pf_net_eur_fixed_dispatch": 80241.21458746503,
+      "throughput_mwh": 1765.1513434903045,
+      "efc": 441.2878358725761,
+      "own_impact_cost_eur": 2872.371141416993,
+      "net_loss_days": 0,
+      "outcomes": {
+        "accepted": 353,
+        "none": 9,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "one_cycle": 38,
+        "early": 35,
+        "p10": 53,
+        "p90": 72,
+        "lock": 125,
+        "late": 30
+      },
+      "capture_pct": 93.4755835620308
+    },
+    {
+      "arm": "lock",
+      "fleet_mw": 1000,
+      "k_eur_mwh_per_mw": 3.5665928773240845,
+      "clearing": "hourly orders",
+      "net_eur": 68009.20085881864,
+      "pf_net_eur_fixed_dispatch": 77019.84320952182,
+      "throughput_mwh": 1917.0097853185594,
+      "efc": 479.25244632963984,
+      "own_impact_cost_eur": 6285.390717600942,
+      "net_loss_days": 25,
+      "outcomes": {},
+      "chosen": {},
+      "capture_pct": 88.30088198674858
+    },
+    {
+      "arm": "xlinks all6|m=1",
+      "fleet_mw": 1000,
+      "k_eur_mwh_per_mw": 3.5665928773240845,
+      "clearing": "impact-aware",
+      "net_eur": 72162.75210325072,
+      "pf_net_eur_fixed_dispatch": 77019.84320952182,
+      "throughput_mwh": 1726.279231301939,
+      "efc": 431.56980782548476,
+      "own_impact_cost_eur": 5614.070335165047,
+      "net_loss_days": 0,
+      "outcomes": {
+        "accepted": 349,
+        "none": 13,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "one_cycle": 41,
+        "early": 35,
+        "p10": 52,
+        "p90": 73,
+        "lock": 120,
+        "late": 28
+      },
+      "capture_pct": 93.69371462746548
+    },
+    {
+      "arm": "lock",
+      "fleet_mw": 2000,
+      "k_eur_mwh_per_mw": 7.133185754648169,
+      "clearing": "hourly orders",
+      "net_eur": 61723.810141217735,
+      "pf_net_eur_fixed_dispatch": 70577.1004536348,
+      "throughput_mwh": 1917.0097853185594,
+      "efc": 479.25244632963984,
+      "own_impact_cost_eur": 12570.781435201883,
+      "net_loss_days": 51,
+      "outcomes": {},
+      "chosen": {},
+      "capture_pct": 87.45585996660039
+    },
+    {
+      "arm": "xlinks all6|m=1",
+      "fleet_mw": 2000,
+      "k_eur_mwh_per_mw": 7.133185754648169,
+      "clearing": "impact-aware",
+      "net_eur": 66790.25000314592,
+      "pf_net_eur_fixed_dispatch": 70577.1004536348,
+      "throughput_mwh": 1575.3494390581716,
+      "efc": 393.8373597645429,
+      "own_impact_cost_eur": 10203.877436379242,
+      "net_loss_days": 0,
+      "outcomes": {
+        "accepted": 330,
+        "none": 32,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "one_cycle": 58,
+        "early": 31,
+        "p10": 47,
+        "lock": 109,
+        "p90": 60,
+        "late": 25
+      },
+      "capture_pct": 94.63444881392283
+    }
+  ],
+  "taker_choice_repriced": [
+    {
+      "arm": "lock (taker choice repriced)",
+      "fleet_mw": 0,
+      "k_eur_mwh_per_mw": 0.0,
+      "net_eur": 74294.59157641957
+    },
+    {
+      "arm": "xlinks all6|m=1 (taker choice repriced)",
+      "fleet_mw": 0,
+      "k_eur_mwh_per_mw": 0.0,
+      "net_eur": 78065.31638477831
+    },
+    {
+      "arm": "lock (taker choice repriced)",
+      "fleet_mw": 1,
+      "k_eur_mwh_per_mw": 0.0035665928773240844,
+      "net_eur": 74288.30618570196
+    },
+    {
+      "arm": "xlinks all6|m=1 (taker choice repriced)",
+      "fleet_mw": 1,
+      "k_eur_mwh_per_mw": 0.0035665928773240844,
+      "net_eur": 78059.37347715274
+    },
+    {
+      "arm": "lock (taker choice repriced)",
+      "fleet_mw": 100,
+      "k_eur_mwh_per_mw": 0.35665928773240846,
+      "net_eur": 73666.05250465947
+    },
+    {
+      "arm": "xlinks all6|m=1 (taker choice repriced)",
+      "fleet_mw": 100,
+      "k_eur_mwh_per_mw": 0.35665928773240846,
+      "net_eur": 77471.02562222045
+    },
+    {
+      "arm": "lock (taker choice repriced)",
+      "fleet_mw": 250,
+      "k_eur_mwh_per_mw": 0.8916482193310211,
+      "net_eur": 72723.24389701933
+    },
+    {
+      "arm": "xlinks all6|m=1 (taker choice repriced)",
+      "fleet_mw": 250,
+      "k_eur_mwh_per_mw": 0.8916482193310211,
+      "net_eur": 76579.58947838364
+    },
+    {
+      "arm": "lock (taker choice repriced)",
+      "fleet_mw": 500,
+      "k_eur_mwh_per_mw": 1.7832964386620422,
+      "net_eur": 71151.8962176191
+    },
+    {
+      "arm": "xlinks all6|m=1 (taker choice repriced)",
+      "fleet_mw": 500,
+      "k_eur_mwh_per_mw": 1.7832964386620422,
+      "net_eur": 75093.86257198897
+    },
+    {
+      "arm": "lock (taker choice repriced)",
+      "fleet_mw": 1000,
+      "k_eur_mwh_per_mw": 3.5665928773240845,
+      "net_eur": 68009.20085881863
+    },
+    {
+      "arm": "xlinks all6|m=1 (taker choice repriced)",
+      "fleet_mw": 1000,
+      "k_eur_mwh_per_mw": 3.5665928773240845,
+      "net_eur": 72122.40875919962
+    },
+    {
+      "arm": "lock (taker choice repriced)",
+      "fleet_mw": 2000,
+      "k_eur_mwh_per_mw": 7.133185754648169,
+      "net_eur": 61723.810141217684
+    },
+    {
+      "arm": "xlinks all6|m=1 (taker choice repriced)",
+      "fleet_mw": 2000,
+      "k_eur_mwh_per_mw": 7.133185754648169,
+      "net_eur": 66179.50113362094
+    }
+  ],
+  "daily_net_ci_xlinks_minus_lock": {
+    "0": {
+      "n_days": 364,
+      "mean_diff": 10.359134088897422,
+      "ci_low": 8.265848353744646,
+      "ci_high": 12.83277450820914,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "1": {
+      "n_days": 364,
+      "mean_diff": 10.368282634057472,
+      "ci_low": 8.272679158321216,
+      "ci_high": 12.833654409604092,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "100": {
+      "n_days": 364,
+      "mean_diff": 10.462321382226081,
+      "ci_low": 8.343618649200264,
+      "ci_high": 12.918967256721054,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "250": {
+      "n_days": 364,
+      "mean_diff": 10.617263981694801,
+      "ci_low": 8.486841441597232,
+      "ci_high": 13.044970277698893,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "500": {
+      "n_days": 364,
+      "mean_diff": 10.588042239766938,
+      "ci_low": 8.241093821893577,
+      "ci_high": 13.284591762309867,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "1000": {
+      "n_days": 364,
+      "mean_diff": 11.410855067121062,
+      "ci_low": 8.993624765159815,
+      "ci_high": 14.289816296095614,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    },
+    "2000": {
+      "n_days": 364,
+      "mean_diff": 13.918790829472858,
+      "ci_low": 11.283721313220997,
+      "ci_high": 16.79914628622989,
+      "block": 7,
+      "n_boot": 400,
+      "alpha": 0.1
+    }
+  },
+  "ci_note": "daily net = cash at impacted prices - fee - ASSUMED wear; 7-day moving-block bootstrap, 400 draws, 90 %, seed 0",
+  "attribution": "Energy-Charts / SMARD - CC BY 4.0"
+}

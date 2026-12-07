@@ -350,6 +350,30 @@ ASSUMED, and they matter more here because the exchange selects on the clearing 
 where an SAB portfolio exists; the lock stays the default. Not real-money performance. Source:
 [`EXCLUSIVE_LINKS_SIM.md`](../packages/simulator/benchmarks/EXCLUSIVE_LINKS_SIM.md).
 
+### 5p. Price-impact stress test of the lock and of Exclusive Links (2026-12-07, v0.19.0)
+
+Paper only. Same harness as 5i-5o. This replaces the price-taker assumption with a linear own-volume impact. The
+1 MW unit stands for one of N identical units bidding as one portfolio, and every tick pays p + k·q with
+k = slope × N. The slope is a **PROXY**: the within-day OLS slope of the DA price on the TSO day-ahead residual-load
+forecast, estimated only on hours before the window (2023-01 → 2025-10): **3.57 €/MWh per GW** (in-window check
+4.00). Exclusive Links families are cleared on each alternative's own impacted prices. Pre-declared: xlinks all6 m = 1
+minus the lock at N = 1,000 MW.
+
+| Fleet N (MW) | Lock net (€) | Xlinks net (€) | Xlinks − lock €/day [90 % CI] | Lock net-loss days | Xlinks no-cycle days |
+|---:|---:|---:|---|---:|---:|
+| 0 (price taker) | 74,295 | 78,065 | +10.36 [+8.27, +12.83] | 9 | 7 |
+| 100 | 73,666 | 77,474 | +10.46 [+8.34, +12.92] | 9 | 7 |
+| 500 | 71,152 | 75,006 | +10.59 [+8.24, +13.28] | 16 | 9 |
+| **1,000** | **68,009** | **72,163** | **+11.41 [+8.99, +14.29]** | 25 | 13 |
+| 2,000 | 61,724 | 66,790 | +13.92 [+11.28, +16.80] | 51 | 32 |
+
+The price-taker assumption is fine up to about 100 MW (under 1 % of net). At 1 GW the lock loses 8.5 % and Exclusive
+Links 7.6 %. The Exclusive Links advantage survives and grows, because impact-aware clearing picks smaller cycles
+(one-EFC candidate 29 → 41 days) and rejects more days. The lock's LP ignores its own impact, so the widening gap is an
+upper bound. An impact-aware lock LP is the fair next baseline. Impact-aware clearing is not uniformly better than
+repricing the taker choice: −88 € at 500 MW, because of path dependence through SoC. Not real-money performance.
+Source: [`PRICE_IMPACT_SIM.md`](../packages/simulator/benchmarks/PRICE_IMPACT_SIM.md).
+
 ## 6. Post-DA re-optimisation — proxy-only
 
 Source: [`packages/forecast/results/INTRADAY_IMBALANCE.md`](../packages/forecast/results/INTRADAY_IMBALANCE.md). Same climatology DA lock as the bidding study (60,379 EUR). **PROXY_ID_EQ_DA** and **PROXY_REBAP_EQ_DA** (Energy-Charts has no public ID series; official reBAP was not fetchable). These figures are **not** a measured ID-index or official reBAP backtest.

@@ -139,3 +139,30 @@ def test_exclusive_links_lock_only_matches_lock_and_more_candidates_never_pick_w
         SimConfig(policy="exclusive_links", xlinks_candidates=("early", "late"))
     with pytest.raises(ValueError):
         SimConfig(policy="exclusive_links", xlinks_candidates=("lock", "sideways"))
+
+
+def test_price_impact_settlement_identity_and_xlinks_impact_clearing():
+    """v0.19.0: own-volume impact. cost_aware dispatch is unchanged by k, and its net falls by exactly
+    k * sum(q^2); k = 0 reproduces the default run; exclusive_links clears on impacted prices."""
+    import numpy as np
+
+    scen = _scenario(days=10)
+    base = dict(forecast="precomputed", precomputed_fans=_fans(scen), info_set="published")
+    r0 = run_simulation(scen, SimConfig(**base))
+    r00 = run_simulation(scen, SimConfig(**base, price_impact_eur_mwh_per_mw=0.0))
+    assert r00["pnl"]["ml_net_eur"] == pytest.approx(r0["pnl"]["ml_net_eur"], abs=1e-9)
+    k = 3.0
+    rk = run_simulation(scen, SimConfig(**base, price_impact_eur_mwh_per_mw=k))
+    a0, ak = r0["actions"], rk["actions"]
+    np.testing.assert_allclose(ak["grid_in_mwh"], a0["grid_in_mwh"])
+    q = (a0["grid_in_mwh"] - a0["grid_out_mwh"]).to_numpy()
+    assert r0["pnl"]["ml_net_eur"] - rk["pnl"]["ml_net_eur"] == pytest.approx(k * float((q * q).sum()), rel=1e-9)
+    assert rk["price_impact_eur_mwh_per_mw"] == k
+    x0 = run_simulation(scen, SimConfig(**base, policy="exclusive_links"))
+    xk = run_simulation(scen, SimConfig(**base, policy="exclusive_links", price_impact_eur_mwh_per_mw=50.0))
+    acc0 = sum(1 for e in x0["exclusive_links"]["log"] if e.get("outcome") == "accepted")
+    acck = sum(1 for e in xk["exclusive_links"]["log"] if e.get("outcome") == "accepted")
+    assert acck <= acc0
+    assert xk["pnl"]["ml_net_eur"] <= x0["pnl"]["ml_net_eur"] + 1e-9
+    with pytest.raises(ValueError):
+        SimConfig(price_impact_eur_mwh_per_mw=-0.1)

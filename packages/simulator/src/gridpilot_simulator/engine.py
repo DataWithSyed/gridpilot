@@ -130,6 +130,11 @@ class SimConfig:
     # Exclusive Links family (exclusive BUY parents, single-period SELL children); the exchange accepts at
     # most one parent, the valid one with the largest surplus. Uses spread_margin_mult / spread_sell_floor.
     xlinks_candidates: tuple = DEFAULT_CANDIDATES
+    # v0.19.0: own-volume price impact (EUR/MWh per MW of the simulated unit's net DA position). 0 = price
+    # taker (all published results). k = slope x fleet MW models a fleet of identical units bidding as one
+    # portfolio: every settled tick pays p + k q (q = net bought MW), and policy="exclusive_links" clears each
+    # alternative at its own impacted prices (EUPHEMIA evaluates blocks against the curve that contains them).
+    price_impact_eur_mwh_per_mw: float = 0.0
     # Warranty EFC budget (v0.10.0). "none" keeps the original behaviour.
     efc_budget: str = "none"  # none | flat | bank | shadow
     efc_lambda_max: float = 5.0  # shadow mode: max extra wear addend, €/MWh (v0.9.0 out-of-sample pick)
@@ -170,6 +175,8 @@ class SimConfig:
             raise ValueError("anchored_shade must be >= 0")
         if self.spread_margin_mult < 0:
             raise ValueError("spread_margin_mult must be >= 0")
+        if not (float(self.price_impact_eur_mwh_per_mw) >= 0):
+            raise ValueError("price_impact_eur_mwh_per_mw must be >= 0")
         if not self.xlinks_candidates or "lock" not in self.xlinks_candidates:
             raise ValueError("xlinks_candidates must include 'lock'")
         candidate_price_paths(pd.DataFrame({"p10": [0.0], "p50": [0.0], "p90": [0.0]}), self.xlinks_candidates)
@@ -439,7 +446,7 @@ class Simulator:
                     entry["outcome"] = "lock_fallback_price_gap"
                 else:
                     # Same publication-tick logic as spread_blocks: the exchange uses these prices.
-                    res = clear_exclusive_links(fam, day_px)
+                    res = clear_exclusive_links(fam, day_px, impact_eur_mwh_per_mw=cfg.price_impact_eur_mwh_per_mw)
                     plan_ml.update(apply_exclusive_outcome(fam, res))
                     entry.update({"outcome": "accepted" if res["chosen"] else "none", "chosen": res["chosen"],
                                   "accepted_surplus": round(res["accepted_surplus"], 3),
@@ -514,7 +521,8 @@ class Simulator:
                 # Running net equity for the kill switch (fee+slip+deg on this tick).
                 add = cfg.costs.fee_eur_per_mwh + cfg.costs.degradation_eur_per_mwh
                 slip = cfg.costs.slippage_eur_per_mwh
-                step = -gin_m * (float(raw_px) + slip) + gout_m * (float(raw_px) - slip) - (gin_m + gout_m) * add
+                px_eff = float(raw_px) + cfg.price_impact_eur_mwh_per_mw * (gin_m - gout_m)
+                step = -gin_m * (px_eff + slip) + gout_m * (px_eff - slip) - (gin_m + gout_m) * add
                 # stash on risk via a private running cash
                 risk._cash = getattr(risk, "_cash", 0.0) + step
                 risk.update_equity(float(risk._cash))
@@ -558,10 +566,18 @@ class Simulator:
         if len(actions):
             actions = actions.reset_index(drop=True)
 
+        k_imp = float(cfg.price_impact_eur_mwh_per_mw)
+        if len(actions):
+            # v0.19.0: price each strategy actually pays/receives (= price when k_imp = 0).
+            for pre, gi, go in (("", "grid_in_mwh", "grid_out_mwh"), ("th_", "th_grid_in_mwh", "th_grid_out_mwh"),
+                                ("pf_", "pf_grid_in_mwh", "pf_grid_out_mwh")):
+                actions[f"{pre}price_eff"] = actions["price"] + k_imp * (actions[gi] - actions[go])
+
         def _pnl(gin_col, gout_col):
+            pcol = {"grid_in_mwh": "price_eff", "th_grid_in_mwh": "th_price_eff", "pf_grid_in_mwh": "pf_price_eff"}[gin_col]
             acts = pd.DataFrame({
                 "ts": actions["ts"],
-                "price": actions["price"].fillna(0.0),
+                "price": actions[pcol].fillna(0.0),
                 "grid_in_mwh": actions[gin_col],
                 "grid_out_mwh": actions[gout_col],
             })
@@ -606,6 +622,7 @@ class Simulator:
                 "margin_mult": cfg.spread_margin_mult, "sell_floor": cfg.spread_sell_floor,
                 "assumptions": "price taker; no paradoxically rejected blocks; hourly blocks vs hourly-mean DA; MAR = 1",
                 "log": spread_log},
+            "price_impact_eur_mwh_per_mw": k_imp,
             "exclusive_links": None if policy != "exclusive_links" else {
                 "margin_mult": cfg.spread_margin_mult, "sell_floor": cfg.spread_sell_floor,
                 "candidates": list(cfg.xlinks_candidates),

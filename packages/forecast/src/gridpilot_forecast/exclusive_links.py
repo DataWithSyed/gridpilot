@@ -180,20 +180,49 @@ def build_exclusive_links(
                                                  "sell_floor": sell_floor})
 
 
-def clear_exclusive_links(family: ExclusiveLinksFamily, prices: pd.Series) -> dict:
-    """Price-taking acceptance (EUPHEMIA 5.4.1 + 5.4.2, MAR = 1).
+def impacted_prices(alt: LinkAlternative, prices: pd.Series, impact_eur_mwh_per_mw: float = 0.0) -> pd.Series:
+    """Clearing prices alternative ``alt`` would see with its own volume in the curve (v0.19.0).
+
+    Linear own-volume impact: p'_h = p_h + k q_h with q_h = +parent volume on charge hours and
+    -child volume on discharge hours (a buy lifts, a sell depresses the price). k = 0 returns the
+    prices unchanged (price taker). Parent and child hours are disjoint by construction (net plan),
+    so one series per alternative is exact for this linear model. A dropped child takes its volume
+    out of the curve; its own surplus is judged at its impacted price, which is the price it would
+    clear at if accepted.
+    """
+    if impact_eur_mwh_per_mw < 0:
+        raise ValueError("impact_eur_mwh_per_mw must be >= 0")
+    p = prices.astype(float).copy()
+    if impact_eur_mwh_per_mw == 0:
+        return p
+    for t, v in alt.parent.volumes.items():
+        p.loc[t] = p.loc[t] + impact_eur_mwh_per_mw * v
+    for c in alt.children:
+        for t, v in c.volumes.items():
+            p.loc[t] = p.loc[t] - impact_eur_mwh_per_mw * v
+    return p
+
+
+def clear_exclusive_links(family: ExclusiveLinksFamily, prices: pd.Series, *,
+                          impact_eur_mwh_per_mw: float = 0.0) -> dict:
+    """Acceptance (EUPHEMIA 5.4.1 + 5.4.2, MAR = 1); price taker by default.
 
     For each exclusive parent k: the in-the-money children are accepted (each adds surplus >= 0;
     out-of-the-money leaf children cannot be), and k is valid iff parent surplus + accepted
     children's surplus >= 0. At most one parent is accepted: the valid one with the largest
     surplus (ties keep the earlier candidate, i.e. the lock first). No PRB modelled (ASSUMED).
+
+    v0.19.0: with ``impact_eur_mwh_per_mw`` = k > 0 every alternative is valued at its *own*
+    impacted prices (``impacted_prices``), so a large cycle pays for the spread it compresses
+    and the choice can move to a smaller or different cycle.
     """
     per_alt, best = {}, (None, 0.0, [])
     for a in family.alternatives:
-        sp = a.parent.surplus(prices)
-        acc = [c for c in a.children if c.surplus(prices) >= -_EPS]
-        val = sp + sum(c.surplus(prices) for c in acc)
-        all_children = sp + sum(c.surplus(prices) for c in a.children)
+        pa = impacted_prices(a, prices, impact_eur_mwh_per_mw)
+        sp = a.parent.surplus(pa)
+        acc = [c for c in a.children if c.surplus(pa) >= -_EPS]
+        val = sp + sum(c.surplus(pa) for c in acc)
+        all_children = sp + sum(c.surplus(pa) for c in a.children)
         per_alt[a.name] = {"parent_surplus": sp, "value": val, "value_all_children": all_children,
                            "n_children": len(a.children), "n_children_in_money": len(acc),
                            "valid": bool(val >= -_EPS)}

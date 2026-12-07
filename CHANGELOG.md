@@ -2,7 +2,25 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.18.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.19.0**. **Paper trading only** throughout.
+
+## 0.19.0 — 2026-12-07
+
+### Added
+
+- `gridpilot_forecast.price_impact`: `residual_load_forecast`, `within_day_slope` (day-demeaned OLS of the price on a regressor, with R²), `per_unit_impact` (k = slope × fleet MW) and `impact_cost` (k·Σq², the exact cash lost to own impact for a fixed dispatch). Only a PROXY slope is used; the caveats are in the docstring.
+- `gridpilot_forecast.exclusive_links.impacted_prices`. `clear_exclusive_links(..., impact_eur_mwh_per_mw=k)` values each alternative at its own impacted prices (buys lift, sells depress), so the choice can move to a smaller cycle or to none. k = 0 is the unchanged price taker.
+- Simulator: `SimConfig(price_impact_eur_mwh_per_mw=k)` (default 0, so all published results are unchanged). Every settled tick of the agent, the threshold baseline and the PF oracle pays p + k·q. The new action columns `price_eff`, `th_price_eff` and `pf_price_eff` are used for P&L, and the kill-switch equity uses the impacted price. CLI `--price-impact`.
+- `packages/simulator/scripts/run_price_impact_sim.py` (with `--plot-only`) → `PRICE_IMPACT_SIM.md` inputs `price_impact_sim.json`, `price_impact_sim_daily_net.csv`, `price_impact_sim.png`. Docs: RESULTS 5p, SIMULATOR, README row and roadmap.
+- 5 tests: `packages/forecast/tests/test_price_impact.py` (4: slope recovery under day-level shifts, cash identity, impacted-price signs and k = 0, value drop = k·Σq² with a choice flip and full rejection) and 1 in `packages/simulator/tests/test_sim_fan_calibration.py` (k = 0 reproduces the default, the cost_aware dispatch is unchanged and its net falls by exactly k·Σq², Exclusive Links with impact accepts no more days, config validation).
+
+### Results (paper only, 2025-11-01 → 2026-10-30, same harness as 0.18.0)
+
+- The slope proxy is 3.57 €/MWh per GW, estimated on 24,840 pre-window hours (in-window check 4.00).
+- Price taker reproduced: lock 74,295 €, xlinks 78,065 €. At 100 MW the lock gives 73,666 € and xlinks 77,474 €. At the **pre-declared 1,000 MW the lock gives 68,009 € (−8.5 %) and xlinks 72,163 € (−7.6 %), xlinks − lock +11.41 [+8.99, +14.29] €/day**. At 2,000 MW the figures are 61,724 € / 66,790 € and +13.92 [+11.28, +16.80] €/day.
+- Under impact, xlinks picks the one-EFC candidate more often (29 → 41 → 58 days), runs fewer cycles (455.7 → 393.8 EFC) and rejects more days (7 → 13 → 32).
+- The widening gap is an upper bound, because the lock LP ignores its own impact. Impact-aware clearing is −88 € against repricing the taker choice at 500 MW, because of SoC path dependence.
+- Defaults unchanged (price taker).
 
 ## 0.18.0 — 2026-12-06
 
