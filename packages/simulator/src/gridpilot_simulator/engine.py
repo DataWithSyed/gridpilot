@@ -135,6 +135,9 @@ class SimConfig:
     # portfolio: every settled tick pays p + k q (q = net bought MW), and policy="exclusive_links" clears each
     # alternative at its own impacted prices (EUPHEMIA evaluates blocks against the curve that contains them).
     price_impact_eur_mwh_per_mw: float = 0.0
+    # v0.20.0: plan the lock (and every Exclusive Links candidate) with the same k in the cost-aware LP, i.e.
+    # maximise sum p q - k q^2 instead of the price-taker sum p q. False = price-taker planning (v0.19.0).
+    impact_aware_planning: bool = False
     # Warranty EFC budget (v0.10.0). "none" keeps the original behaviour.
     efc_budget: str = "none"  # none | flat | bank | shadow
     efc_lambda_max: float = 5.0  # shadow mode: max extra wear addend, €/MWh (v0.9.0 out-of-sample pick)
@@ -337,8 +340,10 @@ class Simulator:
                                            "extra_wear_eur_per_mwh": extra, "bank_units": budget.bank_before_today(),
                                            "used_units_to_date": budget.used_efc})
                         scheduled_days.append(str(delivery.date()))
+                    imp = ({"impact_eur_mwh_per_mw": float(cfg.price_impact_eur_mwh_per_mw)}
+                           if cfg.impact_aware_planning else {})
                     plan_da = solve_day_lp_with_costs(
-                        fan["p50"], batt, start_ml, lp_costs, dt_h=1.0, note="sim_cost_aware", **caps
+                        fan["p50"], batt, start_ml, lp_costs, dt_h=1.0, note="sim_cost_aware", **caps, **imp
                     )
                     # Keep the locked rest of today (hours >= now); before v0.10.0 the whole plan was
                     # replaced at 12:00, so the afternoon and evening of every delivery day were never traded.
@@ -382,7 +387,7 @@ class Simulator:
                                 continue
                             extra = {"max_throughput_mwh": 2.0 * batt.energy_mwh} if cname == "one_cycle" else caps
                             cand_plans[cname] = solve_day_lp_with_costs(
-                                path, batt, start_ml, lp_costs, dt_h=1.0, note=f"sim_xlinks_{cname}", **extra)
+                                path, batt, start_ml, lp_costs, dt_h=1.0, note=f"sim_xlinks_{cname}", **extra, **imp)
                         pending_family = build_exclusive_links(
                             cand_plans, hours, cfg.costs, margin_mult=cfg.spread_margin_mult,
                             sell_floor=cfg.spread_sell_floor, delivery_day=dkey)
@@ -623,6 +628,7 @@ class Simulator:
                 "assumptions": "price taker; no paradoxically rejected blocks; hourly blocks vs hourly-mean DA; MAR = 1",
                 "log": spread_log},
             "price_impact_eur_mwh_per_mw": k_imp,
+            "impact_aware_planning": bool(cfg.impact_aware_planning),
             "exclusive_links": None if policy != "exclusive_links" else {
                 "margin_mult": cfg.spread_margin_mult, "sell_floor": cfg.spread_sell_floor,
                 "candidates": list(cfg.xlinks_candidates),

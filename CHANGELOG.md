@@ -2,7 +2,20 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.19.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.20.0**. **Paper trading only** throughout.
+
+## 0.20.0 — 2026-12-17
+
+### Added
+
+- `solve_day_lp_with_costs(..., impact_eur_mwh_per_mw=k, impact_segments=8)`: plans against the unit's own linear price impact (maximise sum p q - k q^2) with an exact piecewise-linear envelope of the quadratic (segment costs from `impact_segment_costs`). k = 0 leaves the LP unchanged.
+- Simulator `SimConfig(impact_aware_planning=True)` and CLI `--impact-aware-planning`: the lock and every Exclusive Links candidate are planned with the same k as the settlement. Default False keeps all published results.
+- `packages/simulator/scripts/run_impact_aware_sim.py` (with `--plot-only`) -> `IMPACT_AWARE_SIM.md`, `impact_aware_sim.json`, `impact_aware_sim_daily_net.csv`, `impact_aware_sim.png`. Docs: RESULTS 5q, README row and roadmap.
+- 4 tests in `packages/forecast/tests/test_impact_aware_lp.py` (k = 0 identity, segment costs integrate to k q^2, impact-aware plan lowers peak power and beats the taker plan at impacted prices, negative k rejected).
+
+### Results (paper only, same harness as 0.19.0)
+
+- Price taker reproduced (74,295 / 78,065 EUR). **Pre-declared 1 GW: lock aware - taker +1.32 [-0.03, +2.54] EUR/day (not significant); xlinks aware - lock aware +9.21 [+7.06, +11.32] EUR/day** (v0.19.0 straw-man comparison: +11.41). At 2 GW: +6.65 [+4.73, +8.38] and +7.80 [+5.99, +9.20] (v0.19.0: +13.92). The Exclusive Links edge shrinks with fleet size against a fair baseline. Impact-aware candidates do not help Exclusive Links (n.s.).
 
 ## 0.19.0 — 2026-12-07
 

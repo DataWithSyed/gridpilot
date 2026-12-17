@@ -1,0 +1,335 @@
+{
+  "paper_trading_only": true,
+  "no_real_orders": true,
+  "window": [
+    "2025-11-01",
+    "2026-10-30 23:00"
+  ],
+  "warmup_days": 100,
+  "gate_closure": "12:00 Europe/Berlin D-1",
+  "info_set": "published",
+  "forecast": "precomputed ML lag1-res fans (v0.13.0 dump)",
+  "costs": {
+    "fee_eur_per_mwh": 0.015,
+    "wear_eur_per_mwh_ASSUMED": 5.0
+  },
+  "slope_proxy": {
+    "slope_eur_mwh_per_mw": 0.0035665928773240844,
+    "slope_eur_mwh_per_gw": 3.5665928773240845,
+    "hours": 24840,
+    "days": 1035,
+    "within_r2": 0.6934760784435074,
+    "sample": "2023-01-01 -> 2025-10-31 (before the sim window)",
+    "regressor": "TSO DA residual-load forecast = load_fc - solar_fc - wind_on_fc - wind_off_fc",
+    "in_window_check_eur_mwh_per_gw": 4.003459849139514
+  },
+  "pre_declared": {
+    "fleet_mw": 1000,
+    "a": "lock|aware minus lock|taker",
+    "b": "xlinks|aware minus lock|aware"
+  },
+  "impact_segments": 8,
+  "planning": "aware = cost-aware LP maximises sum p q - k q^2 (PWL, 8 segments) on the P50 path and on every xlinks candidate path; taker = v0.19.0 planning (price taker); settlement identical (every tick at p + k q; xlinks cleared on impacted prices)",
+  "v019_reference_net_eur": {
+    "lock|taker": {
+      "0": 74295.0,
+      "1000": 68009.0,
+      "2000": 61724.0
+    },
+    "xlinks|taker": {
+      "0": 78065.0,
+      "1000": 72163.0,
+      "2000": 66790.0
+    }
+  },
+  "arms": [
+    {
+      "arm": "lock|taker",
+      "fleet_mw": 0,
+      "k_eur_mwh_per_mw": 0.0,
+      "net_eur": 74294.59157641957,
+      "throughput_mwh": 1917.0097853185594,
+      "efc": 479.25244632963984,
+      "own_impact_cost_eur": 0.0,
+      "mean_abs_position_mw_when_active": 0.8912179383163921,
+      "active_hours": 2151,
+      "net_loss_days": 9
+    },
+    {
+      "arm": "xlinks|taker",
+      "fleet_mw": 0,
+      "k_eur_mwh_per_mw": 0.0,
+      "net_eur": 78065.31638477831,
+      "throughput_mwh": 1822.990450138504,
+      "efc": 455.747612534626,
+      "own_impact_cost_eur": 0.0,
+      "mean_abs_position_mw_when_active": 0.8747554943083032,
+      "active_hours": 2084,
+      "net_loss_days": 0
+    },
+    {
+      "arm": "lock|taker",
+      "fleet_mw": 250,
+      "k_eur_mwh_per_mw": 0.8916482193310211,
+      "net_eur": 72723.24389701933,
+      "throughput_mwh": 1917.0097853185594,
+      "efc": 479.25244632963984,
+      "own_impact_cost_eur": 1571.3476794002354,
+      "mean_abs_position_mw_when_active": 0.8912179383163921,
+      "active_hours": 2151,
+      "net_loss_days": 9
+    },
+    {
+      "arm": "lock|aware",
+      "fleet_mw": 250,
+      "k_eur_mwh_per_mw": 0.8916482193310211,
+      "net_eur": 72722.49763174338,
+      "throughput_mwh": 1851.5276852493073,
+      "efc": 462.8819213123268,
+      "own_impact_cost_eur": 1431.2074574359024,
+      "mean_abs_position_mw_when_active": 0.7666781305380156,
+      "active_hours": 2415,
+      "net_loss_days": 10
+    },
+    {
+      "arm": "xlinks|taker",
+      "fleet_mw": 250,
+      "k_eur_mwh_per_mw": 0.8916482193310211,
+      "net_eur": 76587.92798635628,
+      "throughput_mwh": 1805.3409626038779,
+      "efc": 451.33524065096947,
+      "own_impact_cost_eur": 1470.614173650949,
+      "mean_abs_position_mw_when_active": 0.8738339606020707,
+      "active_hours": 2066,
+      "net_loss_days": 0
+    },
+    {
+      "arm": "xlinks|aware",
+      "fleet_mw": 250,
+      "k_eur_mwh_per_mw": 0.8916482193310211,
+      "net_eur": 76467.01963745248,
+      "throughput_mwh": 1780.408073060942,
+      "efc": 445.1020182652355,
+      "own_impact_cost_eur": 1377.5838149706062,
+      "mean_abs_position_mw_when_active": 0.7670866320814053,
+      "active_hours": 2321,
+      "net_loss_days": 0
+    },
+    {
+      "arm": "lock|taker",
+      "fleet_mw": 1000,
+      "k_eur_mwh_per_mw": 3.5665928773240845,
+      "net_eur": 68009.20085881864,
+      "throughput_mwh": 1917.0097853185594,
+      "efc": 479.25244632963984,
+      "own_impact_cost_eur": 6285.390717600942,
+      "mean_abs_position_mw_when_active": 0.8912179383163921,
+      "active_hours": 2151,
+      "net_loss_days": 25
+    },
+    {
+      "arm": "lock|aware",
+      "fleet_mw": 1000,
+      "k_eur_mwh_per_mw": 3.5665928773240845,
+      "net_eur": 68488.7947058814,
+      "throughput_mwh": 1731.363202908587,
+      "efc": 432.84080072714676,
+      "own_impact_cost_eur": 4657.5046369683605,
+      "mean_abs_position_mw_when_active": 0.6017946482129257,
+      "active_hours": 2877,
+      "net_loss_days": 17
+    },
+    {
+      "arm": "xlinks|taker",
+      "fleet_mw": 1000,
+      "k_eur_mwh_per_mw": 3.5665928773240845,
+      "net_eur": 72162.75210325072,
+      "throughput_mwh": 1726.279231301939,
+      "efc": 431.56980782548476,
+      "own_impact_cost_eur": 5614.070335165047,
+      "mean_abs_position_mw_when_active": 0.8683497139345769,
+      "active_hours": 1988,
+      "net_loss_days": 0
+    },
+    {
+      "arm": "xlinks|aware",
+      "fleet_mw": 1000,
+      "k_eur_mwh_per_mw": 3.5665928773240845,
+      "net_eur": 71841.00897884475,
+      "throughput_mwh": 1648.7871026662046,
+      "efc": 412.19677566655116,
+      "own_impact_cost_eur": 4493.76560560557,
+      "mean_abs_position_mw_when_active": 0.6068410388907637,
+      "active_hours": 2717,
+      "net_loss_days": 0
+    },
+    {
+      "arm": "lock|taker",
+      "fleet_mw": 2000,
+      "k_eur_mwh_per_mw": 7.133185754648169,
+      "net_eur": 61723.810141217735,
+      "throughput_mwh": 1917.0097853185594,
+      "efc": 479.25244632963984,
+      "own_impact_cost_eur": 12570.781435201883,
+      "mean_abs_position_mw_when_active": 0.8912179383163921,
+      "active_hours": 2151,
+      "net_loss_days": 51
+    },
+    {
+      "arm": "lock|aware",
+      "fleet_mw": 2000,
+      "k_eur_mwh_per_mw": 7.133185754648169,
+      "net_eur": 64142.77222439422,
+      "throughput_mwh": 1628.8100207756233,
+      "efc": 407.20250519390584,
+      "own_impact_cost_eur": 7563.40131739935,
+      "mean_abs_position_mw_when_active": 0.4883988068292724,
+      "active_hours": 3335,
+      "net_loss_days": 27
+    },
+    {
+      "arm": "xlinks|taker",
+      "fleet_mw": 2000,
+      "k_eur_mwh_per_mw": 7.133185754648169,
+      "net_eur": 66790.25000314592,
+      "throughput_mwh": 1575.3494390581716,
+      "efc": 393.8373597645429,
+      "own_impact_cost_eur": 10203.877436379242,
+      "mean_abs_position_mw_when_active": 0.8557031173591373,
+      "active_hours": 1841,
+      "net_loss_days": 0
+    },
+    {
+      "arm": "xlinks|aware",
+      "fleet_mw": 2000,
+      "k_eur_mwh_per_mw": 7.133185754648169,
+      "net_eur": 66982.99064075711,
+      "throughput_mwh": 1537.17528566482,
+      "efc": 384.293821416205,
+      "own_impact_cost_eur": 7238.563088789895,
+      "mean_abs_position_mw_when_active": 0.49618311351349903,
+      "active_hours": 3098,
+      "net_loss_days": 0
+    }
+  ],
+  "daily_net_ci": {
+    "0": {
+      "a_lock_aware_minus_lock_taker": {
+        "n_days": 364,
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "block": 7,
+        "n_boot": 400,
+        "alpha": 0.1
+      },
+      "b_xlinks_aware_minus_lock_aware": {
+        "n_days": 364,
+        "mean_diff": 10.35913408889742,
+        "ci_low": 8.265848353744646,
+        "ci_high": 12.832774508209138,
+        "block": 7,
+        "n_boot": 400,
+        "alpha": 0.1
+      },
+      "xlinks_aware_minus_xlinks_taker": {
+        "n_days": 364,
+        "mean_diff": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "block": 7,
+        "n_boot": 400,
+        "alpha": 0.1
+      }
+    },
+    "250": {
+      "a_lock_aware_minus_lock_taker": {
+        "n_days": 364,
+        "mean_diff": -0.002050179329576795,
+        "ci_low": -0.6785953309049134,
+        "ci_high": 0.5003255103369211,
+        "block": 7,
+        "n_boot": 400,
+        "alpha": 0.1
+      },
+      "b_xlinks_aware_minus_lock_aware": {
+        "n_days": 364,
+        "mean_diff": 10.287148367332712,
+        "ci_low": 8.109607756620028,
+        "ci_high": 12.782738916600602,
+        "block": 7,
+        "n_boot": 400,
+        "alpha": 0.1
+      },
+      "xlinks_aware_minus_xlinks_taker": {
+        "n_days": 364,
+        "mean_diff": -0.33216579369166654,
+        "ci_low": -1.2591711928707112,
+        "ci_high": 0.4399418460078092,
+        "block": 7,
+        "n_boot": 400,
+        "alpha": 0.1
+      }
+    },
+    "1000": {
+      "a_lock_aware_minus_lock_taker": {
+        "n_days": 364,
+        "mean_diff": 1.3175655139083504,
+        "ci_low": -0.02679690686450618,
+        "ci_high": 2.5406008027273956,
+        "block": 7,
+        "n_boot": 400,
+        "alpha": 0.1
+      },
+      "b_xlinks_aware_minus_lock_aware": {
+        "n_days": 364,
+        "mean_diff": 9.209379870778413,
+        "ci_low": 7.060958266951158,
+        "ci_high": 11.317422252896035,
+        "block": 7,
+        "n_boot": 400,
+        "alpha": 0.1
+      },
+      "xlinks_aware_minus_xlinks_taker": {
+        "n_days": 364,
+        "mean_diff": -0.8839096824342961,
+        "ci_low": -2.0894987390017676,
+        "ci_high": 0.05531375210389356,
+        "block": 7,
+        "n_boot": 400,
+        "alpha": 0.1
+      }
+    },
+    "2000": {
+      "a_lock_aware_minus_lock_taker": {
+        "n_days": 364,
+        "mean_diff": 6.645500228506864,
+        "ci_low": 4.7312926659836645,
+        "ci_high": 8.382786102572071,
+        "block": 7,
+        "n_boot": 400,
+        "alpha": 0.1
+      },
+      "b_xlinks_aware_minus_lock_aware": {
+        "n_days": 364,
+        "mean_diff": 7.802797847150812,
+        "ci_low": 5.987700461175772,
+        "ci_high": 9.202369505994717,
+        "block": 7,
+        "n_boot": 400,
+        "alpha": 0.1
+      },
+      "xlinks_aware_minus_xlinks_taker": {
+        "n_days": 364,
+        "mean_diff": 0.5295072461848169,
+        "ci_low": -0.8496320821338174,
+        "ci_high": 1.6636111328646601,
+        "block": 7,
+        "n_boot": 400,
+        "alpha": 0.1
+      }
+    }
+  },
+  "ci_note": "daily net = cash at impacted prices - fee - ASSUMED wear; 7-day moving-block bootstrap, 400 draws, 90 %, seed 0",
+  "attribution": "Energy-Charts / SMARD - CC BY 4.0"
+}

@@ -58,6 +58,8 @@ def solve_day_lp_with_costs(
     terminal_value_eur_mwh: float = 0.0,
     max_throughput_mwh: float | None = None,
     max_discharge_mwh: float | None = None,
+    impact_eur_mwh_per_mw: float = 0.0,
+    impact_segments: int = 8,
 ) -> dict[pd.Timestamp, Decision]:
     """Daily LP with buy/sell worsened by fee + slippage + degradation.
 
@@ -78,11 +80,21 @@ def solve_day_lp_with_costs(
     ``max_discharge_mwh`` (added v0.10.0) caps ``sum_t grid_out_t`` instead: the
     form of a warranty written as discharged energy against nameplate capacity.
     ``None`` (default) leaves the LP unchanged.
+    ``impact_eur_mwh_per_mw`` (added v0.20.0, paper only) plans against the unit's own linear price
+    impact k (EUR/MWh per MW, see ``price_impact``): the cash of hour t falls by k q_t^2 dt. The convex
+    quadratic is added as an exact piecewise-linear upper envelope with ``impact_segments`` equal
+    segments per direction and hour (exact at the breakpoints, over-states the cost between them by at
+    most k w^2 / 4 per hour for segment width w). Charging and discharging are penalised separately,
+    which equals k q^2 whenever the LP does not charge and discharge in the same hour. 0 (default)
+    leaves the LP unchanged.
     """
     prices = prices.astype(float)
     T = len(prices)
     if T == 0:
         return {}
+    k_imp = float(impact_eur_mwh_per_mw)
+    if k_imp < 0 or int(impact_segments) < 1:
+        raise ValueError("impact_eur_mwh_per_mw must be >= 0 and impact_segments >= 1")
     n = 2 * T
     c_price = prices.to_numpy()
     add = cycle_addend_eur_per_mwh(costs) + float(throughput_penalty)
@@ -118,13 +130,16 @@ def solve_day_lp_with_costs(
         row[T:] = 1.0
         A_ub.append(row)
         b_ub.append(max(0.0, float(max_discharge_mwh)))
-    res = linprog(c_obj, A_ub=np.asarray(A_ub), b_ub=np.asarray(b_ub), bounds=bounds, method="highs")
+    if k_imp > 0:
+        res, x = _solve_with_impact(c_obj, np.asarray(A_ub), np.asarray(b_ub), emax, k_imp, int(impact_segments), dt_h)
+    else:
+        res = linprog(c_obj, A_ub=np.asarray(A_ub), b_ub=np.asarray(b_ub), bounds=bounds, method="highs")
+        x = res.x if res.success else None
     plan: dict[pd.Timestamp, Decision] = {}
     if not res.success:
         for ts in prices.index:
             plan[ts] = Decision(note=f"lp_fail:{res.message}")
         return plan
-    x = res.x
     scale = 1.0 / dt_h if dt_h > 0 else 0.0
     for i, ts in enumerate(prices.index):
         plan[ts] = Decision(
@@ -135,6 +150,25 @@ def solve_day_lp_with_costs(
     return plan
 
 
+
+
+def impact_segment_costs(emax_mwh: float, k: float, segments: int, dt_h: float = 1.0) -> tuple[float, np.ndarray]:
+    """Segment width (MWh) and marginal impact cost per MWh of each segment for k q^2 dt, q = x / dt."""
+    w = float(emax_mwh) / int(segments)
+    s = np.arange(int(segments))
+    return w, float(k) * (2 * s + 1) * w / float(dt_h)
+
+
+def _solve_with_impact(c_obj, A_ub, b_ub, emax, k, segments, dt_h):
+    """Expand every grid_in / grid_out variable into ``segments`` pieces with rising impact cost."""
+    n = len(c_obj)
+    w, seg_cost = impact_segment_costs(emax, k, segments, dt_h)
+    owner = np.repeat(np.arange(n), segments)  # expanded var -> original var
+    c_exp = np.asarray(c_obj, float)[owner] + np.tile(seg_cost, n)
+    A_exp = A_ub[:, owner] if len(A_ub) else A_ub
+    res = linprog(c_exp, A_ub=A_exp, b_ub=b_ub, bounds=[(0.0, w)] * (n * segments), method="highs")
+    x = np.bincount(owner, weights=res.x, minlength=n) if res.success else None
+    return res, x
 
 
 def day_lp_objective(

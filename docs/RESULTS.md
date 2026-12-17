@@ -438,3 +438,17 @@ Source: [`docs/SIMULATOR.md`](SIMULATOR.md). Synthetic `normal` scenario, seed 0
 | `packages/forecast/results/CVAR_FRONTIER.md` | CVaR frontier |
 | `results/live/LIVE_PILOT.md` | Near-live paper pilot |
 | `packages/backtest/figures/` | Equity and coverage plots |
+
+### 5q. Impact-aware planning: a fair lock baseline under own price impact (2026-12-17, v0.20.0)
+
+Paper only. Same harness and PROXY slope (3.57 EUR/MWh per GW) as 5p. The cost-aware LP now plans sum p q - k q^2 (8-segment piecewise-linear envelope) for the lock and every Exclusive Links candidate. Settlement is unchanged.
+
+| Fleet MW | Lock taker / aware (EUR) | Xlinks taker / aware (EUR) | Lock aware - taker (EUR/day) | Xlinks aware - lock aware (EUR/day) |
+|---|---|---|---|---|
+| 250 | 72,723 / 72,722 | 76,588 / 76,467 | -0.00 [-0.68, +0.50] | +10.29 [+8.11, +12.78] |
+| 1,000 (pre-declared) | 68,009 / 68,489 | 72,163 / 71,841 | +1.32 [-0.03, +2.54] | +9.21 [+7.06, +11.32] |
+| 2,000 | 61,724 / 64,143 | 66,790 / 66,983 | +6.65 [+4.73, +8.38] | +7.80 [+5.99, +9.20] |
+
+The impact-aware lock spreads the same cycle over more hours (mean active |q| 0.89 -> 0.60 MW at 1 GW). The gain is not significant at 1 GW but clear at 2 GW. Against this fair baseline the Exclusive Links edge shrinks with fleet size, instead of growing as in 5p. Impact-aware candidates do not improve Exclusive Links (-0.88 / +0.53 EUR/day, n.s.).
+
+Source: [`IMPACT_AWARE_SIM.md`](../packages/simulator/benchmarks/IMPACT_AWARE_SIM.md).
