@@ -2,7 +2,20 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.20.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.21.0**. **Paper trading only** throughout.
+
+## 0.21.0 — 2026-12-18
+
+### Added
+
+- `bucket_edges`, `assign_bucket`, `bucket_slopes`, `hourly_impact_series` in `gridpilot_forecast.price_impact`: own price-impact PROXY slope estimated per quintile of the TSO day-ahead residual-load forecast (pre-window edges), giving a per-hour k_t.
+- Per-hour k accepted by `solve_day_lp_with_costs(impact_eur_mwh_per_mw=...)` and `impacted_prices` / Exclusive Links clearing; `SimConfig.price_impact_series` replaces the scalar k in settlement, clearing, planning and `price_eff` (adds `impact_k`). A constant series equals the scalar; defaults unchanged.
+- `packages/simulator/scripts/run_bucket_impact_sim.py` -> `BUCKET_IMPACT_SIM.md`, `bucket_impact_sim.json`, daily csv, png. Docs: RESULTS 5r, README row and roadmap.
+- 5 tests in `packages/forecast/tests/test_bucket_impact.py`.
+
+### Results (paper only, same harness as 0.20.0)
+
+- Bucket slopes (pre-window) 3.68 / 3.17 / 3.33 / 3.14 / 4.07 EUR/MWh per GW from low to high residual load (U-shape; linear 3.57). **Pre-declared 1 GW: lock bucket - lock linear -0.27 [-0.44, -0.10] EUR/day; xlinks bucket - lock bucket +9.08 [+7.02, +11.01] EUR/day** (linear: +9.21). At 2 GW: -0.65 [-0.87, -0.45] and +7.72 [+6.02, +9.11]. The Exclusive Links edge is robust to the bucket slope; the bucket slope costs the unit slightly more because it trades in the steeper outer buckets.
 
 ## 0.20.0 — 2026-12-17
 

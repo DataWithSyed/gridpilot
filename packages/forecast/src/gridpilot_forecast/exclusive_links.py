@@ -190,16 +190,27 @@ def impacted_prices(alt: LinkAlternative, prices: pd.Series, impact_eur_mwh_per_
     out of the curve; its own surplus is judged at its impacted price, which is the price it would
     clear at if accepted.
     """
-    if impact_eur_mwh_per_mw < 0:
+    series = not np.isscalar(impact_eur_mwh_per_mw) and not isinstance(impact_eur_mwh_per_mw, (int, float))
+    if series:
+        ks = pd.Series(impact_eur_mwh_per_mw, dtype=float)
+        if (ks.dropna() < 0).any():
+            raise ValueError("impact_eur_mwh_per_mw must be >= 0")
+    elif impact_eur_mwh_per_mw < 0:
         raise ValueError("impact_eur_mwh_per_mw must be >= 0")
     p = prices.astype(float).copy()
-    if impact_eur_mwh_per_mw == 0:
+    if not series and impact_eur_mwh_per_mw == 0:
         return p
+
+    def k_at(t):
+        # v0.21.0: per-hour k (slope by residual-load bucket); a missing hour falls back to the mean k
+        if not series:
+            return float(impact_eur_mwh_per_mw)
+        return float(ks.loc[t]) if t in ks.index and np.isfinite(ks.loc[t]) else float(ks.mean())
     for t, v in alt.parent.volumes.items():
-        p.loc[t] = p.loc[t] + impact_eur_mwh_per_mw * v
+        p.loc[t] = p.loc[t] + k_at(t) * v
     for c in alt.children:
         for t, v in c.volumes.items():
-            p.loc[t] = p.loc[t] - impact_eur_mwh_per_mw * v
+            p.loc[t] = p.loc[t] - k_at(t) * v
     return p
 
 

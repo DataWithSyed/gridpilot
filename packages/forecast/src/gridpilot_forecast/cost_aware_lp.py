@@ -92,8 +92,16 @@ def solve_day_lp_with_costs(
     T = len(prices)
     if T == 0:
         return {}
-    k_imp = float(impact_eur_mwh_per_mw)
-    if k_imp < 0 or int(impact_segments) < 1:
+    # v0.21.0: k may be a per-hour sequence (slope by residual-load bucket); a scalar keeps v0.20.0.
+    if np.isscalar(impact_eur_mwh_per_mw):
+        k_imp = float(impact_eur_mwh_per_mw)
+        k_vec = None
+    else:
+        k_vec = np.asarray(impact_eur_mwh_per_mw, float)
+        if len(k_vec) != T:
+            raise ValueError("impact_eur_mwh_per_mw sequence must have one value per hour")
+        k_imp = float(k_vec.max()) if len(k_vec) else 0.0
+    if k_imp < 0 or int(impact_segments) < 1 or (k_vec is not None and (k_vec < 0).any()):
         raise ValueError("impact_eur_mwh_per_mw must be >= 0 and impact_segments >= 1")
     n = 2 * T
     c_price = prices.to_numpy()
@@ -131,7 +139,8 @@ def solve_day_lp_with_costs(
         A_ub.append(row)
         b_ub.append(max(0.0, float(max_discharge_mwh)))
     if k_imp > 0:
-        res, x = _solve_with_impact(c_obj, np.asarray(A_ub), np.asarray(b_ub), emax, k_imp, int(impact_segments), dt_h)
+        res, x = _solve_with_impact(c_obj, np.asarray(A_ub), np.asarray(b_ub), emax,
+                                    k_imp if k_vec is None else k_vec, int(impact_segments), dt_h)
     else:
         res = linprog(c_obj, A_ub=np.asarray(A_ub), b_ub=np.asarray(b_ub), bounds=bounds, method="highs")
         x = res.x if res.success else None
@@ -162,9 +171,17 @@ def impact_segment_costs(emax_mwh: float, k: float, segments: int, dt_h: float =
 def _solve_with_impact(c_obj, A_ub, b_ub, emax, k, segments, dt_h):
     """Expand every grid_in / grid_out variable into ``segments`` pieces with rising impact cost."""
     n = len(c_obj)
-    w, seg_cost = impact_segment_costs(emax, k, segments, dt_h)
     owner = np.repeat(np.arange(n), segments)  # expanded var -> original var
-    c_exp = np.asarray(c_obj, float)[owner] + np.tile(seg_cost, n)
+    if np.isscalar(k):
+        w, seg_cost = impact_segment_costs(emax, k, segments, dt_h)
+        extra = np.tile(seg_cost, n)
+    else:  # per-hour k: variable order is grid_in[0..T), grid_out[0..T)
+        kv = np.asarray(k, float)
+        T = n // 2
+        parts = [impact_segment_costs(emax, kv[i % T], segments, dt_h) for i in range(n)]
+        w = parts[0][0]
+        extra = np.concatenate([pc for _, pc in parts])
+    c_exp = np.asarray(c_obj, float)[owner] + extra
     A_exp = A_ub[:, owner] if len(A_ub) else A_ub
     res = linprog(c_exp, A_ub=A_exp, b_ub=b_ub, bounds=[(0.0, w)] * (n * segments), method="highs")
     x = np.bincount(owner, weights=res.x, minlength=n) if res.success else None

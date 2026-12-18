@@ -97,6 +97,35 @@ def _hour_climatology(history: pd.Series, hours: pd.DatetimeIndex, bias: float =
     return pd.DataFrame({"p10": p50 + lo, "p50": p50, "p90": p50 + hi})
 
 
+def _k_series(cfg) -> pd.Series:
+    ks = cfg.price_impact_series
+    ks = ks if isinstance(ks, pd.Series) else pd.Series(ks)
+    if ks.index.tz is None:
+        ks = ks.copy()
+        ks.index = pd.to_datetime(ks.index, utc=True)
+    return ks.astype(float)
+
+
+def _k_at(cfg, ts) -> float:
+    ks = _k_series(cfg)
+    t = pd.Timestamp(ts)
+    if t in ks.index and np.isfinite(ks.loc[t]):
+        v = ks.loc[t]
+        return float(v.iloc[0] if isinstance(v, pd.Series) else v)
+    # compare in UTC if tz differs
+    tu = t.tz_convert("UTC") if t.tzinfo is not None else t
+    ksu = ks.copy()
+    ksu.index = ksu.index.tz_convert("UTC") if ksu.index.tz is not None else ksu.index
+    if tu in ksu.index and np.isfinite(ksu.loc[tu]):
+        v = ksu.loc[tu]
+        return float(v.iloc[0] if isinstance(v, pd.Series) else v)
+    return float(ks.mean())
+
+
+def _k_hours(cfg, hours) -> np.ndarray:
+    return np.array([_k_at(cfg, t) for t in hours], float)
+
+
 @dataclass
 class SimConfig:
     speed: float = 0.0
@@ -138,6 +167,9 @@ class SimConfig:
     # v0.20.0: plan the lock (and every Exclusive Links candidate) with the same k in the cost-aware LP, i.e.
     # maximise sum p q - k q^2 instead of the price-taker sum p q. False = price-taker planning (v0.19.0).
     impact_aware_planning: bool = False
+    # v0.21.0: optional per-hour k (EUR/MWh per MW), e.g. slope by residual-load bucket x fleet MW. When
+    # given it replaces the scalar k everywhere (settlement, xlinks clearing, impact-aware planning).
+    price_impact_series: object = None
     # Warranty EFC budget (v0.10.0). "none" keeps the original behaviour.
     efc_budget: str = "none"  # none | flat | bank | shadow
     efc_lambda_max: float = 5.0  # shadow mode: max extra wear addend, €/MWh (v0.9.0 out-of-sample pick)
@@ -342,6 +374,8 @@ class Simulator:
                         scheduled_days.append(str(delivery.date()))
                     imp = ({"impact_eur_mwh_per_mw": float(cfg.price_impact_eur_mwh_per_mw)}
                            if cfg.impact_aware_planning else {})
+                    if cfg.impact_aware_planning and cfg.price_impact_series is not None:
+                        imp = {"impact_eur_mwh_per_mw": _k_hours(cfg, fan["p50"].index)}
                     plan_da = solve_day_lp_with_costs(
                         fan["p50"], batt, start_ml, lp_costs, dt_h=1.0, note="sim_cost_aware", **caps, **imp
                     )
@@ -451,7 +485,9 @@ class Simulator:
                     entry["outcome"] = "lock_fallback_price_gap"
                 else:
                     # Same publication-tick logic as spread_blocks: the exchange uses these prices.
-                    res = clear_exclusive_links(fam, day_px, impact_eur_mwh_per_mw=cfg.price_impact_eur_mwh_per_mw)
+                    k_xl = (cfg.price_impact_eur_mwh_per_mw if cfg.price_impact_series is None
+                            else _k_series(cfg))
+                    res = clear_exclusive_links(fam, day_px, impact_eur_mwh_per_mw=k_xl)
                     plan_ml.update(apply_exclusive_outcome(fam, res))
                     entry.update({"outcome": "accepted" if res["chosen"] else "none", "chosen": res["chosen"],
                                   "accepted_surplus": round(res["accepted_surplus"], 3),
@@ -526,7 +562,9 @@ class Simulator:
                 # Running net equity for the kill switch (fee+slip+deg on this tick).
                 add = cfg.costs.fee_eur_per_mwh + cfg.costs.degradation_eur_per_mwh
                 slip = cfg.costs.slippage_eur_per_mwh
-                px_eff = float(raw_px) + cfg.price_impact_eur_mwh_per_mw * (gin_m - gout_m)
+                k_tick = (cfg.price_impact_eur_mwh_per_mw if cfg.price_impact_series is None
+                          else _k_at(cfg, ts))
+                px_eff = float(raw_px) + k_tick * (gin_m - gout_m)
                 step = -gin_m * (px_eff + slip) + gout_m * (px_eff - slip) - (gin_m + gout_m) * add
                 # stash on risk via a private running cash
                 risk._cash = getattr(risk, "_cash", 0.0) + step
@@ -574,9 +612,15 @@ class Simulator:
         k_imp = float(cfg.price_impact_eur_mwh_per_mw)
         if len(actions):
             # v0.19.0: price each strategy actually pays/receives (= price when k_imp = 0).
+            if cfg.price_impact_series is None:
+                k_row = k_imp
+            else:  # v0.21.0: per-hour k
+                k_row = pd.Series([_k_at(cfg, t) for t in pd.to_datetime(actions["ts"], utc=True)],
+                                  index=actions.index).to_numpy()
+                actions["impact_k"] = k_row
             for pre, gi, go in (("", "grid_in_mwh", "grid_out_mwh"), ("th_", "th_grid_in_mwh", "th_grid_out_mwh"),
                                 ("pf_", "pf_grid_in_mwh", "pf_grid_out_mwh")):
-                actions[f"{pre}price_eff"] = actions["price"] + k_imp * (actions[gi] - actions[go])
+                actions[f"{pre}price_eff"] = actions["price"] + k_row * (actions[gi] - actions[go])
 
         def _pnl(gin_col, gout_col):
             pcol = {"grid_in_mwh": "price_eff", "th_grid_in_mwh": "th_price_eff", "pf_grid_in_mwh": "pf_price_eff"}[gin_col]

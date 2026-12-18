@@ -75,3 +75,57 @@ def impact_cost(grid_in_mwh, grid_out_mwh, k: float, dt_h: float = 1.0) -> float
     """
     q = (np.asarray(grid_in_mwh, float) - np.asarray(grid_out_mwh, float)) / dt_h
     return float(k * np.sum(q * q) * dt_h)
+
+
+# ---------------------------------------------------------------------------------------------
+# v0.21.0: slope by residual-load bucket (still a PROXY, calibrated on pre-window data)
+
+
+def bucket_edges(regressor: pd.Series, n_buckets: int = 5) -> np.ndarray:
+    """Inner quantile edges that split ``regressor`` into ``n_buckets`` equal-count buckets."""
+    x = regressor.dropna().to_numpy(float)
+    return np.quantile(x, np.linspace(0, 1, n_buckets + 1)[1:-1])
+
+
+def assign_bucket(regressor, edges: np.ndarray) -> np.ndarray:
+    return np.searchsorted(np.asarray(edges, float), np.asarray(regressor, float), side="right")
+
+
+def bucket_slopes(price: pd.Series, regressor: pd.Series, edges: np.ndarray, tz: str = "Europe/Berlin") -> dict:
+    """Within-day OLS slope of price on the regressor, allowed to differ by regressor bucket.
+
+    Both series are demeaned within each local day (as ``within_day_slope``). Model:
+    p~ = sum_b slope_b * x~ * 1[bucket(x) = b]. Returns slopes in EUR/MWh per MW and per GW, the
+    hour count per bucket, and the pooled slope for reference.
+    """
+    d = pd.concat({"p": price.astype(float), "x": regressor.astype(float)}, axis=1).dropna()
+    idx = d.index.tz_convert(tz) if d.index.tz is not None else d.index
+    day = pd.Index(idx.date)
+    n_day = d.groupby(day)["p"].transform("size")
+    keep = n_day.to_numpy() >= 12
+    d, day = d[keep], day[keep]
+    pm = (d["p"] - d.groupby(day)["p"].transform("mean").to_numpy()).to_numpy()
+    xm = (d["x"] - d.groupby(day)["x"].transform("mean").to_numpy()).to_numpy()
+    b = assign_bucket(d["x"].to_numpy(), edges)
+    nb = len(edges) + 1
+    X = np.column_stack([xm * (b == j) for j in range(nb)])
+    coef, *_ = np.linalg.lstsq(X, pm, rcond=None)
+    pooled = float((xm * pm).sum() / (xm * xm).sum())
+    resid = pm - X @ coef
+    r2 = 1.0 - float((resid ** 2).sum()) / float((pm ** 2).sum())
+    return {"slopes_eur_mwh_per_mw": [float(c) for c in coef],
+            "slopes_eur_mwh_per_gw": [float(c) * 1000 for c in coef],
+            "hours_per_bucket": [int((b == j).sum()) for j in range(nb)],
+            "edges_mw": [float(e) for e in edges], "pooled_slope_eur_mwh_per_mw": pooled,
+            "within_r2": r2, "hours": int(len(d))}
+
+
+def hourly_impact_series(regressor: pd.Series, edges: np.ndarray, slopes_eur_mwh_per_mw, fleet_mw: float) -> pd.Series:
+    """k_t = slope(bucket of the hour's residual-load forecast) x fleet MW. Missing regressor -> pooled? No:
+    missing values get the mean slope (labelled) so the series is complete."""
+    sl = np.asarray(slopes_eur_mwh_per_mw, float)
+    x = regressor.astype(float)
+    b = assign_bucket(x.fillna(0.0).to_numpy(), edges)
+    k = sl[b] * float(fleet_mw)
+    k = np.where(x.isna().to_numpy(), float(sl.mean()) * float(fleet_mw), k)
+    return pd.Series(k, index=regressor.index, name="k_eur_mwh_per_mw")

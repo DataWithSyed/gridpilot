@@ -452,3 +452,16 @@ Paper only. Same harness and PROXY slope (3.57 EUR/MWh per GW) as 5p. The cost-a
 The impact-aware lock spreads the same cycle over more hours (mean active |q| 0.89 -> 0.60 MW at 1 GW). The gain is not significant at 1 GW but clear at 2 GW. Against this fair baseline the Exclusive Links edge shrinks with fleet size, instead of growing as in 5p. Impact-aware candidates do not improve Exclusive Links (-0.88 / +0.53 EUR/day, n.s.).
 
 Source: [`IMPACT_AWARE_SIM.md`](../packages/simulator/benchmarks/IMPACT_AWARE_SIM.md).
+
+### 5r. Price-impact slope by residual-load bucket (2026-12-18, v0.21.0)
+
+Paper only. Same harness as 5q with impact-aware planning. The own-impact PROXY slope is estimated per quintile of the TSO day-ahead residual-load forecast on pre-window data: 3.68 / 3.17 / 3.33 / 3.14 / 4.07 EUR/MWh per GW (linear 3.57). Each hour uses the slope of its bucket.
+
+| Fleet MW | Lock linear / bucket (EUR) | Xlinks linear / bucket (EUR) | Lock bucket - linear (EUR/day) | Xlinks bucket - lock bucket (EUR/day) |
+|---|---|---|---|---|
+| 1,000 (pre-declared) | 68,489 / 68,390 | 71,841 / 71,697 | -0.27 [-0.44, -0.10] | +9.08 [+7.02, +11.01] |
+| 2,000 | 64,143 / 63,905 | 66,983 / 66,713 | -0.65 [-0.87, -0.45] | +7.72 [+6.02, +9.11] |
+
+The bucket slope costs slightly more because the unit trades in the steeper low- and high-residual-load hours. The Exclusive Links edge is essentially unchanged, so the v0.20.0 conclusion is robust to the linear-slope assumption. PROXY, not measured impact.
+
+Source: [`BUCKET_IMPACT_SIM.md`](../packages/simulator/benchmarks/BUCKET_IMPACT_SIM.md).
