@@ -23,8 +23,9 @@ from gridpilot_core.risk import RiskLimits, RiskManager
 from gridpilot_core.strategy import Decision, ThresholdArbitrage
 from gridpilot_forecast.cost_aware_lp import solve_day_lp_with_costs, water_value_on_path
 from gridpilot_forecast.block_orders import apply_outcome, build_spread_family, clear_linked_pair
-from gridpilot_forecast.exclusive_links import (DEFAULT_CANDIDATES, apply_exclusive_outcome, build_exclusive_links,
-                                                candidate_price_paths, clear_exclusive_links)
+from gridpilot_forecast.exclusive_links import (THROUGHPUT_CAP_EFC, DEFAULT_CANDIDATES, apply_exclusive_outcome,
+                                                build_exclusive_links, candidate_price_paths, clear_exclusive_links,
+                                                resolve_candidates)
 from gridpilot_forecast.fill_learning import DEFAULT_SHADE_GRID, FillLearner, build_shaded_anchored_curves
 from gridpilot_forecast.bid_curves import build_curves_for_day, build_water_value_curves_for_day, rolling_hod_quantiles
 from gridpilot_forecast.cvar_lp import fan_residual_scenarios, historical_day_scenarios, solve_day_lp_cvar
@@ -212,6 +213,8 @@ class SimConfig:
             raise ValueError("spread_margin_mult must be >= 0")
         if not (float(self.price_impact_eur_mwh_per_mw) >= 0):
             raise ValueError("price_impact_eur_mwh_per_mw must be >= 0")
+        if isinstance(self.xlinks_candidates, str):
+            self.xlinks_candidates = resolve_candidates(self.xlinks_candidates)  # v0.22.0 presets
         if not self.xlinks_candidates or "lock" not in self.xlinks_candidates:
             raise ValueError("xlinks_candidates must include 'lock'")
         candidate_price_paths(pd.DataFrame({"p10": [0.0], "p50": [0.0], "p90": [0.0]}), self.xlinks_candidates)
@@ -419,7 +422,8 @@ class Simulator:
                             if cname == "lock":
                                 cand_plans[cname] = plan_da
                                 continue
-                            extra = {"max_throughput_mwh": 2.0 * batt.energy_mwh} if cname == "one_cycle" else caps
+                            extra = ({"max_throughput_mwh": 2.0 * THROUGHPUT_CAP_EFC[cname] * batt.energy_mwh}
+                                     if cname in THROUGHPUT_CAP_EFC else caps)
                             cand_plans[cname] = solve_day_lp_with_costs(
                                 path, batt, start_ml, lp_costs, dt_h=1.0, note=f"sim_xlinks_{cname}", **extra, **imp)
                         pending_family = build_exclusive_links(

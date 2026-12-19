@@ -88,3 +88,45 @@ def test_candidate_paths_shift_by_one_hour_and_reject_unknown():
     assert paths["late"].iloc[5] == 4.0 and paths["late"].iloc[0] == 0.0
     with pytest.raises(ValueError):
         candidate_price_paths(fan, ("lock", "sideways"))
+
+
+# --- v0.22.0: expanded candidate generators -------------------------------------------------
+
+from gridpilot_forecast.exclusive_links import (  # noqa: E402
+    CANDIDATE_PRESETS, MAX_EXCLUSIVE_PER_FAMILY, resolve_candidates)
+
+
+def test_resolve_presets_lock_first_unique_and_capped():
+    assert resolve_candidates("all6") == ("lock", "early", "late", "p10", "p90", "one_cycle")
+    ext = resolve_candidates("ext13")
+    assert ext[0] == "lock" and len(ext) == len(set(ext)) == 13 <= MAX_EXCLUSIVE_PER_FAMILY
+    assert resolve_candidates("p75,all6,p75") == ("lock", "p75", "early", "late", "p10", "p90", "one_cycle")
+    assert resolve_candidates(("lock",)) == ("lock",)
+    with pytest.raises(ValueError):
+        resolve_candidates("all6,sideways")
+    assert set(CANDIDATE_PRESETS["vol"]) >= {"vol_hi", "vol_lo"}
+
+
+def test_new_paths_shift_interpolate_and_scale_spread():
+    p50 = [float(i) for i in range(24)]
+    fan = pd.DataFrame({"p10": [x - 10 for x in p50], "p50": p50, "p90": [x + 20 for x in p50]}, index=HOURS)
+    paths = candidate_price_paths(fan, resolve_candidates("ext13"))
+    assert paths["early2"].iloc[5] == 7.0 and paths["early2"].iloc[-1] == 23.0
+    assert paths["late2"].iloc[5] == 3.0 and paths["late2"].iloc[0] == 0.0
+    assert paths["p25"].iloc[4] == pytest.approx(-1.0) and paths["p75"].iloc[4] == pytest.approx(14.0)
+    m = 11.5
+    assert paths["vol_hi"].iloc[0] == pytest.approx(m - 1.5 * m)
+    assert paths["vol_lo"].mean() == pytest.approx(m) and paths["vol_lo"].iloc[23] == pytest.approx(m + 0.75 * 11.5)
+    assert paths["two_cycle"].equals(paths["lock"])
+
+
+def test_expanded_family_dedups_identical_schedules_and_stays_within_cap():
+    lock = _cycle((2, 3), (18, 19))
+    plans = {n: dict(lock) for n in resolve_candidates("ext13")}
+    plans["p75"] = _cycle((3, 4), (19, 20))
+    fam = build_exclusive_links(plans, HOURS, COSTS)
+    assert [a.name for a in fam.alternatives] == ["lock", "p75"]
+    assert len(fam.meta["duplicates"]) == 11 and len(fam.alternatives) <= MAX_EXCLUSIVE_PER_FAMILY
+    many = {f"c{i}": _cycle((i % 12,), (12 + i % 12,), ch=1.0 + i / 100) for i in range(25)}
+    with pytest.raises(ValueError):
+        build_exclusive_links(many, HOURS, COSTS)

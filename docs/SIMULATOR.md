@@ -118,3 +118,8 @@ If you are evaluating this as a product demo, treat it as a **research and sales
 ## Own-volume price impact (v0.19.0)
 
 `SimConfig(price_impact_eur_mwh_per_mw=k)` / `gridpilot-sim run --price-impact K` drops the price-taker assumption. With k > 0 every settled tick pays p + k·q (q = net bought MW), for the agent, the threshold baseline and the PF oracle (repriced, not re-optimised). The P&L uses the action columns `price_eff` / `th_price_eff` / `pf_price_eff`. Under `exclusive_links`, each alternative is cleared at its own impacted prices. k = slope × fleet MW. `gridpilot_forecast.price_impact.within_day_slope` estimates a PROXY slope from the DA price and the TSO residual-load forecast (3.57 €/MWh per GW before the 12-month window). Default 0 = price taker; every earlier result is unchanged. See RESULTS 5p and `benchmarks/PRICE_IMPACT_SIM.md`.
+
+
+## Exclusive Links candidate presets (v0.22.0)
+
+`SimConfig(policy="exclusive_links", xlinks_candidates="ext13")` or `gridpilot-sim run --policy exclusive_links --xlinks-candidates ext13` (presets all6 (default), shift, quantile, vol, ext13, or a comma list; lock always first). Benchmark: `PYTHONPATH=packages/simulator/src python packages/simulator/scripts/run_xlinks_candidates_sim.py` (9 replays, about 8 min).

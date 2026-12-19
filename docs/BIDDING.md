@@ -175,3 +175,8 @@ On the 12-month ex-ante ML harness the pre-declared six-candidate m = 1 arm give
 (78,065 vs 74,295 €; market cash alone +9.07 €/day). The lock is kept on only 131 of 355 accepted days. It relies on
 price-taking, no paradoxical rejection and an SAB portfolio; the lock stays the default. Details:
 [`EXCLUSIVE_LINKS_SIM.md`](../packages/simulator/benchmarks/EXCLUSIVE_LINKS_SIM.md), RESULTS 5o.
+
+
+## Expanded Exclusive Links candidates (v0.22.0)
+
+Beyond the v0.18.0 six, `resolve_candidates` builds early2/late2 (2 h shifts), p25/p75 (fan midpoints, interpolation PROXY), vol_hi/vol_lo (P50 spread x1.5 / x0.75 around the daily mean) and two_cycle (two-EFC cap). Presets: all6, shift, quantile, vol, ext13. Identical schedules are submitted once and the family is checked against the EPEX cap of 24 exclusive blocks. Result: Pre-declared primary (price taker, N = 0): **ext13 - all6 +1.89 EUR/day [95 % CI +1.44, +2.49]** (net 78,752 vs 78,065 EUR per 1 MW unit-year; lock 74,295). ext13 - lock +12.25 [+9.77, +15.59]. At the 1 GW impact-aware fleet (linear slope PROXY): ext13 - all6 **+2.55 [+1.76, +3.67]**, ext13 - lock +11.76 [+9.12, +14.78] (net 72,770 / 71,841 / 68,489) (paper only).

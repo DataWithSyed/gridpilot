@@ -465,3 +465,10 @@ Paper only. Same harness as 5q with impact-aware planning. The own-impact PROXY 
 The bucket slope costs slightly more because the unit trades in the steeper low- and high-residual-load hours. The Exclusive Links edge is essentially unchanged, so the v0.20.0 conclusion is robust to the linear-slope assumption. PROXY, not measured impact.
 
 Source: [`BUCKET_IMPACT_SIM.md`](../packages/simulator/benchmarks/BUCKET_IMPACT_SIM.md).
+
+
+### 5s. Expanded Exclusive Links candidate generators (2026-12-19, v0.22.0)
+
+Pre-declared primary (price taker, N = 0): **ext13 - all6 +1.89 EUR/day [95 % CI +1.44, +2.49]** (net 78,752 vs 78,065 EUR per 1 MW unit-year; lock 74,295). ext13 - lock +12.25 [+9.77, +15.59]. At the 1 GW impact-aware fleet (linear slope PROXY): ext13 - all6 **+2.55 [+1.76, +3.67]**, ext13 - lock +11.76 [+9.12, +14.78] (net 72,770 / 71,841 / 68,489).
+
+Attribution vs all6 at N = 0: shift +0.25 [+0.06, +0.50], quantile +0.85 [+0.63, +1.14], vol +1.09 [+0.66, +1.62] EUR/day. ext13 accepted the lock on 84 days (all6: 131); two_cycle was always a duplicate of the lock. Paper only; PROXY/ASSUMED labels and full tables in [`XLINKS_CANDIDATES_SIM.md`](../packages/simulator/benchmarks/XLINKS_CANDIDATES_SIM.md).

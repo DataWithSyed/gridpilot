@@ -64,6 +64,43 @@ MAX_CHILDREN_PER_PORTFOLIO = 200
 
 DEFAULT_CANDIDATES = ("lock", "early", "late", "p10", "p90", "one_cycle")
 
+# v0.22.0: expanded candidate generators (all built from the gate-closure fan, no later information)
+EXTENDED_CANDIDATES = ("early2", "late2", "p25", "p75", "vol_hi", "vol_lo", "two_cycle")
+KNOWN_CANDIDATES = DEFAULT_CANDIDATES + EXTENDED_CANDIDATES
+CANDIDATE_PRESETS = {
+    "lock": ("lock",),
+    "all6": DEFAULT_CANDIDATES,
+    "shift": DEFAULT_CANDIDATES + ("early2", "late2"),
+    "quantile": DEFAULT_CANDIDATES + ("p25", "p75"),
+    "vol": DEFAULT_CANDIDATES + ("vol_hi", "vol_lo"),
+    "ext13": DEFAULT_CANDIDATES + EXTENDED_CANDIDATES,
+}
+VOL_SCALE_HI, VOL_SCALE_LO = 1.5, 0.75
+# throughput caps in multiples of usable energy (one EFC = 2 E of grid throughput)
+THROUGHPUT_CAP_EFC = {"one_cycle": 1.0, "two_cycle": 2.0}
+
+
+def resolve_candidates(spec) -> tuple:
+    """Preset name, comma list (presets and names may be mixed) or sequence -> ordered unique tuple.
+
+    'lock' is always put first so ties and duplicates resolve to the lock. Raises on unknown names
+    or if the list exceeds the EPEX cap of 24 exclusive blocks per family.
+    """
+    items = [x.strip() for x in spec.split(",")] if isinstance(spec, str) else list(spec)
+    out = ["lock"]
+    for it in items:
+        if not it:
+            continue
+        names = CANDIDATE_PRESETS.get(it, (it,))
+        for n in names:
+            if n not in KNOWN_CANDIDATES:
+                raise ValueError(f"unknown candidate {n!r}; known: {KNOWN_CANDIDATES}, presets: {tuple(CANDIDATE_PRESETS)}")
+            if n not in out:
+                out.append(n)
+    if len(out) > MAX_EXCLUSIVE_PER_FAMILY:
+        raise ValueError(f"{len(out)} candidates exceed {MAX_EXCLUSIVE_PER_FAMILY} exclusive blocks per family")
+    return tuple(out)
+
 
 @dataclass
 class LinkAlternative:
@@ -266,21 +303,34 @@ def candidate_price_paths(fan: pd.DataFrame, names=DEFAULT_CANDIDATES) -> dict:
 
     lock = P50; early / late = P50 shifted one hour earlier / later (edge hour repeated);
     p10 / p90 = the fan tails as alternative shapes; one_cycle = P50 with a one-EFC throughput cap
-    (the cap itself is applied by the caller). Unknown names raise.
+    (the cap itself is applied by the caller).
+
+    v0.22.0: early2 / late2 = two-hour shifts; p25 / p75 = midpoints of P10-P50 / P50-P90 (linear
+    interpolation PROXY, the fan has no 25/75 quantiles); vol_hi / vol_lo = P50 spread around its
+    daily mean scaled by 1.5 / 0.75 (a larger or smaller expected spread moves which hours clear the
+    cost hurdle); two_cycle = P50 with a two-EFC cap. Unknown names raise.
     """
     p50 = fan["p50"].astype(float)
     paths = {}
     for n in names:
-        if n in ("lock", "one_cycle"):
+        if n in ("lock", "one_cycle", "two_cycle"):
             paths[n] = p50
-        elif n == "early":
-            paths[n] = p50.shift(-1).ffill()
-        elif n == "late":
-            paths[n] = p50.shift(1).bfill()
+        elif n in ("early", "early2"):
+            paths[n] = p50.shift(-(2 if n == "early2" else 1)).ffill()
+        elif n in ("late", "late2"):
+            paths[n] = p50.shift(2 if n == "late2" else 1).bfill()
         elif n == "p10":
             paths[n] = fan["p10"].astype(float)
         elif n == "p90":
             paths[n] = fan["p90"].astype(float)
+        elif n == "p25":
+            paths[n] = 0.5 * (fan["p10"].astype(float) + p50)
+        elif n == "p75":
+            paths[n] = 0.5 * (fan["p90"].astype(float) + p50)
+        elif n in ("vol_hi", "vol_lo"):
+            a = VOL_SCALE_HI if n == "vol_hi" else VOL_SCALE_LO
+            m = p50.mean()
+            paths[n] = m + a * (p50 - m)
         else:
-            raise ValueError(f"unknown candidate {n!r}; known: {DEFAULT_CANDIDATES}")
+            raise ValueError(f"unknown candidate {n!r}; known: {KNOWN_CANDIDATES}")
     return paths

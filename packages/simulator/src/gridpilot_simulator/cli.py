@@ -52,8 +52,9 @@ def main(argv: list[str] | None = None) -> None:
                      help="spread_blocks: execute the linked charge/discharge family only if its cash covers "
                           "this multiple of (fee + slippage + wear) x throughput (v0.17.0; also exclusive_links)")
     run.add_argument("--xlinks-candidates", default="lock,early,late,p10,p90,one_cycle",
-                     help="exclusive_links: comma-separated candidate cycles submitted as one EPEX Exclusive Links "
-                          "family; the exchange keeps at most one (v0.18.0)")
+                     help="exclusive_links: preset (lock, all6, shift, quantile, vol, ext13; v0.22.0) or comma list of candidates "
+                          "(lock always first; max 24 per EPEX family); one Exclusive Links family, the exchange keeps "
+                          "at most one (v0.18.0)")
     run.add_argument("--price-impact", type=float, default=0.0,
                      help="Own-volume price impact k, EUR/MWh per MW of net position (slope x fleet MW; 0 = price taker; v0.19.0)")
     run.add_argument("--impact-aware-planning", action="store_true",
@@ -136,7 +137,7 @@ def main(argv: list[str] | None = None) -> None:
                     fan_calibration_lr=args.fan_calibration_lr,
                     anchored_shade=args.anchored_shade if args.anchored_shade == "learned" else float(args.anchored_shade),
                     spread_margin_mult=args.spread_margin,
-                    xlinks_candidates=tuple(c.strip() for c in args.xlinks_candidates.split(",") if c.strip()),
+                    xlinks_candidates=args.xlinks_candidates,  # str -> resolve_candidates in SimConfig (v0.22.0)
                     price_impact_eur_mwh_per_mw=args.price_impact,
                     impact_aware_planning=args.impact_aware_planning)
     if scen.name == "forecast_failure":

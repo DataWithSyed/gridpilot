@@ -1,0 +1,394 @@
+{
+  "paper_trading_only": true,
+  "no_real_orders": true,
+  "window": [
+    "2025-11-01",
+    "2026-10-30 23:00"
+  ],
+  "pre_declared": {
+    "primary": "N=0: ext13 minus all6",
+    "secondary": [
+      "N=0: ext13 minus lock",
+      "N=1000 impact-aware: ext13 minus all6",
+      "N=1000 impact-aware: ext13 minus lock"
+    ]
+  },
+  "candidates": {
+    "all6": [
+      "lock",
+      "early",
+      "late",
+      "p10",
+      "p90",
+      "one_cycle"
+    ],
+    "shift": [
+      "lock",
+      "early",
+      "late",
+      "p10",
+      "p90",
+      "one_cycle",
+      "early2",
+      "late2"
+    ],
+    "quantile": [
+      "lock",
+      "early",
+      "late",
+      "p10",
+      "p90",
+      "one_cycle",
+      "p25",
+      "p75"
+    ],
+    "vol": [
+      "lock",
+      "early",
+      "late",
+      "p10",
+      "p90",
+      "one_cycle",
+      "vol_hi",
+      "vol_lo"
+    ],
+    "ext13": [
+      "lock",
+      "early",
+      "late",
+      "p10",
+      "p90",
+      "one_cycle",
+      "early2",
+      "late2",
+      "p25",
+      "p75",
+      "vol_hi",
+      "vol_lo",
+      "two_cycle"
+    ]
+  },
+  "slope_proxy_linear": {
+    "slope_eur_mwh_per_mw": 0.0035665928773240844,
+    "slope_eur_mwh_per_gw": 3.5665928773240845,
+    "hours": 24840,
+    "days": 1035,
+    "within_r2": 0.6934760784435074,
+    "sample": "2023-01-01 -> 2025-10-31 (before the sim window)",
+    "regressor": "TSO DA residual-load forecast = load_fc - solar_fc - wind_on_fc - wind_off_fc",
+    "in_window_check_eur_mwh_per_gw": 4.003459849139514
+  },
+  "arms": [
+    {
+      "arm": "lock",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "n_candidates": 1,
+      "net_eur": 74294.59157641957,
+      "net_eur_per_day": 204.1060208143397,
+      "throughput_mwh": 1917.0097853185594,
+      "net_loss_days": 9,
+      "outcomes": {},
+      "chosen": {},
+      "mean_submitted_alternatives": null,
+      "max_submitted_alternatives": null
+    },
+    {
+      "arm": "all6",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "n_candidates": 6,
+      "net_eur": 78065.31638477831,
+      "net_eur_per_day": 214.46515490323713,
+      "throughput_mwh": 1822.990450138504,
+      "net_loss_days": 0,
+      "outcomes": {
+        "accepted": 355,
+        "none": 7,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "lock": 131,
+        "p90": 78,
+        "p10": 51,
+        "early": 36,
+        "late": 30,
+        "one_cycle": 29
+      },
+      "mean_submitted_alternatives": 5.3646408839779,
+      "max_submitted_alternatives": 6
+    },
+    {
+      "arm": "ext13",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "n_candidates": 13,
+      "net_eur": 78751.91077188813,
+      "net_eur_per_day": 216.35140321947296,
+      "throughput_mwh": 1872.771585872576,
+      "net_loss_days": 0,
+      "outcomes": {
+        "accepted": 356,
+        "none": 6,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "lock": 84,
+        "p90": 52,
+        "p10": 35,
+        "p25": 32,
+        "p75": 31,
+        "vol_hi": 31,
+        "early": 30,
+        "late": 24,
+        "one_cycle": 18,
+        "vol_lo": 11,
+        "early2": 5,
+        "late2": 3
+      },
+      "mean_submitted_alternatives": 9.11878453038674,
+      "max_submitted_alternatives": 12
+    },
+    {
+      "arm": "shift",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "n_candidates": 8,
+      "net_eur": 78155.2290874099,
+      "net_eur_per_day": 214.71216782255462,
+      "throughput_mwh": 1826.5951869806092,
+      "net_loss_days": 0,
+      "outcomes": {
+        "accepted": 356,
+        "none": 6,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "lock": 131,
+        "p90": 78,
+        "p10": 51,
+        "early": 32,
+        "one_cycle": 29,
+        "late": 27,
+        "early2": 5,
+        "late2": 3
+      },
+      "mean_submitted_alternatives": 7.3646408839779,
+      "max_submitted_alternatives": 8
+    },
+    {
+      "arm": "quantile",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "n_candidates": 8,
+      "net_eur": 78373.46330510378,
+      "net_eur_per_day": 215.3117123766588,
+      "throughput_mwh": 1836.4502077562324,
+      "net_loss_days": 0,
+      "outcomes": {
+        "accepted": 356,
+        "none": 6,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "lock": 98,
+        "p90": 57,
+        "p75": 39,
+        "p25": 38,
+        "p10": 37,
+        "early": 35,
+        "late": 28,
+        "one_cycle": 24
+      },
+      "mean_submitted_alternatives": 6.530386740331492,
+      "max_submitted_alternatives": 8
+    },
+    {
+      "arm": "vol",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "n_candidates": 8,
+      "net_eur": 78460.85205734956,
+      "net_eur_per_day": 215.551791366345,
+      "throughput_mwh": 1865.1457825484763,
+      "net_loss_days": 0,
+      "outcomes": {
+        "accepted": 355,
+        "none": 7,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "lock": 108,
+        "p90": 68,
+        "p10": 45,
+        "vol_hi": 36,
+        "early": 35,
+        "late": 29,
+        "one_cycle": 19,
+        "vol_lo": 15
+      },
+      "mean_submitted_alternatives": 6.016574585635359,
+      "max_submitted_alternatives": 8
+    },
+    {
+      "arm": "lock",
+      "fleet_mw": 1000,
+      "k": 3.5665928773240845,
+      "n_candidates": 1,
+      "net_eur": 68488.7947058814,
+      "net_eur_per_day": 188.15602941176198,
+      "throughput_mwh": 1731.363202908587,
+      "net_loss_days": 17,
+      "outcomes": {},
+      "chosen": {},
+      "mean_submitted_alternatives": null,
+      "max_submitted_alternatives": null
+    },
+    {
+      "arm": "all6",
+      "fleet_mw": 1000,
+      "k": 3.5665928773240845,
+      "n_candidates": 6,
+      "net_eur": 71841.00897884475,
+      "net_eur_per_day": 197.3654092825404,
+      "throughput_mwh": 1648.7871026662046,
+      "net_loss_days": 0,
+      "outcomes": {
+        "accepted": 349,
+        "none": 13,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "lock": 124,
+        "p90": 92,
+        "p10": 41,
+        "early": 33,
+        "late": 32,
+        "one_cycle": 27
+      },
+      "mean_submitted_alternatives": 5.395027624309392,
+      "max_submitted_alternatives": 6
+    },
+    {
+      "arm": "ext13",
+      "fleet_mw": 1000,
+      "k": 3.5665928773240845,
+      "n_candidates": 13,
+      "net_eur": 72770.44812026563,
+      "net_eur_per_day": 199.91881351721293,
+      "throughput_mwh": 1719.57610716759,
+      "net_loss_days": 0,
+      "outcomes": {
+        "accepted": 351,
+        "none": 11,
+        "lock_fallback_one_sided": 1
+      },
+      "chosen": {
+        "vol_hi": 74,
+        "p90": 46,
+        "p75": 45,
+        "vol_lo": 33,
+        "lock": 31,
+        "p10": 26,
+        "p25": 26,
+        "late": 26,
+        "early": 24,
+        "one_cycle": 15,
+        "early2": 3,
+        "late2": 2
+      },
+      "mean_submitted_alternatives": 11.201657458563536,
+      "max_submitted_alternatives": 12
+    }
+  ],
+  "daily_net_ci": {
+    "0": {
+      "PRIMARY_ext13_minus_all6": {
+        "n_days": 364,
+        "mean_diff": 1.8862483162358017,
+        "ci_low": 1.4354778678699955,
+        "ci_high": 2.4895628556864873,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "ext13_minus_lock": {
+        "n_days": 364,
+        "mean_diff": 12.245382405133224,
+        "ci_low": 9.765003288929107,
+        "ci_high": 15.591681608308456,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "all6_minus_lock": {
+        "n_days": 364,
+        "mean_diff": 10.35913408889742,
+        "ci_low": 7.972547896733294,
+        "ci_high": 13.50054688482984,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "shift_minus_all6": {
+        "n_days": 364,
+        "mean_diff": 0.24701291931752467,
+        "ci_low": 0.05729256940428012,
+        "ci_high": 0.5011127058632153,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "quantile_minus_all6": {
+        "n_days": 364,
+        "mean_diff": 0.8465574734216619,
+        "ci_low": 0.6261733323596753,
+        "ci_high": 1.1355921808161367,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "vol_minus_all6": {
+        "n_days": 364,
+        "mean_diff": 1.0866364631078669,
+        "ci_low": 0.6611723835687885,
+        "ci_high": 1.6247055407862645,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      }
+    },
+    "1000": {
+      "ext13_minus_all6": {
+        "n_days": 364,
+        "mean_diff": 2.5534042346725325,
+        "ci_low": 1.7556364784499578,
+        "ci_high": 3.671065430221009,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "ext13_minus_lock": {
+        "n_days": 364,
+        "mean_diff": 11.762784105450946,
+        "ci_low": 9.116838325253793,
+        "ci_high": 14.784190531187493,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "all6_minus_lock": {
+        "n_days": 364,
+        "mean_diff": 9.209379870778413,
+        "ci_low": 6.8040383221663445,
+        "ci_high": 11.899029522993466,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      }
+    }
+  },
+  "ci_note": "daily net = cash at (impacted) prices - fee - ASSUMED wear 5 EUR/MWh; 7-day moving-block bootstrap, 1000 draws, 95 %, seed 0",
+  "assumed": "price taker at N=0; linear own-impact slope PROXY at N=1000; p25/p75 linear interpolation of the fan; no PRB; hourly blocks",
+  "attribution": "Energy-Charts / SMARD - CC BY 4.0"
+}

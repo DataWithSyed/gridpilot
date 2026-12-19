@@ -2,7 +2,20 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.21.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.22.0**. **Paper trading only** throughout.
+
+## 0.22.0 — 2026-12-19
+
+### Added
+
+- Expanded Exclusive Links candidate generators in `gridpilot_forecast.exclusive_links`: `early2`, `late2`, `p25`, `p75` (interpolation PROXY), `vol_hi`, `vol_lo`, `two_cycle`; presets `all6`, `shift`, `quantile`, `vol`, `ext13` via `CANDIDATE_PRESETS` / `resolve_candidates` (lock first, unique, <= 24 per family). Identical schedules stay deduplicated.
+- `SimConfig(xlinks_candidates="ext13")` accepts a preset or comma list; CLI `--xlinks-candidates` takes presets. Defaults unchanged (all6).
+- `packages/simulator/scripts/run_xlinks_candidates_sim.py` -> `XLINKS_CANDIDATES_SIM.md`, `xlinks_candidates_sim.json`, daily csv, png. Docs: RESULTS 5s, BIDDING, SIMULATOR, README.
+- 5 tests (3 in `test_exclusive_links.py`, 2 in `packages/simulator/tests/test_sim_xlinks_candidates.py`).
+
+### Results (paper only, same harness as 0.18.0-0.21.0)
+
+- Pre-declared primary (price taker, N = 0): **ext13 - all6 +1.89 EUR/day [95 % CI +1.44, +2.49]** (net 78,752 vs 78,065 EUR per 1 MW unit-year; lock 74,295). ext13 - lock +12.25 [+9.77, +15.59]. At the 1 GW impact-aware fleet (linear slope PROXY): ext13 - all6 **+2.55 [+1.76, +3.67]**, ext13 - lock +11.76 [+9.12, +14.78] (net 72,770 / 71,841 / 68,489). The gain comes mostly from the quantile and volatility generators; two_cycle was never distinct from the lock.
 
 ## 0.21.0 — 2026-12-18
 
