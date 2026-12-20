@@ -1,0 +1,280 @@
+{
+  "paper_trading_only": true,
+  "no_real_orders": true,
+  "window": [
+    "2025-11-01",
+    "2026-10-30 23:00"
+  ],
+  "pre_declared": {
+    "primary": "N=0: adapt6 minus all6",
+    "secondary": [
+      "N=0: adapt6 minus ext13",
+      "N=1000 impact-aware: adapt6 minus all6"
+    ],
+    "rule": "lock + top 5 of ext13 by trailing 28-day mean counterfactual value, warm-up 7 days"
+  },
+  "slope_proxy": {
+    "slope_eur_mwh_per_mw": 0.0035665928773240844,
+    "slope_eur_mwh_per_gw": 3.5665928773240845,
+    "hours": 24840,
+    "days": 1035,
+    "within_r2": 0.6934760784435074,
+    "sample": "2023-01-01 -> 2025-10-31 (before the sim window)",
+    "regressor": "TSO DA residual-load forecast = load_fc - solar_fc - wind_on_fc - wind_off_fc",
+    "in_window_check_eur_mwh_per_gw": 4.003459849139514
+  },
+  "arms": [
+    {
+      "arm": "lock",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 74294.59157641957,
+      "net_eur_per_day": 204.1060208143397,
+      "throughput_mwh": 1917.0097853185594,
+      "net_loss_days": 9,
+      "chosen": {},
+      "mean_submitted_alternatives": null,
+      "max_submitted_alternatives": null
+    },
+    {
+      "arm": "all6",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 78065.31638477831,
+      "net_eur_per_day": 214.46515490323713,
+      "throughput_mwh": 1822.990450138504,
+      "net_loss_days": 0,
+      "chosen": {
+        "lock": 131,
+        "p90": 78,
+        "p10": 51,
+        "early": 36,
+        "late": 30,
+        "one_cycle": 29
+      },
+      "mean_submitted_alternatives": 5.3646408839779,
+      "max_submitted_alternatives": 6
+    },
+    {
+      "arm": "ext13",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 78751.91077188813,
+      "net_eur_per_day": 216.35140321947296,
+      "throughput_mwh": 1872.771585872576,
+      "net_loss_days": 0,
+      "chosen": {
+        "lock": 84,
+        "p90": 52,
+        "p10": 35,
+        "p25": 32,
+        "p75": 31,
+        "vol_hi": 31,
+        "early": 30,
+        "late": 24,
+        "one_cycle": 18,
+        "vol_lo": 11,
+        "early2": 5,
+        "late2": 3
+      },
+      "mean_submitted_alternatives": 9.11878453038674,
+      "max_submitted_alternatives": 12
+    },
+    {
+      "arm": "adapt6",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 77204.86736190668,
+      "net_eur_per_day": 212.10128396128266,
+      "throughput_mwh": 1886.057409972299,
+      "net_loss_days": 0,
+      "chosen": {
+        "lock": 151,
+        "p75": 70,
+        "p25": 44,
+        "vol_hi": 30,
+        "p90": 24,
+        "vol_lo": 15,
+        "one_cycle": 10,
+        "early": 8,
+        "p10": 3
+      },
+      "mean_submitted_alternatives": 3.179558011049724,
+      "max_submitted_alternatives": 6
+    },
+    {
+      "arm": "adapt6_distinct",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 78055.97342134811,
+      "net_eur_per_day": 214.43948742128597,
+      "throughput_mwh": 1846.4106094182825,
+      "net_loss_days": 0,
+      "chosen": {
+        "lock": 123,
+        "p90": 76,
+        "p10": 44,
+        "early": 35,
+        "late": 27,
+        "p25": 21,
+        "one_cycle": 15,
+        "p75": 13,
+        "vol_hi": 1
+      },
+      "mean_submitted_alternatives": 5.513812154696133,
+      "max_submitted_alternatives": 6
+    },
+    {
+      "arm": "all6",
+      "fleet_mw": 1000,
+      "k": 3.5665928773240845,
+      "net_eur": 71841.00897884475,
+      "net_eur_per_day": 197.3654092825404,
+      "throughput_mwh": 1648.7871026662046,
+      "net_loss_days": 0,
+      "chosen": {
+        "lock": 124,
+        "p90": 92,
+        "p10": 41,
+        "early": 33,
+        "late": 32,
+        "one_cycle": 27
+      },
+      "mean_submitted_alternatives": 5.395027624309392,
+      "max_submitted_alternatives": 6
+    },
+    {
+      "arm": "adapt6",
+      "fleet_mw": 1000,
+      "k": 3.5665928773240845,
+      "net_eur": 71358.60310052616,
+      "net_eur_per_day": 196.04011840803864,
+      "throughput_mwh": 1718.4976817867037,
+      "net_loss_days": 0,
+      "chosen": {
+        "p75": 80,
+        "vol_hi": 76,
+        "lock": 60,
+        "vol_lo": 50,
+        "p25": 47,
+        "p90": 21,
+        "one_cycle": 11,
+        "p10": 4,
+        "early": 2
+      },
+      "mean_submitted_alternatives": 4.4779005524861875,
+      "max_submitted_alternatives": 6
+    }
+  ],
+  "ci_eur_per_day": {
+    "0": {
+      "PRIMARY_adapt6_minus_all6": {
+        "n_days": 364,
+        "mean_diff": -2.3638709419544828,
+        "ci_low": -4.019337970069595,
+        "ci_high": -0.5177652798988325,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "adapt6_minus_ext13": {
+        "n_days": 364,
+        "mean_diff": -4.250119258190284,
+        "ci_low": -6.138577721055964,
+        "ci_high": -2.4520301551737056,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "adapt6_minus_lock": {
+        "n_days": 364,
+        "mean_diff": 7.995263146942939,
+        "ci_low": 6.009980092807966,
+        "ci_high": 10.457114791475346,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "ext13_minus_all6": {
+        "n_days": 364,
+        "mean_diff": 1.8862483162358017,
+        "ci_low": 1.4354778678699955,
+        "ci_high": 2.4895628556864873,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "POSTHOC_adapt6_distinct_minus_all6": {
+        "n_days": 364,
+        "mean_diff": -0.025667481951144114,
+        "ci_low": -0.42782537239699786,
+        "ci_high": 0.44439526439847055,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      },
+      "POSTHOC_adapt6_distinct_minus_ext13": {
+        "n_days": 364,
+        "mean_diff": -1.9119157981869457,
+        "ci_low": -2.5375874341402214,
+        "ci_high": -1.4063089069334986,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      }
+    },
+    "1000": {
+      "adapt6_minus_all6": {
+        "n_days": 364,
+        "mean_diff": -1.3252908745017735,
+        "ci_low": -2.6197852305554976,
+        "ci_high": 0.30349010053145253,
+        "block": 7,
+        "n_boot": 1000,
+        "alpha": 0.05
+      }
+    }
+  },
+  "adapt6_selection_counts": {
+    "adapt6|0": {
+      "lock": 363,
+      "two_cycle": 356,
+      "p75": 315,
+      "vol_hi": 289,
+      "vol_lo": 282,
+      "p25": 214,
+      "one_cycle": 169,
+      "p90": 131,
+      "early": 43,
+      "p10": 9,
+      "late": 7
+    },
+    "adapt6_distinct|0": {
+      "lock": 363,
+      "early": 354,
+      "p90": 342,
+      "late": 313,
+      "p10": 308,
+      "p25": 156,
+      "one_cycle": 134,
+      "p75": 94,
+      "early2": 49,
+      "late2": 47,
+      "vol_hi": 18
+    },
+    "adapt6|1000": {
+      "lock": 363,
+      "two_cycle": 327,
+      "vol_lo": 308,
+      "p75": 300,
+      "p25": 245,
+      "one_cycle": 243,
+      "vol_hi": 237,
+      "p90": 123,
+      "early": 13,
+      "p10": 12,
+      "late": 7
+    }
+  },
+  "attribution": "Energy-Charts / SMARD - CC BY 4.0"
+}

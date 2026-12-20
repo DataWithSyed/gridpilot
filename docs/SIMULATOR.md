@@ -123,3 +123,7 @@ If you are evaluating this as a product demo, treat it as a **research and sales
 ## Exclusive Links candidate presets (v0.22.0)
 
 `SimConfig(policy="exclusive_links", xlinks_candidates="ext13")` or `gridpilot-sim run --policy exclusive_links --xlinks-candidates ext13` (presets all6 (default), shift, quantile, vol, ext13, or a comma list; lock always first). Benchmark: `PYTHONPATH=packages/simulator/src python packages/simulator/scripts/run_xlinks_candidates_sim.py` (9 replays, about 8 min).
+
+## Causal candidate pruning (v0.23.0)
+
+`SimConfig(policy="exclusive_links", xlinks_candidates="ext13", xlinks_prune_top_m=6)` submits the lock plus the 5 candidates with the highest trailing `xlinks_prune_window` (28) day mean counterfactual value. The full pool is shadow-cleared only after each day's DA publication, so selections use past days only; the first `xlinks_prune_min_days` (7) scored days use pool order. `xlinks_prune_dup_value="zero"` scores duplicate schedules 0 (post-hoc fix). The log is in `result["exclusive_links"]["prune"]`. Paper only; see `XLINKS_PRUNING_SIM.md`.

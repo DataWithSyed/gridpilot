@@ -26,6 +26,7 @@ from gridpilot_forecast.block_orders import apply_outcome, build_spread_family, 
 from gridpilot_forecast.exclusive_links import (THROUGHPUT_CAP_EFC, DEFAULT_CANDIDATES, apply_exclusive_outcome,
                                                 build_exclusive_links, candidate_price_paths, clear_exclusive_links,
                                                 resolve_candidates)
+from gridpilot_forecast.xlinks_pruning import CausalCandidatePruner, values_with_duplicates
 from gridpilot_forecast.fill_learning import DEFAULT_SHADE_GRID, FillLearner, build_shaded_anchored_curves
 from gridpilot_forecast.bid_curves import build_curves_for_day, build_water_value_curves_for_day, rolling_hod_quantiles
 from gridpilot_forecast.cvar_lp import fan_residual_scenarios, historical_day_scenarios, solve_day_lp_cvar
@@ -171,6 +172,13 @@ class SimConfig:
     # v0.21.0: optional per-hour k (EUR/MWh per MW), e.g. slope by residual-load bucket x fleet MW. When
     # given it replaces the scalar k everywhere (settlement, xlinks clearing, impact-aware planning).
     price_impact_series: object = None
+    # v0.23.0: causal candidate pruning. 0 = submit every candidate (v0.22.0). M >= 1 = submit only the lock
+    # plus the M - 1 candidates with the highest trailing-mean counterfactual clearing value over the last
+    # xlinks_prune_window days (values come from a shadow clearing of the full pool after DA publication).
+    xlinks_prune_top_m: int = 0
+    xlinks_prune_window: int = 28
+    xlinks_prune_min_days: int = 7
+    xlinks_prune_dup_value: str = "inherit"  # inherit (pre-declared) | zero (post-hoc: duplicates score 0)
     # Warranty EFC budget (v0.10.0). "none" keeps the original behaviour.
     efc_budget: str = "none"  # none | flat | bank | shadow
     efc_lambda_max: float = 5.0  # shadow mode: max extra wear addend, €/MWh (v0.9.0 out-of-sample pick)
@@ -218,6 +226,10 @@ class SimConfig:
         if not self.xlinks_candidates or "lock" not in self.xlinks_candidates:
             raise ValueError("xlinks_candidates must include 'lock'")
         candidate_price_paths(pd.DataFrame({"p10": [0.0], "p50": [0.0], "p90": [0.0]}), self.xlinks_candidates)
+        if int(self.xlinks_prune_top_m) < 0 or int(self.xlinks_prune_window) < 1 or int(self.xlinks_prune_min_days) < 0:
+            raise ValueError("xlinks_prune_top_m >= 0, xlinks_prune_window >= 1, xlinks_prune_min_days >= 0 required")
+        if self.xlinks_prune_dup_value not in ("inherit", "zero"):
+            raise ValueError("xlinks_prune_dup_value must be 'inherit' or 'zero'")
         if self.cvar_scenarios not in ("history", "fan_residual"):
             raise ValueError("cvar_scenarios must be 'history' or 'fan_residual'")
         if self.forecast not in FORECASTS:
@@ -300,6 +312,10 @@ class Simulator:
         anchored_log: list[dict[str, Any]] = []
         spread_log: list[dict[str, Any]] = []
         pending_family = None
+        pending_shadow = None
+        pruner = (CausalCandidatePruner(cfg.xlinks_candidates, cfg.xlinks_prune_top_m, cfg.xlinks_prune_window,
+                                        cfg.xlinks_prune_min_days)
+                  if policy == "exclusive_links" and cfg.xlinks_prune_top_m > 0 else None)
 
         hist_ml = pd.Series(dtype=float)
         ml_fc = MLGateForecaster(fundamentals=cfg.fundamentals) if cfg.forecast == "ml" else None
@@ -426,6 +442,13 @@ class Simulator:
                                      if cname in THROUGHPUT_CAP_EFC else caps)
                             cand_plans[cname] = solve_day_lp_with_costs(
                                 path, batt, start_ml, lp_costs, dt_h=1.0, note=f"sim_xlinks_{cname}", **extra, **imp)
+                        if pruner is not None:
+                            # Shadow family of the whole pool: valued after DA publication only (causal scoring).
+                            pending_shadow = build_exclusive_links(
+                                cand_plans, hours, cfg.costs, margin_mult=cfg.spread_margin_mult,
+                                sell_floor=cfg.spread_sell_floor, delivery_day=dkey)
+                            sel = pruner.select(dkey)
+                            cand_plans = {n: cand_plans[n] for n in sel if n in cand_plans}
                         pending_family = build_exclusive_links(
                             cand_plans, hours, cfg.costs, margin_mult=cfg.spread_margin_mult,
                             sell_floor=cfg.spread_sell_floor, delivery_day=dkey)
@@ -478,6 +501,16 @@ class Simulator:
                         "id_price_source": out["id_price_source"],
                         "id_throughput_mwh": out["id_throughput_mwh"],
                     })
+
+            if pruner is not None and is_da_publication_tick(ts) and pending_shadow is not None:
+                sh, pending_shadow = pending_shadow, None
+                sh_px = prices.reindex(sh.hours)
+                if not sh_px.isna().any():
+                    k_sh = (cfg.price_impact_eur_mwh_per_mw if cfg.price_impact_series is None else _k_series(cfg))
+                    sres = clear_exclusive_links(sh, sh_px, impact_eur_mwh_per_mw=k_sh)
+                    pruner.record(sh.delivery_day, values_with_duplicates(
+                        {k: v["value"] for k, v in sres["per_alt"].items()}, sh.meta["duplicates"], pruner.pool,
+                        dup_value=cfg.xlinks_prune_dup_value))
 
             if policy == "exclusive_links" and is_da_publication_tick(ts) and pending_family is not None:
                 fam, pending_family = pending_family, None
@@ -680,6 +713,9 @@ class Simulator:
             "exclusive_links": None if policy != "exclusive_links" else {
                 "margin_mult": cfg.spread_margin_mult, "sell_floor": cfg.spread_sell_floor,
                 "candidates": list(cfg.xlinks_candidates),
+                "prune": None if pruner is None else {"top_m": pruner.top_m, "window_days": pruner.window_days,
+                                                      "min_days": pruner.min_days, "dup_value": cfg.xlinks_prune_dup_value,
+                                                      "log": pruner.log},
                 "assumptions": "price taker; no paradoxically rejected blocks; hourly blocks vs hourly-mean DA; MAR = 1; no SAB fee",
                 "log": spread_log},
             "forecast": cfg.forecast,

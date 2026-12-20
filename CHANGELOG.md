@@ -2,7 +2,21 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.22.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.23.0**. **Paper trading only** throughout.
+
+## 0.23.0 — 2026-12-20
+
+### Added
+
+- `gridpilot_forecast.xlinks_pruning`: `CausalCandidatePruner` (lock + top M-1 candidates by trailing-mean counterfactual clearing value, warm-up in pool order) and `values_with_duplicates` (`inherit` | `zero`).
+- `SimConfig(xlinks_prune_top_m, xlinks_prune_window, xlinks_prune_min_days, xlinks_prune_dup_value)`: the engine shadow-clears the full candidate pool after DA publication (causal scoring) and submits only the selected subset. Default 0 = unchanged v0.22.0 behaviour.
+- `packages/simulator/scripts/run_xlinks_pruning_sim.py` -> `XLINKS_PRUNING_SIM.md`, json, daily csv, png. Docs: RESULTS 5t, SIMULATOR, BIDDING, README.
+- 8 tests (`packages/forecast/tests/test_xlinks_pruning.py` 6, `packages/simulator/tests/test_sim_xlinks_pruning.py` 2).
+
+### Results (paper only, same harness as 0.18.0-0.22.0)
+
+- Pre-declared primary (price taker, N = 0): **adapt6 - all6 -2.36 EUR/day [95 % CI -4.02, -0.52]** (net 77,205 vs 78,065 EUR per 1 MW unit-year; ext13 78,752; lock 74,295): the causal top-6 rule **loses** to the hand-picked six. adapt6 - ext13 -4.25 [-6.14, -2.45]; adapt6 - lock +8.00 [+6.01, +10.46]. At the 1 GW impact-aware fleet (linear slope PROXY): adapt6 - all6 -1.33 [-2.62, +0.30] (n.s.; net 71,359 vs 71,841).
+- Diagnosis: two_cycle is always a duplicate of the lock, so under the pre-declared rule (duplicates inherit the copied schedule's value) it scored as high as the lock and wasted a slot on 356 of 363 days (mean 3.18 distinct alternatives submitted vs 5.36 for all6). POST-HOC, not a headline: with duplicates scored 0 (`xlinks_prune_dup_value="zero"`) adapt6_distinct - all6 is **-0.03 [-0.43, +0.44]** (null) and still -1.91 [-2.54, -1.41] below ext13; it mostly re-selects the all6 members (early 354, p90 342, late 313, p10 308 days). Reading: the ext13 gain comes from submitting *more* alternatives at once, not from picking better ones; a causal 28-day trailing mean cannot predict which extra candidate will win tomorrow.
 
 ## 0.22.0 — 2026-12-19
 

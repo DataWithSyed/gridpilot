@@ -180,3 +180,7 @@ price-taking, no paradoxical rejection and an SAB portfolio; the lock stays the 
 ## Expanded Exclusive Links candidates (v0.22.0)
 
 Beyond the v0.18.0 six, `resolve_candidates` builds early2/late2 (2 h shifts), p25/p75 (fan midpoints, interpolation PROXY), vol_hi/vol_lo (P50 spread x1.5 / x0.75 around the daily mean) and two_cycle (two-EFC cap). Presets: all6, shift, quantile, vol, ext13. Identical schedules are submitted once and the family is checked against the EPEX cap of 24 exclusive blocks. Result: Pre-declared primary (price taker, N = 0): **ext13 - all6 +1.89 EUR/day [95 % CI +1.44, +2.49]** (net 78,752 vs 78,065 EUR per 1 MW unit-year; lock 74,295). ext13 - lock +12.25 [+9.77, +15.59]. At the 1 GW impact-aware fleet (linear slope PROXY): ext13 - all6 **+2.55 [+1.76, +3.67]**, ext13 - lock +11.76 [+9.12, +14.78] (net 72,770 / 71,841 / 68,489) (paper only).
+
+## Causal candidate pruning (v0.23.0)
+
+With a six-slot cap, the causal top-6 of ext13 loses to the fixed all6 (-2.36 [-4.02, -0.52] EUR/day, pre-declared); scoring duplicates 0 brings it level (-0.03 [-0.43, +0.44], post-hoc). The value of ext13 is in submitting more alternatives at once. Paper only.
