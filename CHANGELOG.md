@@ -2,7 +2,20 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.23.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.24.0**. **Paper trading only** throughout.
+
+## 0.24.0 — 2026-12-24
+
+### Added
+
+- `packages/simulator/scripts/run_xlinks_oos_sim.py`: replays the unchanged v0.22.0 Exclusive Links menus (lock, all6, ext13, shift, quantile, vol) on the previous year 2024-11-01 -> 2025-10-30 -> `XLINKS_OOS_SIM.md`, `xlinks_oos_sim.json`, daily csv, png. No library or default changes.
+- 3 tests (`packages/simulator/tests/test_sim_xlinks_oos.py`).
+- Docs: RESULTS 5u, SIMULATOR, README.
+
+### Results (paper only)
+
+- Pre-declared primary (price taker, N = 0): **ext13 - all6 +1.05 EUR/day [95 % CI +0.46, +1.57]** (net 72,239 vs 71,857 EUR per 1 MW unit-year; lock 67,930), smaller than +1.89 on the reference window but still above zero. ext13 - lock +11.84 [+9.26, +14.95]. At 1 GW impact-aware (slope PROXY 3.31 EUR/MWh per GW): ext13 - all6 +1.63 [+1.20, +2.17].
+- Attribution vs all6: quantile +0.77 [+0.52, +1.05], vol +0.34 [-0.19, +0.79] (n.s.), shift +0.05. One loss day, 2025-05-10 (-87.63 EUR; vol_hi with a dropped sell child charged at a less negative hour); post-hoc without it +1.29 [+0.95, +1.69].
 
 ## 0.23.0 — 2026-12-20
 

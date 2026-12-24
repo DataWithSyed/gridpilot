@@ -127,3 +127,8 @@ If you are evaluating this as a product demo, treat it as a **research and sales
 ## Causal candidate pruning (v0.23.0)
 
 `SimConfig(policy="exclusive_links", xlinks_candidates="ext13", xlinks_prune_top_m=6)` submits the lock plus the 5 candidates with the highest trailing `xlinks_prune_window` (28) day mean counterfactual value. The full pool is shadow-cleared only after each day's DA publication, so selections use past days only; the first `xlinks_prune_min_days` (7) scored days use pool order. `xlinks_prune_dup_value="zero"` scores duplicate schedules 0 (post-hoc fix). The log is in `result["exclusive_links"]["prune"]`. Paper only; see `XLINKS_PRUNING_SIM.md`.
+
+
+## Previous-year re-test of the candidate menu (v0.24.0)
+
+`python packages/simulator/scripts/run_xlinks_oos_sim.py` replays lock / all6 / ext13 (and shift / quantile / vol at N = 0) on 2024-11-01 -> 2025-10-30 from the previous-year ML fan dump `results/dumps/ml_lag1res_raw_fans_prev.json` (9 replays, about 7 min) and compares with `xlinks_candidates_sim.json`. The impact slope PROXY is fitted only on data before that window. Paper only; see `XLINKS_OOS_SIM.md`.
