@@ -55,6 +55,9 @@ def main(argv: list[str] | None = None) -> None:
                      help="exclusive_links: preset (lock, all6, shift, quantile, vol, ext13; v0.22.0) or comma list of candidates "
                           "(lock always first; max 24 per EPEX family); one Exclusive Links family, the exchange keeps "
                           "at most one (v0.18.0)")
+    run.add_argument("--xlinks-dropped-child-aware", action="store_true",
+                     help="exclusive_links: re-optimise candidates that discharge in hours where their own ex-ante path "
+                          "is below the sell floor, forbidding discharge there (v0.25.0; default off)")
     run.add_argument("--price-impact", type=float, default=0.0,
                      help="Own-volume price impact k, EUR/MWh per MW of net position (slope x fleet MW; 0 = price taker; v0.19.0)")
     run.add_argument("--impact-aware-planning", action="store_true",
@@ -139,7 +142,8 @@ def main(argv: list[str] | None = None) -> None:
                     spread_margin_mult=args.spread_margin,
                     xlinks_candidates=args.xlinks_candidates,  # str -> resolve_candidates in SimConfig (v0.22.0)
                     price_impact_eur_mwh_per_mw=args.price_impact,
-                    impact_aware_planning=args.impact_aware_planning)
+                    impact_aware_planning=args.impact_aware_planning,
+                    xlinks_dropped_child_aware=args.xlinks_dropped_child_aware)
     if scen.name == "forecast_failure":
         cfg.forecast_bias = 80.0
     print(

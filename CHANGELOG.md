@@ -2,7 +2,25 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.24.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.25.0**. **Paper trading only** throughout.
+
+## 0.25.0 — 2026-12-25
+
+### Added
+
+- Dropped-child-aware Exclusive Links candidates, opt-in: `SimConfig.xlinks_dropped_child_aware` and `gridpilot-sim run --xlinks-dropped-child-aware` (default off, so every earlier result is unchanged). A candidate whose plan discharges in hours where its own ex-ante price path is below the sell floor (those single-period sell children are expected to be rejected) is re-optimised on the same path with discharge forbidden there, and the re-optimised plan is submitted instead.
+- `solve_day_lp_with_costs(..., forbid_discharge_at=None)`: optional hours with discharge fixed to 0 (also in the impact-aware piecewise-linear solve).
+- `expected_dropped_sell_hours` and `simulate_executed_schedule` in `gridpilot_forecast.exclusive_links` (diagnostics: the physical schedule when given sell children are dropped).
+- `packages/simulator/scripts/run_xlinks_dropped_child_sim.py` -> `XLINKS_DROPPED_CHILD_SIM.md`, json, daily csv, png, on both the previous-year and the reference window.
+- 8 tests (`packages/forecast/tests/test_dropped_child_aware.py`, `packages/simulator/tests/test_sim_dropped_child.py`).
+- Docs: RESULTS 5v, SIMULATOR, README.
+
+### Results (paper only)
+
+- Pre-declared primary (previous-year window, price taker, N = 0): **ext13+aware - ext13 +0.365 EUR/day [95 % CI 0.000, +0.980]** (net 72,371.79 vs 72,238.84 EUR per 1 MW unit-year); better on 2 days, worse on 0. Check on the reference window: **+0.518 [+0.008, +1.440]** (78,940.61 vs 78,751.91); better on 5 days, worse on 0.
+- 2025-05-10: ext13 362.41 -> ext13+aware 450.04 EUR, equal to all6 and the lock; the -87.63 EUR failure is removed. ext13+aware - all6+aware +1.279 [+0.947, +1.697] (previous year) and +1.921 [+1.468, +2.504] (reference).
+- all6+aware - all6: +0.134 [0.000, +0.392] and +0.484 [0.000, +1.397]. 1 GW impact-aware: 0.000 (previous year, identical) and +0.050 [-0.005, +0.129] (reference, 2 days slightly worse).
+- Verdict: removes the known failure and is never worse at N = 0 in either window, but the gain is small and the primary CI touches zero. Flag stays opt-in, default off.
 
 ## 0.24.0 — 2026-12-24
 

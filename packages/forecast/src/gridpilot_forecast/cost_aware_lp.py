@@ -60,6 +60,7 @@ def solve_day_lp_with_costs(
     max_discharge_mwh: float | None = None,
     impact_eur_mwh_per_mw: float = 0.0,
     impact_segments: int = 8,
+    forbid_discharge_at=None,
 ) -> dict[pd.Timestamp, Decision]:
     """Daily LP with buy/sell worsened by fee + slippage + degradation.
 
@@ -85,6 +86,9 @@ def solve_day_lp_with_costs(
     quadratic is added as an exact piecewise-linear upper envelope with ``impact_segments`` equal
     segments per direction and hour (exact at the breakpoints, over-states the cost between them by at
     most k w^2 / 4 per hour for segment width w). Charging and discharging are penalised separately,
+    ``forbid_discharge_at`` (v0.25.0) is an optional iterable of timestamps whose discharge
+    variable is fixed to 0 (used to re-plan a candidate without sell children that are expected
+    to be out of the money); ``None`` (default) leaves the LP unchanged.
     which equals k q^2 whenever the LP does not charge and discharge in the same hour. 0 (default)
     leaves the LP unchanged.
     """
@@ -114,6 +118,15 @@ def solve_day_lp_with_costs(
     e_max = battery.soc_max * battery.energy_mwh
     emax = battery.power_mw * dt_h
     bounds = [(0.0, emax)] * T + [(0.0, emax)] * T
+    # v0.25.0: optional hours where discharge is not allowed (dropped-child-aware candidates).
+    # None (default) leaves the LP unchanged.
+    forbid_idx: set = set()
+    if forbid_discharge_at is not None:
+        forbid_set = {pd.Timestamp(t) for t in forbid_discharge_at}
+        for i, ts in enumerate(prices.index):
+            if pd.Timestamp(ts) in forbid_set:
+                bounds[T + i] = (0.0, 0.0)
+                forbid_idx.add(i)
     A_ub = []
     b_ub = []
     eta_c = battery.eta_charge
@@ -140,7 +153,8 @@ def solve_day_lp_with_costs(
         b_ub.append(max(0.0, float(max_discharge_mwh)))
     if k_imp > 0:
         res, x = _solve_with_impact(c_obj, np.asarray(A_ub), np.asarray(b_ub), emax,
-                                    k_imp if k_vec is None else k_vec, int(impact_segments), dt_h)
+                                    k_imp if k_vec is None else k_vec, int(impact_segments), dt_h,
+                                    forbid_discharge_idx=forbid_idx)
     else:
         res = linprog(c_obj, A_ub=np.asarray(A_ub), b_ub=np.asarray(b_ub), bounds=bounds, method="highs")
         x = res.x if res.success else None
@@ -168,7 +182,7 @@ def impact_segment_costs(emax_mwh: float, k: float, segments: int, dt_h: float =
     return w, float(k) * (2 * s + 1) * w / float(dt_h)
 
 
-def _solve_with_impact(c_obj, A_ub, b_ub, emax, k, segments, dt_h):
+def _solve_with_impact(c_obj, A_ub, b_ub, emax, k, segments, dt_h, forbid_discharge_idx=()):
     """Expand every grid_in / grid_out variable into ``segments`` pieces with rising impact cost."""
     n = len(c_obj)
     owner = np.repeat(np.arange(n), segments)  # expanded var -> original var
@@ -183,7 +197,12 @@ def _solve_with_impact(c_obj, A_ub, b_ub, emax, k, segments, dt_h):
         extra = np.concatenate([pc for _, pc in parts])
     c_exp = np.asarray(c_obj, float)[owner] + extra
     A_exp = A_ub[:, owner] if len(A_ub) else A_ub
-    res = linprog(c_exp, A_ub=A_exp, b_ub=b_ub, bounds=[(0.0, w)] * (n * segments), method="highs")
+    bounds_exp = [(0.0, w)] * (n * segments)
+    T_imp = n // 2
+    for i in forbid_discharge_idx:  # v0.25.0: all segments of a forbidden discharge hour
+        for sg in range(int(segments)):
+            bounds_exp[(T_imp + i) * int(segments) + sg] = (0.0, 0.0)
+    res = linprog(c_exp, A_ub=A_exp, b_ub=b_ub, bounds=bounds_exp, method="highs")
     x = np.bincount(owner, weights=res.x, minlength=n) if res.success else None
     return res, x
 

@@ -334,3 +334,44 @@ def candidate_price_paths(fan: pd.DataFrame, names=DEFAULT_CANDIDATES) -> dict:
         else:
             raise ValueError(f"unknown candidate {n!r}; known: {KNOWN_CANDIDATES}")
     return paths
+
+
+def expected_dropped_sell_hours(plan: dict, path: pd.Series, sell_floor: float = 0.0) -> list:
+    """Net discharge hours of ``plan`` whose ex-ante price on ``path`` is below the sell floor (v0.25.0).
+
+    A single-period SELL child with limit ``sell_floor`` is rejected when its realised price is below
+    the floor. At gate closure the realised price is unknown, so the candidate's own ex-ante price
+    path is used as the predictor: a discharge hour with path price < sell_floor is *expected* to be
+    dropped. Hours missing from ``path`` are ignored.
+    """
+    out = []
+    for t in path.index:
+        if _net(plan.get(t)) < -_EPS and np.isfinite(path.loc[t]) and float(path.loc[t]) < float(sell_floor):
+            out.append(t)
+    return out
+
+
+def simulate_executed_schedule(plan: dict, hours, battery, start_soc: float, dropped=()) -> dict:
+    """Physical schedule that executes when the sell children in ``dropped`` are rejected (v0.25.0).
+
+    Walks the delivery hours in order: a dropped discharge hour does nothing, every other planned
+    action is clipped to the battery power and SoC limits exactly as the simulator does. Returns
+    hour -> (charge_mw, discharge_mw) of the executed (grid-side) action. Used for diagnostics and
+    tests; the candidate itself is re-optimised rather than clipped.
+    """
+    eta_c, eta_d = battery.eta_charge, battery.eta_discharge
+    e = float(start_soc) * battery.energy_mwh
+    e_min, e_max = battery.soc_min * battery.energy_mwh, battery.soc_max * battery.energy_mwh
+    dropped = set(dropped)
+    out = {}
+    for t in hours:
+        n = _net(plan.get(t))
+        ch = dh = 0.0
+        if n > _EPS:
+            ch = min(n, battery.power_mw, max(0.0, (e_max - e) / eta_c))
+            e += ch * eta_c
+        elif n < -_EPS and t not in dropped:
+            dh = min(-n, battery.power_mw, max(0.0, (e - e_min) * eta_d))
+            e -= dh / eta_d
+        out[t] = (float(ch), float(dh))
+    return out

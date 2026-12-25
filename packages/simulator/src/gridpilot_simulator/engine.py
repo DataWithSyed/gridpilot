@@ -24,6 +24,7 @@ from gridpilot_core.strategy import Decision, ThresholdArbitrage
 from gridpilot_forecast.cost_aware_lp import solve_day_lp_with_costs, water_value_on_path
 from gridpilot_forecast.block_orders import apply_outcome, build_spread_family, clear_linked_pair
 from gridpilot_forecast.exclusive_links import (THROUGHPUT_CAP_EFC, DEFAULT_CANDIDATES, apply_exclusive_outcome,
+                                                expected_dropped_sell_hours, plan_signature,
                                                 build_exclusive_links, candidate_price_paths, clear_exclusive_links,
                                                 resolve_candidates)
 from gridpilot_forecast.xlinks_pruning import CausalCandidatePruner, values_with_duplicates
@@ -128,6 +129,37 @@ def _k_hours(cfg, hours) -> np.ndarray:
     return np.array([_k_at(cfg, t) for t in hours], float)
 
 
+def _dropped_child_aware_plans(cand_plans, fan_d, hours, batt, start, lp_costs, caps, imp, cfg):
+    """v0.25.0: re-optimise candidates that rely on sell children expected to be out of the money.
+
+    For each candidate, discharge hours whose own ex-ante price path is below the sell floor are
+    treated as sell children that will be rejected. The candidate is re-solved on the same path with
+    discharge forbidden there (same costs, caps and impact settings), repeatedly if the new plan
+    discharges in further below-floor hours. Candidates without such hours are returned unchanged.
+    Ex-ante only: no realised delivery-day price is used. Paper trading only.
+    """
+    paths = candidate_price_paths(fan_d, tuple(cand_plans))
+    out, log = {}, []
+    for cname, plan in cand_plans.items():
+        path = paths[cname]
+        forbidden: list = []
+        cur = plan
+        for _ in range(len(hours) + 1):
+            bad = [t for t in expected_dropped_sell_hours(cur, path, cfg.spread_sell_floor) if t not in forbidden]
+            if not bad:
+                break
+            forbidden.extend(bad)
+            extra = ({"max_throughput_mwh": 2.0 * THROUGHPUT_CAP_EFC[cname] * batt.energy_mwh}
+                     if cname in THROUGHPUT_CAP_EFC else caps)
+            cur = solve_day_lp_with_costs(path, batt, start, lp_costs, dt_h=1.0,
+                                          note=f"sim_xlinks_{cname}_dca", forbid_discharge_at=forbidden, **extra, **imp)
+        out[cname] = cur
+        if forbidden:
+            log.append({"candidate": cname, "expected_dropped_hours": [str(t) for t in forbidden],
+                        "changed": plan_signature(cur, hours) != plan_signature(plan, hours)})
+    return out, log
+
+
 @dataclass
 class SimConfig:
     speed: float = 0.0
@@ -179,6 +211,11 @@ class SimConfig:
     xlinks_prune_window: int = 28
     xlinks_prune_min_days: int = 7
     xlinks_prune_dup_value: str = "inherit"  # inherit (pre-declared) | zero (post-hoc: duplicates score 0)
+    # v0.25.0: dropped-child-aware candidates. False = submit each candidate plan as optimised (v0.18.0+).
+    # True = a candidate whose plan discharges in hours where its own ex-ante price path is below the sell
+    # floor (those single-period sell children are expected to be rejected) is re-optimised on the same path
+    # with discharge forbidden in those hours, and the re-optimised plan is submitted instead.
+    xlinks_dropped_child_aware: bool = False
     # Warranty EFC budget (v0.10.0). "none" keeps the original behaviour.
     efc_budget: str = "none"  # none | flat | bank | shadow
     efc_lambda_max: float = 5.0  # shadow mode: max extra wear addend, €/MWh (v0.9.0 out-of-sample pick)
@@ -313,6 +350,7 @@ class Simulator:
         spread_log: list[dict[str, Any]] = []
         pending_family = None
         pending_shadow = None
+        dca_by_day: dict = {}
         pruner = (CausalCandidatePruner(cfg.xlinks_candidates, cfg.xlinks_prune_top_m, cfg.xlinks_prune_window,
                                         cfg.xlinks_prune_min_days)
                   if policy == "exclusive_links" and cfg.xlinks_prune_top_m > 0 else None)
@@ -442,6 +480,9 @@ class Simulator:
                                      if cname in THROUGHPUT_CAP_EFC else caps)
                             cand_plans[cname] = solve_day_lp_with_costs(
                                 path, batt, start_ml, lp_costs, dt_h=1.0, note=f"sim_xlinks_{cname}", **extra, **imp)
+                        if cfg.xlinks_dropped_child_aware:
+                            cand_plans, dca_by_day[dkey] = _dropped_child_aware_plans(
+                                cand_plans, fan_d, hours, batt, start_ml, lp_costs, caps, imp, cfg)
                         if pruner is not None:
                             # Shadow family of the whole pool: valued after DA publication only (causal scoring).
                             pending_shadow = build_exclusive_links(
@@ -533,6 +574,8 @@ class Simulator:
                                                             + abs(_net_decision(d.charge_mw, d.discharge_mw)[1])
                                                             for d in apply_exclusive_outcome(fam, res).values()), 4),
                                   "values": {k: round(v["value"], 3) for k, v in res["per_alt"].items()}})
+                if cfg.xlinks_dropped_child_aware:
+                    entry["dropped_child_aware"] = dca_by_day.get(fam.delivery_day, [])
                 spread_log.append(entry)
                 events.append({"ts": str(ts), "type": "exclusive_links_clearing", "delivery_day": fam.delivery_day,
                                "outcome": entry["outcome"]})
@@ -713,6 +756,7 @@ class Simulator:
             "exclusive_links": None if policy != "exclusive_links" else {
                 "margin_mult": cfg.spread_margin_mult, "sell_floor": cfg.spread_sell_floor,
                 "candidates": list(cfg.xlinks_candidates),
+                "dropped_child_aware": bool(cfg.xlinks_dropped_child_aware),
                 "prune": None if pruner is None else {"top_m": pruner.top_m, "window_days": pruner.window_days,
                                                       "min_days": pruner.min_days, "dup_value": cfg.xlinks_prune_dup_value,
                                                       "log": pruner.log},

@@ -132,3 +132,8 @@ If you are evaluating this as a product demo, treat it as a **research and sales
 ## Previous-year re-test of the candidate menu (v0.24.0)
 
 `python packages/simulator/scripts/run_xlinks_oos_sim.py` replays lock / all6 / ext13 (and shift / quantile / vol at N = 0) on 2024-11-01 -> 2025-10-30 from the previous-year ML fan dump `results/dumps/ml_lag1res_raw_fans_prev.json` (9 replays, about 7 min) and compares with `xlinks_candidates_sim.json`. The impact slope PROXY is fitted only on data before that window. Paper only; see `XLINKS_OOS_SIM.md`.
+
+
+## Dropped-child-aware candidates (v0.25.0)
+
+`SimConfig(policy="exclusive_links", xlinks_candidates="ext13", xlinks_dropped_child_aware=True)` or `gridpilot-sim run --policy exclusive_links --xlinks-candidates ext13 --xlinks-dropped-child-aware`. Each candidate whose plan has a net discharge hour where its own ex-ante path is below `spread_sell_floor` is re-solved on that path with `forbid_discharge_at` set to those hours (iterated if new below-floor discharge hours appear). The per-day log lists the replanned candidates under `dropped_child_aware`. Default off. Benchmark: `PYTHONPATH=packages/simulator/src python packages/simulator/scripts/run_xlinks_dropped_child_sim.py` (14 replays, about 17 min). Paper only; see `XLINKS_DROPPED_CHILD_SIM.md`.
