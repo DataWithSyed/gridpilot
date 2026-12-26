@@ -2,7 +2,27 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.25.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.26.0**. **Paper trading only** throughout.
+
+## 0.26.0 — 2026-12-26
+
+### Added
+
+- Three-year stability check of the unchanged v0.25.0 Exclusive Links arms (lock, all6, all6+dca, ext13, ext13+dca), adding an earlier year W1 2023-11-01 -> 2024-10-30 that no earlier Exclusive Links result used, next to W2 2024-11-01 -> 2025-10-30 and W3 2025-11-01 -> 2026-10-30 (1,093 delivery days). No library behaviour or default changes.
+- `packages/simulator/src/gridpilot_simulator/multiyear.py`: disjoint-window check, within-window stratified moving-block bootstrap CI, realised daily price-spread terciles (descriptive), regime breakdown, walk-forward arm selection.
+- `packages/simulator/scripts/run_xlinks_multiyear_sim.py` -> `XLINKS_MULTIYEAR_SIM.md`, json, daily csv, png.
+- 8 tests (`packages/simulator/tests/test_sim_multiyear.py`).
+- Docs: RESULTS 5w, README.
+
+### Results (paper only)
+
+- Pre-declared primary (W1, price taker, N = 0): **ext13+dca - ext13 +0.230 EUR/day [95 % CI +0.000, +0.668]** (54,544.82 vs 54,460.90 EUR per 1 MW unit-year); better on 3 of 365 days, worse on 0.
+- Pooled over three years: ext13+dca - ext13 **+0.371 [+0.067, +0.829]**; never worse on any of the 1,093 days. ext13 - all6 pooled **+1.450 [+1.145, +1.761]** (+1.42 / +1.05 / +1.89 per window). ext13+dca - lock pooled +11.821 [+10.276, +13.195].
+- By realised spread tercile (pooled, descriptive): dca gain +0.038 [+0.000, +0.126] low, +0.279 [+0.014, +0.701] mid, +0.798 [+0.000, +1.942] high spread.
+- Walk-forward arm choice picked ext13+dca for W2 and for W3 and it was the best arm in both test windows (regret 0).
+- 1 GW impact-aware (linear slope PROXY): dca gain pooled +0.024 [+0.003, +0.051], near zero.
+- Caveat: on W1 ext13 lost to all6 on 2024-10-17 (-11.88 EUR) and dca did not repair it.
+- Verdict: dca never hurt as a price taker over three years and adds a small average gain that acts on about 1 % of days. It stays opt-in and off by default.
 
 ## 0.25.0 — 2026-12-25
 
