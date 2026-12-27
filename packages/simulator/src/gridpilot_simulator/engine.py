@@ -28,6 +28,7 @@ from gridpilot_forecast.exclusive_links import (THROUGHPUT_CAP_EFC, DEFAULT_CAND
                                                 build_exclusive_links, candidate_price_paths, clear_exclusive_links,
                                                 resolve_candidates)
 from gridpilot_forecast.xlinks_pruning import CausalCandidatePruner, values_with_duplicates
+from gridpilot_forecast.xlinks_scenario_drop import scenario_below_floor_probability, scenario_drop_hours
 from gridpilot_forecast.fill_learning import DEFAULT_SHADE_GRID, FillLearner, build_shaded_anchored_curves
 from gridpilot_forecast.bid_curves import build_curves_for_day, build_water_value_curves_for_day, rolling_hod_quantiles
 from gridpilot_forecast.cvar_lp import fan_residual_scenarios, historical_day_scenarios, solve_day_lp_cvar
@@ -160,6 +161,45 @@ def _dropped_child_aware_plans(cand_plans, fan_d, hours, batt, start, lp_costs, 
     return out, log
 
 
+def _scenario_drop_plans(cand_plans, fan_d, hours, batt, start, lp_costs, caps, imp, cfg, scenarios):
+    """v0.27.0: dropped-child handling for sell children dropped despite a forecast above the floor.
+
+    Starts from the v0.25.0 rule (discharge hours whose own ex-ante path is below the sell floor) and adds
+    discharge hours whose fan-residual scenario probability of a realised price below the sell floor is at
+    least ``cfg.xlinks_scenario_drop_threshold``. Flagged hours get discharge forbidden and the candidate is
+    re-optimised on its own path, repeatedly if the new plan discharges in further flagged hours. With no
+    scenarios (fewer than the minimum past days) this reduces exactly to the v0.25.0 rule. Ex-ante only.
+    """
+    paths = candidate_price_paths(fan_d, tuple(cand_plans))
+    p50 = fan_d["p50"].astype(float)
+    thr = float(cfg.xlinks_scenario_drop_threshold)
+    out, log = {}, []
+    for cname, plan in cand_plans.items():
+        path = paths[cname]
+        prob = scenario_below_floor_probability(path, p50, scenarios, cfg.spread_sell_floor)
+        forbidden: list = []
+        extra_flagged: list = []
+        cur = plan
+        for _ in range(len(hours) + 1):
+            base = expected_dropped_sell_hours(cur, path, cfg.spread_sell_floor)
+            scen = scenario_drop_hours(cur, prob, thr) if scenarios else []
+            bad = [t for t in dict.fromkeys(list(base) + list(scen)) if t not in forbidden]
+            if not bad:
+                break
+            extra_flagged.extend(t for t in bad if t not in base)
+            forbidden.extend(bad)
+            extra = ({"max_throughput_mwh": 2.0 * THROUGHPUT_CAP_EFC[cname] * batt.energy_mwh}
+                     if cname in THROUGHPUT_CAP_EFC else caps)
+            cur = solve_day_lp_with_costs(path, batt, start, lp_costs, dt_h=1.0,
+                                          note=f"sim_xlinks_{cname}_sdp", forbid_discharge_at=forbidden, **extra, **imp)
+        out[cname] = cur
+        if forbidden:
+            log.append({"candidate": cname, "forbidden_hours": [str(t) for t in forbidden],
+                        "scenario_only_hours": [str(t) for t in extra_flagged],
+                        "changed": plan_signature(cur, hours) != plan_signature(plan, hours)})
+    return out, log
+
+
 @dataclass
 class SimConfig:
     speed: float = 0.0
@@ -216,6 +256,13 @@ class SimConfig:
     # floor (those single-period sell children are expected to be rejected) is re-optimised on the same path
     # with discharge forbidden in those hours, and the re-optimised plan is submitted instead.
     xlinks_dropped_child_aware: bool = False
+    # v0.27.0: scenario check for sell children dropped despite a forecast above the floor. None = off.
+    # A float in (0, 1] is the probability threshold: a candidate discharge hour is treated as expected to be
+    # dropped when the share of fan-residual scenarios (last xlinks_scenario_drop_days public delivery days)
+    # with price below the sell floor is >= threshold, in addition to the v0.25.0 path-below-floor rule.
+    xlinks_scenario_drop_threshold: float | None = None
+    xlinks_scenario_drop_days: int = 60
+    xlinks_scenario_drop_min_days: int = 10
     # Warranty EFC budget (v0.10.0). "none" keeps the original behaviour.
     efc_budget: str = "none"  # none | flat | bank | shadow
     efc_lambda_max: float = 5.0  # shadow mode: max extra wear addend, €/MWh (v0.9.0 out-of-sample pick)
@@ -265,6 +312,10 @@ class SimConfig:
         candidate_price_paths(pd.DataFrame({"p10": [0.0], "p50": [0.0], "p90": [0.0]}), self.xlinks_candidates)
         if int(self.xlinks_prune_top_m) < 0 or int(self.xlinks_prune_window) < 1 or int(self.xlinks_prune_min_days) < 0:
             raise ValueError("xlinks_prune_top_m >= 0, xlinks_prune_window >= 1, xlinks_prune_min_days >= 0 required")
+        if self.xlinks_scenario_drop_threshold is not None and not (0.0 < float(self.xlinks_scenario_drop_threshold) <= 1.0):
+            raise ValueError("xlinks_scenario_drop_threshold must be None or in (0, 1]")
+        if int(self.xlinks_scenario_drop_days) < 1 or int(self.xlinks_scenario_drop_min_days) < 1:
+            raise ValueError("xlinks_scenario_drop_days and xlinks_scenario_drop_min_days must be >= 1")
         if self.xlinks_prune_dup_value not in ("inherit", "zero"):
             raise ValueError("xlinks_prune_dup_value must be 'inherit' or 'zero'")
         if self.cvar_scenarios not in ("history", "fan_residual"):
@@ -351,6 +402,8 @@ class Simulator:
         pending_family = None
         pending_shadow = None
         dca_by_day: dict = {}
+        sdp_by_day: dict = {}
+        sdp_scenarios_by_day: dict = {}
         pruner = (CausalCandidatePruner(cfg.xlinks_candidates, cfg.xlinks_prune_top_m, cfg.xlinks_prune_window,
                                         cfg.xlinks_prune_min_days)
                   if policy == "exclusive_links" and cfg.xlinks_prune_top_m > 0 else None)
@@ -483,6 +536,14 @@ class Simulator:
                         if cfg.xlinks_dropped_child_aware:
                             cand_plans, dca_by_day[dkey] = _dropped_child_aware_plans(
                                 cand_plans, fan_d, hours, batt, start_ml, lp_costs, caps, imp, cfg)
+                        if cfg.xlinks_scenario_drop_threshold is not None:
+                            past_s = {d: f for d, f in forecasts.items() if d != dkey}
+                            scen_s = fan_residual_scenarios(fan_d["p50"], past_s, seen,
+                                                            n_days=int(cfg.xlinks_scenario_drop_days),
+                                                            min_days=int(cfg.xlinks_scenario_drop_min_days))
+                            sdp_scenarios_by_day[dkey] = len(scen_s)
+                            cand_plans, sdp_by_day[dkey] = _scenario_drop_plans(
+                                cand_plans, fan_d, hours, batt, start_ml, lp_costs, caps, imp, cfg, scen_s)
                         if pruner is not None:
                             # Shadow family of the whole pool: valued after DA publication only (causal scoring).
                             pending_shadow = build_exclusive_links(
@@ -576,6 +637,9 @@ class Simulator:
                                   "values": {k: round(v["value"], 3) for k, v in res["per_alt"].items()}})
                 if cfg.xlinks_dropped_child_aware:
                     entry["dropped_child_aware"] = dca_by_day.get(fam.delivery_day, [])
+                if cfg.xlinks_scenario_drop_threshold is not None:
+                    entry["scenario_drop"] = sdp_by_day.get(fam.delivery_day, [])
+                    entry["scenario_drop_n_scenarios"] = sdp_scenarios_by_day.get(fam.delivery_day, 0)
                 spread_log.append(entry)
                 events.append({"ts": str(ts), "type": "exclusive_links_clearing", "delivery_day": fam.delivery_day,
                                "outcome": entry["outcome"]})
@@ -757,6 +821,9 @@ class Simulator:
                 "margin_mult": cfg.spread_margin_mult, "sell_floor": cfg.spread_sell_floor,
                 "candidates": list(cfg.xlinks_candidates),
                 "dropped_child_aware": bool(cfg.xlinks_dropped_child_aware),
+                "scenario_drop": None if cfg.xlinks_scenario_drop_threshold is None else {
+                    "threshold": float(cfg.xlinks_scenario_drop_threshold), "days": int(cfg.xlinks_scenario_drop_days),
+                    "min_days": int(cfg.xlinks_scenario_drop_min_days)},
                 "prune": None if pruner is None else {"top_m": pruner.top_m, "window_days": pruner.window_days,
                                                       "min_days": pruner.min_days, "dup_value": cfg.xlinks_prune_dup_value,
                                                       "log": pruner.log},

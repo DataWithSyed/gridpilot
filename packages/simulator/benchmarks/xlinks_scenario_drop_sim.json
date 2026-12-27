@@ -1,0 +1,986 @@
+{
+  "paper_trading_only": true,
+  "no_real_orders": true,
+  "windows": {
+    "w1_2023_24": [
+      "2023-11-01",
+      "2024-10-30 23:00"
+    ],
+    "w2_2024_25": [
+      "2024-11-01",
+      "2025-10-30 23:00"
+    ],
+    "w3_2025_26": [
+      "2025-11-01",
+      "2026-10-30 23:00"
+    ]
+  },
+  "pre_declared": {
+    "primary": "W1 2023-11-01 -> 2024-10-30, N=0: ext13+sdp50 minus ext13+dca",
+    "stability": [
+      "same contrast on W2, W3 and pooled over the three windows"
+    ],
+    "secondary": [
+      "N=0: ext13+sdp50 minus ext13",
+      "N=0: thresholds 0.3 and 0.7 minus dca",
+      "N=1000 impact-aware: ext13+sdp50 minus ext13+dca"
+    ]
+  },
+  "slope_proxy_linear": {
+    "w1_2023_24": {
+      "slope_eur_mwh_per_mw": 0.0035219194891550907,
+      "slope_eur_mwh_per_gw": 3.5219194891550907,
+      "hours": 7296,
+      "days": 304,
+      "within_r2": 0.7352114361048695,
+      "sample": "2023-01-01 -> 2023-10-31 (before 2023-11-01)"
+    },
+    "w2_2024_25": {
+      "slope_eur_mwh_per_mw": 0.0033086129441708186,
+      "slope_eur_mwh_per_gw": 3.3086129441708185,
+      "hours": 16080,
+      "days": 670,
+      "within_r2": 0.737873032201739,
+      "sample": "2023-01-01 -> 2024-10-31 (before the previous-year window)"
+    },
+    "w3_2025_26": {
+      "slope_eur_mwh_per_mw": 0.0035665928773240844,
+      "slope_eur_mwh_per_gw": 3.5665928773240845,
+      "hours": 24840,
+      "days": 1035,
+      "within_r2": 0.6934760784435074,
+      "sample": "2023-01-01 -> 2025-10-31 (before the sim window)",
+      "regressor": "TSO DA residual-load forecast = load_fc - solar_fc - wind_on_fc - wind_off_fc",
+      "in_window_check_eur_mwh_per_gw": 4.003459849139514
+    }
+  },
+  "arms": [
+    {
+      "window": "w1_2023_24",
+      "arm": "lock",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 50711.8548385992,
+      "net_eur_per_day": 138.936588598902,
+      "net_loss_days": 21,
+      "days_with_dropped_children": 0,
+      "days_with_flagged_candidates": 0,
+      "candidates_replanned": 0,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 0,
+      "chosen": {}
+    },
+    {
+      "window": "w1_2023_24",
+      "arm": "ext13",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 54460.90439235147,
+      "net_eur_per_day": 149.20795723931906,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 1,
+      "days_with_flagged_candidates": 0,
+      "candidates_replanned": 0,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 0,
+      "chosen": {
+        "lock": 97,
+        "p90": 54,
+        "p75": 35,
+        "p25": 34,
+        "p10": 33,
+        "late": 33,
+        "one_cycle": 19,
+        "vol_hi": 19,
+        "early": 18,
+        "vol_lo": 6,
+        "early2": 4,
+        "two_cycle": 1
+      }
+    },
+    {
+      "window": "w1_2023_24",
+      "arm": "ext13_dca",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 54544.81694496577,
+      "net_eur_per_day": 149.43785464374176,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 2,
+      "days_with_flagged_candidates": 0,
+      "candidates_replanned": 0,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 0,
+      "chosen": {
+        "lock": 97,
+        "p90": 54,
+        "p75": 35,
+        "p25": 34,
+        "p10": 34,
+        "late": 33,
+        "vol_hi": 20,
+        "early": 18,
+        "one_cycle": 18,
+        "vol_lo": 6,
+        "early2": 3,
+        "late2": 1,
+        "two_cycle": 1
+      }
+    },
+    {
+      "window": "w1_2023_24",
+      "arm": "ext13_sdp50",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 54544.81694496577,
+      "net_eur_per_day": 149.43785464374176,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 2,
+      "days_with_flagged_candidates": 8,
+      "candidates_replanned": 36,
+      "days_with_scenario_only_flags": 2,
+      "days_without_scenarios": 10,
+      "chosen": {
+        "lock": 97,
+        "p90": 54,
+        "p75": 35,
+        "p25": 34,
+        "p10": 34,
+        "late": 33,
+        "vol_hi": 20,
+        "early": 18,
+        "one_cycle": 18,
+        "vol_lo": 6,
+        "early2": 3,
+        "late2": 1,
+        "two_cycle": 1
+      }
+    },
+    {
+      "window": "w1_2023_24",
+      "arm": "ext13_sdp30",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 54545.81161864998,
+      "net_eur_per_day": 149.44057977712316,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 2,
+      "days_with_flagged_candidates": 14,
+      "candidates_replanned": 53,
+      "days_with_scenario_only_flags": 10,
+      "days_without_scenarios": 10,
+      "chosen": {
+        "lock": 97,
+        "p90": 53,
+        "p75": 35,
+        "p25": 34,
+        "p10": 34,
+        "late": 33,
+        "vol_hi": 20,
+        "early": 19,
+        "one_cycle": 18,
+        "vol_lo": 6,
+        "early2": 3,
+        "late2": 1,
+        "two_cycle": 1
+      }
+    },
+    {
+      "window": "w1_2023_24",
+      "arm": "ext13_sdp70",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 54544.81694496577,
+      "net_eur_per_day": 149.43785464374176,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 2,
+      "days_with_flagged_candidates": 8,
+      "candidates_replanned": 30,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 10,
+      "chosen": {
+        "lock": 97,
+        "p90": 54,
+        "p75": 35,
+        "p25": 34,
+        "p10": 34,
+        "late": 33,
+        "vol_hi": 20,
+        "early": 18,
+        "one_cycle": 18,
+        "vol_lo": 6,
+        "early2": 3,
+        "late2": 1,
+        "two_cycle": 1
+      }
+    },
+    {
+      "window": "w1_2023_24",
+      "arm": "ext13_dca",
+      "fleet_mw": 1000,
+      "k": 3.5219194891550907,
+      "net_eur": 48407.277473775546,
+      "net_eur_per_day": 132.6226780103442,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 1,
+      "days_with_flagged_candidates": 0,
+      "candidates_replanned": 0,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 0,
+      "chosen": {
+        "vol_hi": 66,
+        "p90": 49,
+        "p75": 44,
+        "p10": 42,
+        "vol_lo": 33,
+        "lock": 30,
+        "late": 24,
+        "p25": 22,
+        "early": 19,
+        "one_cycle": 13,
+        "early2": 4,
+        "late2": 3
+      }
+    },
+    {
+      "window": "w1_2023_24",
+      "arm": "ext13_sdp50",
+      "fleet_mw": 1000,
+      "k": 3.5219194891550907,
+      "net_eur": 48407.277473775546,
+      "net_eur_per_day": 132.6226780103442,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 1,
+      "days_with_flagged_candidates": 5,
+      "candidates_replanned": 35,
+      "days_with_scenario_only_flags": 2,
+      "days_without_scenarios": 10,
+      "chosen": {
+        "vol_hi": 66,
+        "p90": 49,
+        "p75": 44,
+        "p10": 42,
+        "vol_lo": 33,
+        "lock": 30,
+        "late": 24,
+        "p25": 22,
+        "early": 19,
+        "one_cycle": 13,
+        "early2": 4,
+        "late2": 3
+      }
+    },
+    {
+      "window": "w2_2024_25",
+      "arm": "lock",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 67930.43456513158,
+      "net_eur_per_day": 186.62207298113063,
+      "net_loss_days": 15,
+      "days_with_dropped_children": 0,
+      "days_with_flagged_candidates": 0,
+      "candidates_replanned": 0,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 0,
+      "chosen": {}
+    },
+    {
+      "window": "w2_2024_25",
+      "arm": "ext13",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 72238.83857745917,
+      "net_eur_per_day": 198.45834774027233,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 3,
+      "days_with_flagged_candidates": 0,
+      "candidates_replanned": 0,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 0,
+      "chosen": {
+        "lock": 89,
+        "p90": 56,
+        "p75": 38,
+        "p10": 31,
+        "early": 29,
+        "late": 29,
+        "p25": 25,
+        "one_cycle": 23,
+        "vol_hi": 21,
+        "vol_lo": 8,
+        "early2": 3,
+        "late2": 1
+      }
+    },
+    {
+      "window": "w2_2024_25",
+      "arm": "ext13_dca",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 72371.79144588023,
+      "net_eur_per_day": 198.82360287329718,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 1,
+      "days_with_flagged_candidates": 0,
+      "candidates_replanned": 0,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 0,
+      "chosen": {
+        "lock": 91,
+        "p90": 56,
+        "p75": 37,
+        "p10": 31,
+        "early": 29,
+        "late": 29,
+        "p25": 25,
+        "one_cycle": 23,
+        "vol_hi": 20,
+        "vol_lo": 8,
+        "early2": 3,
+        "late2": 1
+      }
+    },
+    {
+      "window": "w2_2024_25",
+      "arm": "ext13_sdp50",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 72371.79144588023,
+      "net_eur_per_day": 198.82360287329718,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 1,
+      "days_with_flagged_candidates": 13,
+      "candidates_replanned": 14,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 10,
+      "chosen": {
+        "lock": 91,
+        "p90": 56,
+        "p75": 37,
+        "p10": 31,
+        "early": 29,
+        "late": 29,
+        "p25": 25,
+        "one_cycle": 23,
+        "vol_hi": 20,
+        "vol_lo": 8,
+        "early2": 3,
+        "late2": 1
+      }
+    },
+    {
+      "window": "w2_2024_25",
+      "arm": "ext13_sdp30",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 72371.79144588023,
+      "net_eur_per_day": 198.82360287329718,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 1,
+      "days_with_flagged_candidates": 18,
+      "candidates_replanned": 20,
+      "days_with_scenario_only_flags": 5,
+      "days_without_scenarios": 10,
+      "chosen": {
+        "lock": 91,
+        "p90": 56,
+        "p75": 37,
+        "p10": 31,
+        "early": 29,
+        "late": 29,
+        "p25": 25,
+        "one_cycle": 23,
+        "vol_hi": 20,
+        "vol_lo": 8,
+        "early2": 3,
+        "late2": 1
+      }
+    },
+    {
+      "window": "w2_2024_25",
+      "arm": "ext13_sdp70",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 72371.79144588023,
+      "net_eur_per_day": 198.82360287329718,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 1,
+      "days_with_flagged_candidates": 13,
+      "candidates_replanned": 14,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 10,
+      "chosen": {
+        "lock": 91,
+        "p90": 56,
+        "p75": 37,
+        "p10": 31,
+        "early": 29,
+        "late": 29,
+        "p25": 25,
+        "one_cycle": 23,
+        "vol_hi": 20,
+        "vol_lo": 8,
+        "early2": 3,
+        "late2": 1
+      }
+    },
+    {
+      "window": "w2_2024_25",
+      "arm": "ext13_dca",
+      "fleet_mw": 1000,
+      "k": 3.3086129441708185,
+      "net_eur": 66402.92722321606,
+      "net_eur_per_day": 182.42562423960484,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 2,
+      "days_with_flagged_candidates": 0,
+      "candidates_replanned": 0,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 0,
+      "chosen": {
+        "vol_hi": 61,
+        "p90": 50,
+        "p75": 48,
+        "vol_lo": 34,
+        "late": 30,
+        "lock": 30,
+        "p10": 28,
+        "one_cycle": 25,
+        "p25": 21,
+        "early": 16,
+        "early2": 4
+      }
+    },
+    {
+      "window": "w2_2024_25",
+      "arm": "ext13_sdp50",
+      "fleet_mw": 1000,
+      "k": 3.3086129441708185,
+      "net_eur": 66402.92722321606,
+      "net_eur_per_day": 182.42562423960484,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 2,
+      "days_with_flagged_candidates": 7,
+      "candidates_replanned": 7,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 10,
+      "chosen": {
+        "vol_hi": 61,
+        "p90": 50,
+        "p75": 48,
+        "vol_lo": 34,
+        "late": 30,
+        "lock": 30,
+        "p10": 28,
+        "one_cycle": 25,
+        "p25": 21,
+        "early": 16,
+        "early2": 4
+      }
+    },
+    {
+      "window": "w3_2025_26",
+      "arm": "lock",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 74294.59157641957,
+      "net_eur_per_day": 204.1060208143397,
+      "net_loss_days": 9,
+      "days_with_dropped_children": 0,
+      "days_with_flagged_candidates": 0,
+      "candidates_replanned": 0,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 0,
+      "chosen": {}
+    },
+    {
+      "window": "w3_2025_26",
+      "arm": "ext13",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 78751.91077188813,
+      "net_eur_per_day": 216.35140321947296,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 4,
+      "days_with_flagged_candidates": 0,
+      "candidates_replanned": 0,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 0,
+      "chosen": {
+        "lock": 84,
+        "p90": 52,
+        "p10": 35,
+        "p25": 32,
+        "p75": 31,
+        "vol_hi": 31,
+        "early": 30,
+        "late": 24,
+        "one_cycle": 18,
+        "vol_lo": 11,
+        "early2": 5,
+        "late2": 3
+      }
+    },
+    {
+      "window": "w3_2025_26",
+      "arm": "ext13_dca",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 78940.61166877179,
+      "net_eur_per_day": 216.8698122768456,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 1,
+      "days_with_flagged_candidates": 0,
+      "candidates_replanned": 0,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 0,
+      "chosen": {
+        "lock": 84,
+        "p90": 52,
+        "p10": 35,
+        "vol_hi": 33,
+        "p25": 32,
+        "p75": 31,
+        "early": 29,
+        "late": 24,
+        "one_cycle": 18,
+        "vol_lo": 10,
+        "early2": 5,
+        "late2": 3
+      }
+    },
+    {
+      "window": "w3_2025_26",
+      "arm": "ext13_sdp50",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 78940.61166877179,
+      "net_eur_per_day": 216.8698122768456,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 1,
+      "days_with_flagged_candidates": 15,
+      "candidates_replanned": 48,
+      "days_with_scenario_only_flags": 2,
+      "days_without_scenarios": 10,
+      "chosen": {
+        "lock": 84,
+        "p90": 52,
+        "p10": 35,
+        "vol_hi": 33,
+        "p25": 32,
+        "p75": 31,
+        "early": 29,
+        "late": 24,
+        "one_cycle": 18,
+        "vol_lo": 10,
+        "early2": 5,
+        "late2": 3
+      }
+    },
+    {
+      "window": "w3_2025_26",
+      "arm": "ext13_sdp30",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 78940.61166877179,
+      "net_eur_per_day": 216.8698122768456,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 1,
+      "days_with_flagged_candidates": 18,
+      "candidates_replanned": 59,
+      "days_with_scenario_only_flags": 7,
+      "days_without_scenarios": 10,
+      "chosen": {
+        "lock": 85,
+        "p90": 52,
+        "p10": 35,
+        "p25": 32,
+        "vol_hi": 32,
+        "p75": 31,
+        "early": 29,
+        "late": 24,
+        "one_cycle": 18,
+        "vol_lo": 10,
+        "early2": 5,
+        "late2": 3
+      }
+    },
+    {
+      "window": "w3_2025_26",
+      "arm": "ext13_sdp70",
+      "fleet_mw": 0,
+      "k": 0.0,
+      "net_eur": 78940.61166877179,
+      "net_eur_per_day": 216.8698122768456,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 1,
+      "days_with_flagged_candidates": 14,
+      "candidates_replanned": 47,
+      "days_with_scenario_only_flags": 1,
+      "days_without_scenarios": 10,
+      "chosen": {
+        "lock": 84,
+        "p90": 52,
+        "p10": 35,
+        "vol_hi": 33,
+        "p25": 32,
+        "p75": 31,
+        "early": 29,
+        "late": 24,
+        "one_cycle": 18,
+        "vol_lo": 10,
+        "early2": 5,
+        "late2": 3
+      }
+    },
+    {
+      "window": "w3_2025_26",
+      "arm": "ext13_dca",
+      "fleet_mw": 1000,
+      "k": 3.5665928773240845,
+      "net_eur": 72788.761075414,
+      "net_eur_per_day": 199.96912383355456,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 1,
+      "days_with_flagged_candidates": 0,
+      "candidates_replanned": 0,
+      "days_with_scenario_only_flags": 0,
+      "days_without_scenarios": 0,
+      "chosen": {
+        "vol_hi": 74,
+        "p75": 45,
+        "p90": 45,
+        "vol_lo": 32,
+        "lock": 32,
+        "late": 27,
+        "p10": 26,
+        "p25": 26,
+        "early": 24,
+        "one_cycle": 15,
+        "early2": 3,
+        "late2": 2
+      }
+    },
+    {
+      "window": "w3_2025_26",
+      "arm": "ext13_sdp50",
+      "fleet_mw": 1000,
+      "k": 3.5665928773240845,
+      "net_eur": 72788.761075414,
+      "net_eur_per_day": 199.96912383355456,
+      "net_loss_days": 0,
+      "days_with_dropped_children": 1,
+      "days_with_flagged_candidates": 8,
+      "candidates_replanned": 39,
+      "days_with_scenario_only_flags": 1,
+      "days_without_scenarios": 10,
+      "chosen": {
+        "vol_hi": 74,
+        "p75": 45,
+        "p90": 45,
+        "vol_lo": 32,
+        "lock": 32,
+        "late": 27,
+        "p10": 26,
+        "p25": 26,
+        "early": 24,
+        "one_cycle": 15,
+        "early2": 3,
+        "late2": 2
+      }
+    }
+  ],
+  "daily_net_ci": {
+    "w1_2023_24": {
+      "0": {
+        "sdp50_minus_dca": {
+          "n_days": 365,
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "sdp50_minus_ext13": {
+          "n_days": 365,
+          "mean_diff": 0.22989740442270873,
+          "ci_low": 0.0,
+          "ci_high": 0.668248031675773,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "sdp30_minus_dca": {
+          "n_days": 365,
+          "mean_diff": 0.002725133381398816,
+          "ci_low": 0.0,
+          "ci_high": 0.00817540014419645,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "sdp70_minus_dca": {
+          "n_days": 365,
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "dca_minus_ext13": {
+          "n_days": 365,
+          "mean_diff": 0.22989740442270873,
+          "ci_low": 0.0,
+          "ci_high": 0.668248031675773,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "sdp50_minus_lock": {
+          "n_days": 365,
+          "mean_diff": 10.501266044839786,
+          "ci_low": 8.554890456642717,
+          "ci_high": 11.885262318267458,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        }
+      },
+      "1000": {
+        "sdp50_minus_dca": {
+          "n_days": 365,
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        }
+      }
+    },
+    "w2_2024_25": {
+      "0": {
+        "sdp50_minus_dca": {
+          "n_days": 364,
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "sdp50_minus_ext13": {
+          "n_days": 364,
+          "mean_diff": 0.3652551330248699,
+          "ci_low": 0.0,
+          "ci_high": 0.9795370156159628,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "sdp30_minus_dca": {
+          "n_days": 364,
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "sdp70_minus_dca": {
+          "n_days": 364,
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "dca_minus_ext13": {
+          "n_days": 364,
+          "mean_diff": 0.3652551330248699,
+          "ci_low": 0.0,
+          "ci_high": 0.9795370156159628,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "sdp50_minus_lock": {
+          "n_days": 364,
+          "mean_diff": 12.201529892166498,
+          "ci_low": 9.671697992145504,
+          "ci_high": 15.199479007984232,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        }
+      },
+      "1000": {
+        "sdp50_minus_dca": {
+          "n_days": 364,
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        }
+      }
+    },
+    "w3_2025_26": {
+      "0": {
+        "sdp50_minus_dca": {
+          "n_days": 364,
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "sdp50_minus_ext13": {
+          "n_days": 364,
+          "mean_diff": 0.5184090573726824,
+          "ci_low": 0.008356281991035252,
+          "ci_high": 1.4402307226568434,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "sdp30_minus_dca": {
+          "n_days": 364,
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "sdp70_minus_dca": {
+          "n_days": 364,
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "dca_minus_ext13": {
+          "n_days": 364,
+          "mean_diff": 0.5184090573726824,
+          "ci_low": 0.008356281991035252,
+          "ci_high": 1.4402307226568434,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        },
+        "sdp50_minus_lock": {
+          "n_days": 364,
+          "mean_diff": 12.763791462505905,
+          "ci_low": 10.00170325384084,
+          "ci_high": 16.249967752893124,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        }
+      },
+      "1000": {
+        "sdp50_minus_dca": {
+          "n_days": 364,
+          "mean_diff": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "block": 7,
+          "n_boot": 1000,
+          "alpha": 0.05
+        }
+      }
+    }
+  },
+  "pooled_ci": {
+    "sdp50_minus_dca": {
+      "mean_diff": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n_days": 1093,
+      "block": 7,
+      "n_boot": 1000
+    },
+    "sdp50_minus_ext13": {
+      "mean_diff": 0.3710579303924957,
+      "ci_low": 0.0668451887796274,
+      "ci_high": 0.8292200486717223,
+      "n_days": 1093,
+      "block": 7,
+      "n_boot": 1000
+    },
+    "sdp30_minus_dca": {
+      "mean_diff": 0.0009100399672557803,
+      "ci_low": 0.0,
+      "ci_high": 0.002730119901767341,
+      "n_days": 1093,
+      "block": 7,
+      "n_boot": 1000
+    },
+    "sdp70_minus_dca": {
+      "mean_diff": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n_days": 1093,
+      "block": 7,
+      "n_boot": 1000
+    },
+    "dca_minus_ext13": {
+      "mean_diff": 0.3710579303924957,
+      "ci_low": 0.0668451887796274,
+      "ci_high": 0.8292200486717223,
+      "n_days": 1093,
+      "block": 7,
+      "n_boot": 1000
+    },
+    "sdp50_minus_lock": {
+      "mean_diff": 11.820987263922483,
+      "ci_low": 10.275635269218837,
+      "ci_high": 13.194802458825949,
+      "n_days": 1093,
+      "block": 7,
+      "n_boot": 1000
+    },
+    "sdp50_minus_dca_1000": {
+      "mean_diff": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n_days": 1093,
+      "block": 7,
+      "n_boot": 1000
+    }
+  },
+  "daily_differences_sdp50_minus_dca": {
+    "w1_2023_24": {
+      "days_better": 0,
+      "days_worse": 0,
+      "largest_gains": {},
+      "largest_losses": {}
+    },
+    "w2_2024_25": {
+      "days_better": 0,
+      "days_worse": 0,
+      "largest_gains": {},
+      "largest_losses": {}
+    },
+    "w3_2025_26": {
+      "days_better": 0,
+      "days_worse": 0,
+      "largest_gains": {},
+      "largest_losses": {}
+    }
+  },
+  "method": "scenario-drop: v0.25.0 path-below-floor rule plus candidate discharge hours where the share of fan-residual scenarios (last 60 public delivery days) below the sell floor is >= threshold; candidate re-solved with discharge forbidden in flagged hours",
+  "ci_note": "daily net = cash - fee - ASSUMED wear 5 EUR/MWh; 7-day moving-block bootstrap, 1000 draws, 95 %, seed 0; pooled = stratified within-window block bootstrap",
+  "assumed": "price taker at N=0; linear own-impact slope PROXY at N=1000; no PRB; hourly blocks; fan-residual scenarios as the error distribution around each candidate path",
+  "attribution": "Energy-Charts / SMARD - CC BY 4.0",
+  "runtime_s": 1835
+}

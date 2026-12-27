@@ -504,3 +504,14 @@ ext13 - all6: +1.416 [+0.952, +1.851] (W1), +1.048 [+0.457, +1.569] (W2), +1.886
 Walk-forward: choosing the arm with the best mean daily net on earlier windows selected ext13+dca for W2 and for W3; it was the best arm in both test windows (regret 0). At 1 GW (linear own-impact slope PROXY fitted before each window) the dca gain is pooled +0.024 [+0.003, +0.051].
 
 Reading: over three years dca never hurt as a price taker and adds a small average gain concentrated on a few days (10 of 1,093) and on higher-spread days. The ext13 menu gain over all6 is stable across years. Caveat: on W1 ext13 lost to all6 on 2024-10-17 (-11.88 EUR), and dca did not repair that day, so dca does not cover every way ext13 can lose to all6. Three windows are still a small sample for an effect on about 1 % of days. dca stays opt-in, default off. Full tables in [`XLINKS_MULTIYEAR_SIM.md`](../packages/simulator/benchmarks/XLINKS_MULTIYEAR_SIM.md).
+
+
+### 5x. Scenario check for sell children dropped despite a forecast above the floor (2026-12-27, v0.27.0)
+
+v0.25.0 dca flags a discharge hour only when the candidate's own ex-ante path is below the sell floor. v0.27.0 adds discharge hours whose fan-residual scenario probability (last 60 public delivery days) of a realised price below the sell floor is >= threshold (0.5 tested; 0.3 and 0.7 as sensitivity), and re-optimises the candidate with discharge forbidden there. Opt-in, default off. Same three windows as v0.26.0, ex-ante ML lag1-res fans, 1 MW / 2 MWh.
+
+Pre-declared primary (W1, price taker, N = 0): **ext13+sdp50 - ext13+dca 0.000 EUR/day [95 % CI 0.000, 0.000]**. W2, W3 and pooled are also 0.000, with identical daily nets on all 1,093 days. sdp50 - ext13 equals the dca gain (pooled +0.371 [+0.067, +0.829]). Threshold 0.3 - dca: pooled +0.001 [+0.000, +0.003]; threshold 0.7: no change. At 1 GW (linear slope PROXY): 0.000.
+
+Reading: negative result. The scenario check replanned more candidates (36 / 14 / 48 at threshold 0.5) but never changed the daily net relative to dca. It stays off by default.
+
+2024-10-17 (W1, ext13 - all6 = -11.88 EUR): both menus selected p90 for that delivery day, with the same accepted surplus 335.67 EUR and no dropped children. The difference is the state of charge carried over from 16 October, when ext13 selected two_cycle and ended the day at SoC 0.050 while all6 selected p90 and ended at 0.426 holding energy bought at 20:00. Over 16-17 October ext13 nets 530.27 EUR vs 496.86 EUR for all6, so the single-day loss is a calendar-day boundary effect. Full tables in [`XLINKS_SCENARIO_DROP_SIM.md`](../packages/simulator/benchmarks/XLINKS_SCENARIO_DROP_SIM.md).

@@ -58,6 +58,9 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument("--xlinks-dropped-child-aware", action="store_true",
                      help="exclusive_links: re-optimise candidates that discharge in hours where their own ex-ante path "
                           "is below the sell floor, forbidding discharge there (v0.25.0; default off)")
+    run.add_argument("--xlinks-scenario-drop-threshold", type=float, default=None,
+                     help="exclusive_links: also forbid discharge in candidate hours whose fan-residual scenario "
+                          "probability of a price below the sell floor is >= this threshold (v0.27.0; default off)")
     run.add_argument("--price-impact", type=float, default=0.0,
                      help="Own-volume price impact k, EUR/MWh per MW of net position (slope x fleet MW; 0 = price taker; v0.19.0)")
     run.add_argument("--impact-aware-planning", action="store_true",
@@ -143,7 +146,8 @@ def main(argv: list[str] | None = None) -> None:
                     xlinks_candidates=args.xlinks_candidates,  # str -> resolve_candidates in SimConfig (v0.22.0)
                     price_impact_eur_mwh_per_mw=args.price_impact,
                     impact_aware_planning=args.impact_aware_planning,
-                    xlinks_dropped_child_aware=args.xlinks_dropped_child_aware)
+                    xlinks_dropped_child_aware=args.xlinks_dropped_child_aware,
+                    xlinks_scenario_drop_threshold=args.xlinks_scenario_drop_threshold)
     if scen.name == "forecast_failure":
         cfg.forecast_bias = 80.0
     print(

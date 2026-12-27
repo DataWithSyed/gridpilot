@@ -2,7 +2,25 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.26.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.27.0**. **Paper trading only** throughout.
+
+## 0.27.0 — 2026-12-27
+
+### Added
+
+- Scenario check for Exclusive Links sell children dropped despite a forecast above the floor (opt-in, default off): `SimConfig.xlinks_scenario_drop_threshold` / `--xlinks-scenario-drop-threshold`. Starts from the v0.25.0 path-below-floor rule and also forbids discharge in candidate discharge hours where the share of fan-residual scenarios (last 60 public delivery days, v0.15.0) below the sell floor is >= threshold; the candidate is re-optimised on its own path. With no scenarios it reduces exactly to v0.25.0.
+- `packages/forecast/src/gridpilot_forecast/xlinks_scenario_drop.py`: scenario probability below the floor, flagged discharge hours.
+- `packages/simulator/scripts/run_xlinks_scenario_drop_sim.py` -> `XLINKS_SCENARIO_DROP_SIM.md`, json, daily csv. Three windows as v0.26.0 (1,093 days).
+- 6 tests (`packages/simulator/tests/test_sim_scenario_drop.py`).
+- Docs: RESULTS 5x, README. Also explains the 2024-10-17 W1 loss of ext13 against all6.
+
+### Results (paper only)
+
+- Pre-declared primary (W1, price taker, N = 0): **ext13+sdp50 - ext13+dca 0.000 EUR/day [95 % CI 0.000, 0.000]**. Same on W2, W3 and pooled; identical daily net on all 1,093 days (better 0, worse 0).
+- sdp50 - ext13 equals dca - ext13: pooled +0.371 [+0.067, +0.829]. Threshold 0.3 - dca: W1 +0.003 [+0.000, +0.008], pooled +0.001 [+0.000, +0.003]. Threshold 0.7: no change. 1 GW: 0.000.
+- The scenario check flagged candidates on 8 / 13 / 15 days (threshold 0.5) and replanned 36 / 14 / 48 candidates, with scenario-only flags on 2 / 0 / 2 days, but the executed value did not change.
+- 2024-10-17: all6 and ext13 both selected p90 (accepted surplus 335.67, no dropped children). ext13 had selected two_cycle on 16 October and ended that day at SoC 0.050, while all6 ended at 0.426 holding energy bought at 20:00; all6 therefore bought less on 17 October. Over 16-17 October ext13 nets 530.27 vs 496.86 EUR for all6. The -11.88 EUR is a calendar-day boundary effect, not a worse choice on 17 October.
+- Verdict: negative result. The scenario check adds nothing to dca. It stays opt-in and off by default.
 
 ## 0.26.0 — 2026-12-26
 
