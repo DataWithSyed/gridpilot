@@ -2,7 +2,20 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.27.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.28.0**. **Paper trading only** throughout.
+
+## 0.28.0 — 2026-12-29
+
+### Added
+
+- `gridpilot_forecast.scenario_impact_lp`: joint price-and-impact scenario LP for a firm, daily-cyclic paper schedule, with optional CVaR weighting.
+- `packages/simulator/scripts/run_scenario_impact_sim.py` -> `SCENARIO_IMPACT_SIM.md`, json, daily csv and chart. 16 new tests.
+- Docs: RESULTS 5y, README.
+
+### Results (paper only)
+
+- Pre-declared primary (W2, 1,000 MW): joint CVaR − P50 fixed impact **−7.32 EUR/day [90 % CI −9.86, −4.27]**.
+- Secondary: risk-neutral scenario LP +3.53 [+1.63, +6.13] EUR/day versus the same baseline. Simulator defaults unchanged.
 
 ## 0.27.0 — 2026-12-27
 

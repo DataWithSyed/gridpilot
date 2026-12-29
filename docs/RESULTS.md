@@ -515,3 +515,16 @@ Pre-declared primary (W1, price taker, N = 0): **ext13+sdp50 - ext13+dca 0.000 E
 Reading: negative result. The scenario check replanned more candidates (36 / 14 / 48 at threshold 0.5) but never changed the daily net relative to dca. It stays off by default.
 
 2024-10-17 (W1, ext13 - all6 = -11.88 EUR): both menus selected p90 for that delivery day, with the same accepted surplus 335.67 EUR and no dropped children. The difference is the state of charge carried over from 16 October, when ext13 selected two_cycle and ended the day at SoC 0.050 while all6 selected p90 and ended at 0.426 holding energy bought at 20:00. Over 16-17 October ext13 nets 530.27 EUR vs 496.86 EUR for all6, so the single-day loss is a calendar-day boundary effect. Full tables in [`XLINKS_SCENARIO_DROP_SIM.md`](../packages/simulator/benchmarks/XLINKS_SCENARIO_DROP_SIM.md).
+
+### 5y. Joint price-and-impact scenario LP (2026-12-29, v0.28.0)
+
+A firm daily schedule is optimised over 20 causal scenarios that pair ML forecast errors with daily **PROXY** impact slopes.
+Two windows, 726 days; each day starts and ends at 50 % SoC. See [SCENARIO_IMPACT_SIM.md](../packages/simulator/benchmarks/SCENARIO_IMPACT_SIM.md).
+
+Pre-declared primary (W2, 1,000 MW, fixed impact): **joint CVaR − P50 fixed impact −7.32 EUR/day [90 % CI −9.86, −4.27]**
+(53,823 vs 56,480 EUR). W3 at 1,000 MW: −1.80 [−3.65, +0.62]. The risk-averse joint LP reduces loss days at W2 and 1,000 MW from 19 to 15.
+Secondary result: the risk-neutral scenario LP has the highest net in all six window/fleet combinations;
+at 1,000 MW it gains +3.53 [+1.63, +6.13] EUR/day (W2) and +3.77 [+1.33, +6.41] (W3) over P50 fixed impact.
+Defaults unchanged. Paper trading only.
+
+![Joint scenario LP](../packages/simulator/benchmarks/scenario_impact_sim.png)
