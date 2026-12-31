@@ -135,3 +135,57 @@ def test_invalid_options(kwargs):
 def test_negative_impact_rejected():
     with pytest.raises(ValueError):
         solve_scenario_impact(P, -1., B, SOURCED_COSTS)
+
+
+
+# --- v0.29.0 ablation inputs -------------------------------------------------
+from gridpilot_forecast.scenario_impact_lp import ABLATION_ARMS, ablation_inputs  # noqa: E402
+
+F50 = np.array([50., 40., 60., 90.])
+PATHS = np.array([[55., 42., 70., 95.], [45., 44., 66., 91.], [59., 36., 62., 99.]])
+SL = np.array([0.002, 0.004, 0.006])
+
+
+def test_ablation_inputs_definitions():
+    p, k = ablation_inputs("p50_fixed", F50, PATHS, SL, 0.003)
+    assert np.allclose(p, F50) and k == 0.003
+    p, k = ablation_inputs("bias_level", F50, PATHS, SL, 0.003)
+    assert np.allclose(p - F50, (PATHS - F50).mean()) and k == 0.003
+    p, k = ablation_inputs("bias_hourly", F50, PATHS, SL, 0.003)
+    assert np.allclose(p, PATHS.mean(axis=0)) and k == 0.003
+    p, k = ablation_inputs("slope_recent", F50, PATHS, SL, 0.003)
+    assert np.allclose(p, F50) and k == pytest.approx(0.004)
+    p, k = ablation_inputs("neutral", F50, PATHS, SL, 0.003)
+    assert np.allclose(p, PATHS.mean(axis=0)) and k == pytest.approx(0.004)
+    assert ABLATION_ARMS == ("p50_fixed", "bias_level", "bias_hourly", "slope_recent", "neutral")
+
+
+def test_ablation_inputs_errors_and_copy():
+    with pytest.raises(ValueError):
+        ablation_inputs("cvar", F50, PATHS, SL, 0.003)
+    with pytest.raises(ValueError):
+        ablation_inputs("bias_hourly", F50, PATHS[:, :3], SL, 0.003)
+    p, _ = ablation_inputs("p50_fixed", F50, PATHS, SL, 0.003)
+    p[0] = -1
+    assert F50[0] == 50.
+
+
+def test_neutral_ablation_matches_v028_risk_neutral_lp():
+    p, k = ablation_inputs("neutral", F50, PATHS, SL, 0.003)
+    a = solve_scenario_impact(p, k * 1000, B, SOURCED_COSTS, risk_weight=0)
+    b = solve_scenario_impact(PATHS, SL * 1000, B, SOURCED_COSTS, risk_weight=0)
+    va = scenario_cash(a.charge, a.discharge, PATHS, SL * 1000, SOURCED_COSTS).mean()
+    vb = scenario_cash(b.charge, b.discharge, PATHS, SL * 1000, SOURCED_COSTS).mean()
+    # the risk-neutral joint LP with a linear-in-k quadratic penalty equals the mean-input LP in expectation
+    assert va == pytest.approx(vb, abs=1e-6)
+
+
+def test_level_shift_irrelevant_without_impact_or_losses():
+    cfg = BatteryConfig(eta_charge=1.0, eta_discharge=1.0)
+    a = solve_scenario_impact(F50, 0.0, cfg, ZERO_COSTS, risk_weight=0)
+    b = solve_scenario_impact(F50 + 25.0, 0.0, cfg, ZERO_COSTS, risk_weight=0)
+    # lossless, cyclic: sum(discharge - charge) = 0, so a constant shift leaves every schedule's value unchanged
+    assert float((b.discharge - b.charge).sum()) == pytest.approx(0.0, abs=1e-7)
+    va = scenario_cash(a.charge, a.discharge, F50, 0.0, ZERO_COSTS)[0]
+    vb = scenario_cash(b.charge, b.discharge, F50, 0.0, ZERO_COSTS)[0]
+    assert vb == pytest.approx(va, abs=1e-6)

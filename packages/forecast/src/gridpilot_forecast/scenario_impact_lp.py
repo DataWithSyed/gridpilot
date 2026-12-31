@@ -217,3 +217,38 @@ def solve_scenario_impact(
     c = np.clip(q[:t_n], 0.0, None)
     d = np.clip(q[t_n:], 0.0, None)
     return ScenarioSchedule(c, d, float(-res.fun), scenario_cash(c, d, p, k, costs))
+
+
+ABLATION_ARMS = ("p50_fixed", "bias_level", "bias_hourly", "slope_recent", "neutral")
+
+
+def ablation_inputs(arm: str, p50, paths, past_slopes, fixed_slope: float) -> tuple[np.ndarray, float]:
+    """Planning price path and impact slope (EUR/MWh per MW) for the risk-neutral ablation arms (v0.29.0).
+
+    The v0.28.0 risk-neutral scenario LP changes two things at once: its price path is today's P50 plus the
+    mean past forecast error by clock hour (a causal bias correction), and its impact slope is the mean of
+    the scenario days' daily PROXY slopes instead of the fixed pre-window slope. The arms separate them:
+
+    * p50_fixed: P50 and the fixed slope (v0.28.0 baseline)
+    * bias_level: P50 + one scalar, the mean past error over all hours; fixed slope
+    * bias_hourly: mean of the scenario paths (P50 + hourly mean error); fixed slope
+    * slope_recent: P50 and the mean recent slope
+    * neutral: both changes (identical to the v0.28.0 risk-neutral arm)
+    """
+    f = np.asarray(p50, dtype=float)
+    s = np.atleast_2d(np.asarray(paths, dtype=float))
+    k = np.asarray(past_slopes, dtype=float)
+    if s.shape[1] != f.shape[0]:
+        raise ValueError("paths must have one column per forecast hour")
+    if arm == "p50_fixed":
+        return f.copy(), float(fixed_slope)
+    if arm == "bias_level":
+        return f + float((s - f[None, :]).mean()), float(fixed_slope)
+    if arm == "bias_hourly":
+        return s.mean(axis=0), float(fixed_slope)
+    if arm == "slope_recent":
+        return f.copy(), float(k.mean())
+    if arm == "neutral":
+        return s.mean(axis=0), float(k.mean())
+    raise ValueError(f"unknown ablation arm {arm!r}")
+

@@ -528,3 +528,25 @@ at 1,000 MW it gains +3.53 [+1.63, +6.13] EUR/day (W2) and +3.77 [+1.33, +6.41] 
 Defaults unchanged. Paper trading only.
 
 ![Joint scenario LP](../packages/simulator/benchmarks/scenario_impact_sim.png)
+
+### 5z. Risk-neutral scenario LP ablation (2026-12-31, v0.29.0)
+
+**Paper trading only.** Script `packages/simulator/scripts/run_scenario_ablation_sim.py` -> [`SCENARIO_ABLATION_SIM.md`](../packages/simulator/benchmarks/SCENARIO_ABLATION_SIM.md), json, daily csv and chart. Same data, battery (1 MW / 2 MWh, day-cyclic), costs and windows as 5y; reproduces the v0.28.0 P50 and risk-neutral daily values to 5e-5 EUR. Helper `gridpilot_forecast.scenario_impact_lp.ablation_inputs`.
+
+The v0.28.0 risk-neutral arm changed two planning inputs at once: the price path (P50 + mean past forecast error by Berlin clock hour over 20 of the previous 60 days) and the impact slope (mean of those days' daily PROXY slopes). Five deterministic arms separate them.
+
+| Window | Fleet | P50 + hourly bias − P50 | P50 + level bias − P50 | recent slope − P50 | both − hourly bias |
+|---|---:|---:|---:|---:|---:|
+| W2 | 0 | +2.72 [+1.02, +5.13] | +0.04 [−0.22, +0.29] | 0.00 | 0.00 |
+| W2 | 1 GW | **+3.47 [+1.56, +6.09]** (pre-declared primary) | +0.04 [−0.10, +0.17] | −0.20 [−0.49, +0.04] | +0.06 [−0.14, +0.23] |
+| W2 | 2 GW | +3.50 [+1.34, +6.37] | −0.01 [−0.35, +0.25] | −0.75 [−1.56, −0.10] | −0.04 [−0.53, +0.41] |
+| W3 | 0 | +1.72 [−0.34, +4.10] | +0.04 [−0.18, +0.28] | 0.00 | 0.00 |
+| W3 | 1 GW | +3.70 [+1.38, +6.38] | −0.14 [−0.31, +0.01] | −0.33 [−0.99, +0.07] | +0.06 [−0.14, +0.27] |
+| W3 | 2 GW | +4.69 [+2.20, +8.11] | −0.17 [−0.38, +0.08] | −0.99 [−1.69, −0.30] | −0.11 [−0.64, +0.51] |
+
+EUR/day per 1 MW unit, fixed-impact settlement, 7-day block bootstrap, 90 % CI.
+
+- The gain is the hourly **shape** correction, not the level: a level-only shift is worth about zero, and the recent impact slope alone is neutral to negative (worse at 2 GW). Adding it on top of the bias correction changes nothing.
+- Why: the ex-ante ML P50 is too flat. Mean daily max−min spread W2 104.2 (P50) vs 132.4 (actual); the hourly correction restores 127.7. W3: 119.4 / 142.0 / 144.4. The hourly MAE gets worse (W2 23.02 → 24.33; W3 26.71 → 27.24) while the schedule value improves: MAE is not the right target for a storage schedule.
+- Mean level correction +1.97 / +3.47 EUR/MWh, realised P50 bias +1.47 / +3.78, but their day-to-day correlation is only 0.04 / 0.03: the level part is not predictable from the last 60 days.
+- Defaults unchanged. Next: test the hourly shape correction as an option inside the main simulator path (lock LP and Exclusive Links candidates), on W1 as well.

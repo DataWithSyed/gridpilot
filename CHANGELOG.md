@@ -2,7 +2,20 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.28.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.29.0**. **Paper trading only** throughout.
+
+## 0.29.0 — 2026-12-31
+
+### Added
+
+- `gridpilot_forecast.scenario_impact_lp.ablation_inputs` and `ABLATION_ARMS`: planning inputs for five risk-neutral arms (P50; P50 + level bias; P50 + hourly bias; recent impact slope; both).
+- `packages/simulator/scripts/run_scenario_ablation_sim.py` -> `SCENARIO_ABLATION_SIM.md`, json, daily csv and chart. Reproduces the v0.28.0 P50 and risk-neutral daily values (max difference 5e-5 EUR). 4 new tests.
+- Docs: RESULTS 5z, README.
+
+### Results (paper only)
+
+- Pre-declared primary (W2, 1,000 MW, fixed-impact settlement): P50 + hourly bias − P50 **+3.47 EUR/day [90 % CI +1.56, +6.09]**.
+- Recent impact slope alone −0.20 [−0.49, +0.04]; on top of the bias correction +0.06 [−0.14, +0.23]; level-only bias +0.04 [−0.10, +0.17]. The v0.28.0 risk-neutral gain is the hourly shape correction: it widens the P50's mean daily spread from 104.2 to 127.7 EUR/MWh (actual 132.4) although the MAE rises from 23.02 to 24.33. Defaults unchanged.
 
 ## 0.28.0 — 2026-12-29
 
