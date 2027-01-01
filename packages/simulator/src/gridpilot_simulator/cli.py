@@ -61,6 +61,13 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument("--xlinks-scenario-drop-threshold", type=float, default=None,
                      help="exclusive_links: also forbid discharge in candidate hours whose fan-residual scenario "
                           "probability of a price below the sell floor is >= this threshold (v0.27.0; default off)")
+    run.add_argument("--forecast-correction", choices=["none", "hourly", "shape", "level"], default="none",
+                     help="causal rolling forecast-bias correction before planning, learned from the last 60 days "
+                          "(v0.30.0; default off)")
+    run.add_argument("--forecast-correction-days", type=int, default=60,
+                     help="lookback in calendar days for --forecast-correction")
+    run.add_argument("--forecast-correction-weight", type=float, default=1.0,
+                     help="fraction of the estimated forecast correction to apply, 0 to 1")
     run.add_argument("--price-impact", type=float, default=0.0,
                      help="Own-volume price impact k, EUR/MWh per MW of net position (slope x fleet MW; 0 = price taker; v0.19.0)")
     run.add_argument("--impact-aware-planning", action="store_true",
@@ -147,7 +154,11 @@ def main(argv: list[str] | None = None) -> None:
                     price_impact_eur_mwh_per_mw=args.price_impact,
                     impact_aware_planning=args.impact_aware_planning,
                     xlinks_dropped_child_aware=args.xlinks_dropped_child_aware,
-                    xlinks_scenario_drop_threshold=args.xlinks_scenario_drop_threshold)
+                    xlinks_scenario_drop_threshold=args.xlinks_scenario_drop_threshold,
+                    forecast_correction=args.forecast_correction,
+                    forecast_correction_days=args.forecast_correction_days,
+                    forecast_correction_min_days=min(10, args.forecast_correction_days),
+                    forecast_correction_weight=args.forecast_correction_weight)
     if scen.name == "forecast_failure":
         cfg.forecast_bias = 80.0
     print(

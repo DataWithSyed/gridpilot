@@ -34,6 +34,7 @@ from gridpilot_forecast.bid_curves import build_curves_for_day, build_water_valu
 from gridpilot_forecast.cvar_lp import fan_residual_scenarios, historical_day_scenarios, solve_day_lp_cvar
 from gridpilot_forecast.degradation import BUDGET_MODES, WARRANTY_BASES, WARRANTY_RESETS, EfcBudget, lp_caps
 from gridpilot_forecast.fan_calibration import CALIBRATIONS, make_calibrator
+from gridpilot_forecast.forecast_correction import ForecastCorrector
 from gridpilot_forecast.gate_forecast import INFO_SETS, MLGateForecaster, delivery_start_for_gate, published_history
 from gridpilot_forecast.intraday import IntradayLayerConfig, reoptimize_after_da
 from gridpilot_simulator.clock import (
@@ -283,6 +284,13 @@ class SimConfig:
     # v0.14.0: causal online calibration of the P10/P90 tails at gate closure (P50 untouched).
     fan_calibration: str = "none"  # none | quantile_tracking
     fan_calibration_lr: float = 48.0  # EUR/MWh per scored delivery day (tool choice, pre-declared)
+    # v0.30.0: causal rolling correction of the whole forecast fan before planning (opt-in).
+    forecast_correction: str = "none"  # none | hourly | shape | level
+    forecast_correction_days: int = 60
+    forecast_correction_min_days: int = 10
+    forecast_correction_weight: float = 1.0
+    # Optional earlier days: {"YYYY-MM-DD": DataFrame[p50, actual]} with the original forecast and realised price.
+    forecast_correction_history: dict | None = field(default=None, repr=False)
     project_soc: bool = True  # plan D+1 from the SoC the locked D plan reaches at midnight (False = SoC at gate closure, pre-0.10 behaviour)
 
     def __post_init__(self) -> None:
@@ -324,6 +332,14 @@ class SimConfig:
             raise ValueError(f"forecast must be one of {FORECASTS}")
         if self.forecast == "precomputed" and not self.precomputed_fans:
             raise ValueError("forecast='precomputed' needs precomputed_fans")
+        ForecastCorrector.validate(self.forecast_correction, self.forecast_correction_days,
+                                   self.forecast_correction_min_days, self.forecast_correction_weight)
+        if self.forecast_correction_history:
+            for d0, h0 in self.forecast_correction_history.items():
+                if not isinstance(h0, pd.DataFrame) or not {"p50", "actual"}.issubset(h0.columns):
+                    raise ValueError("forecast_correction_history days need a DataFrame with p50 and actual columns")
+                if not isinstance(h0.index, pd.DatetimeIndex) or h0.index.tz is None:
+                    raise ValueError("forecast_correction_history needs timezone-aware hourly indexes")
         if self.fan_calibration not in CALIBRATIONS:
             raise ValueError(f"fan_calibration must be one of {CALIBRATIONS}")
         if self.info_set not in INFO_SETS:
@@ -384,6 +400,18 @@ class Simulator:
         scored_days: set[str] = set()
         calibrator = make_calibrator(cfg.fan_calibration, cfg.fan_calibration_lr)
         policy = cfg.policy
+        corrector = (ForecastCorrector(cfg.forecast_correction, cfg.forecast_correction_days,
+                                       cfg.forecast_correction_min_days, cfg.forecast_correction_weight)
+                     if cfg.forecast_correction != "none" else None)
+        correction_seed = pd.Series(dtype=float)
+        if corrector is not None and cfg.forecast_correction_history:
+            seed_prices = []
+            for d0 in sorted(cfg.forecast_correction_history):
+                h0 = cfg.forecast_correction_history[d0]
+                corrector.record(str(d0), h0["p50"])
+                seed_prices.append(h0["actual"])
+            correction_seed = pd.concat(seed_prices)
+            correction_seed.index = pd.DatetimeIndex(correction_seed.index).tz_convert("UTC")
 
         # Oracle PF is computed once for the labelled baseline only; it is never
         # fed back into the agent's visible history or its schedule.
@@ -459,6 +487,29 @@ class Simulator:
                             scored_days.add(d0)
                     raw_fans[str(delivery.date())] = fan
                     fan = calibrator.apply(fan)
+                if corrector is not None and len(hours):
+                    dkey0 = str(delivery.date())
+                    lower0 = (pd.Timestamp(dkey0) - pd.Timedelta(days=cfg.forecast_correction_days + 1)).tz_localize(
+                        "Europe/Berlin").tz_convert("UTC")
+                    parts0 = []
+                    for p in (correction_seed, warm, seen):
+                        if p is not None and len(p):
+                            pi = pd.DatetimeIndex(p.index).tz_convert("UTC")
+                            m0 = (pi >= lower0) & (pi < pd.Timestamp(dkey0).tz_localize("Europe/Berlin").tz_convert("UTC"))
+                            parts0.append(pd.Series(p.to_numpy()[m0], index=pi[m0], dtype=float))
+                    cutoff0 = delivery if cfg.info_set == "published" else ts
+                    if parts0:
+                        vis0 = pd.concat(parts0)
+                        vis0.index = pd.DatetimeIndex(vis0.index).tz_convert("UTC")
+                        vis0 = vis0[~vis0.index.duplicated(keep="last")]
+                        vis0 = vis0[(vis0.index < pd.Timestamp(cutoff0).tz_convert("UTC"))
+                                    & (vis0.index >= (pd.Timestamp(dkey0) - pd.Timedelta(days=cfg.forecast_correction_days + 1))
+                                       .tz_localize("Europe/Berlin").tz_convert("UTC"))]
+                    else:
+                        vis0 = pd.Series(dtype=float)
+                    raw0 = fan["p50"].copy()
+                    fan = corrector.correct(dkey0, fan, vis0)
+                    corrector.record(dkey0, raw0)
                 forecasts[str(delivery.date())] = fan
                 if len(hours):
                     start_ml = BatteryState(soc=state_ml.soc)
@@ -865,6 +916,10 @@ class Simulator:
             ),
             "events": events,
             "forecasts": {k: v.to_dict(orient="list") | {"index": [str(i) for i in v.index]} for k, v in forecasts.items()},
+            "forecast_correction": None if corrector is None else {
+                "mode": cfg.forecast_correction, "days": int(cfg.forecast_correction_days),
+                "min_days": int(cfg.forecast_correction_min_days), "weight": float(cfg.forecast_correction_weight),
+                "log": corrector.log},
             "fan_calibration": None if calibrator is None else {
                 "kind": cfg.fan_calibration, "lr": cfg.fan_calibration_lr, "n_updates": calibrator.n_updates,
                 "final_m_lo": calibrator.m_lo, "final_m_hi": calibrator.m_hi, "path": calibrator.history},

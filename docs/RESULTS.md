@@ -550,3 +550,41 @@ EUR/day per 1 MW unit, fixed-impact settlement, 7-day block bootstrap, 90 % CI.
 - Why: the ex-ante ML P50 is too flat. Mean daily max−min spread W2 104.2 (P50) vs 132.4 (actual); the hourly correction restores 127.7. W3: 119.4 / 142.0 / 144.4. The hourly MAE gets worse (W2 23.02 → 24.33; W3 26.71 → 27.24) while the schedule value improves: MAE is not the right target for a storage schedule.
 - Mean level correction +1.97 / +3.47 EUR/MWh, realised P50 bias +1.47 / +3.78, but their day-to-day correlation is only 0.04 / 0.03: the level part is not predictable from the last 60 days.
 - Defaults unchanged. Next: test the hourly shape correction as an option inside the main simulator path (lock LP and Exclusive Links candidates), on W1 as well.
+
+### 5aa. Forecast correction in the main simulator (2027-01-01, v0.30.0)
+
+**Paper trading only.** Optional `SimConfig.forecast_correction` / `--forecast-correction hourly|shape|level`,
+default off ([method](FORECAST_CORRECTION.md)). Main simulator, price taker, three windows, 1,093 days.
+Data: Energy-Charts / SMARD DE-LU, CC BY 4.0. Costs: ECC clearing fee 0.015 EUR/MWh (lower bound; current EPEX trading
+fee unavailable in the public price list) plus ASSUMED wear of 5 EUR/MWh, catalogued in
+`packages/backtest/src/gridpilot_backtest/fees.py`. All six uncorrected baseline runs reproduce the published
+v0.27.0 net values exactly. W1 cold-starts; W2 and W3 warm-start from the preceding window.
+
+#### Net value (EUR)
+
+| window | lock | lock_hourly | lock_shape | lock_level | ext13 | ext13_hourly |
+|---|---:|---:|---:|---:|---:|---:|
+| w1_2023_24 | 50,712 | 51,297 | 51,253 | 50,718 | 54,461 | 54,664 |
+| w2_2024_25 | 67,930 | 69,136 | 69,155 | 67,925 | 72,239 | 72,832 |
+| w3_2025_26 | 74,295 | 74,760 | 74,767 | 74,256 | 78,752 | 79,098 |
+
+#### Paired differences, EUR/day [95 % CI]
+
+| window | lock_hourly_minus_lock | lock_shape_minus_lock | lock_level_minus_lock | ext13_hourly_minus_ext13 |
+|---|---:|---:|---:|---:|
+| w1_2023_24 | +1.60 [-0.18, +3.23] | +1.48 [-0.29, +3.07] | +0.02 [-0.01, +0.06] | +0.56 [-0.68, +2.04] |
+| w2_2024_25 | +3.31 [+1.25, +6.22] | +3.36 [+1.27, +6.27] | -0.02 [-0.29, +0.27] | +1.63 [-0.22, +4.55] |
+| w3_2025_26 | +1.28 [-0.31, +3.05] | +1.30 [-0.29, +3.12] | -0.11 [-0.28, +0.04] | +0.95 [-0.62, +2.69] |
+| pooled | +2.06 [+0.99, +3.20] | +2.05 [+0.96, +3.18] | -0.03 [-0.15, +0.08] | +1.04 [+0.06, +2.23] |
+
+
+Intervals are 95 % CIs from a 7-day moving-block bootstrap (1,000 draws, seed 0).
+
+- Pre-declared primary, W1 lock hourly − lock: **+1.60 EUR/day [−0.18, +3.23]**; the interval includes zero.
+- Hourly correction increases net value in all three windows for both the lock and Exclusive Links. Pooled:
+  **+2.06 [+0.99, +3.20] EUR/day** for the lock and **+1.04 [+0.06, +2.23]** for Exclusive Links ext13.
+- Shape-only correction gives nearly the same gain (+2.05 pooled); level-only correction does not (−0.03).
+- As before, hourly MAE worsens slightly in every window while the forecast daily spread moves closer to the actual spread.
+- The feature remains opt-in; defaults are unchanged. These are historical paper results, not real-money performance.
+
+![Forecast correction](../packages/simulator/benchmarks/forecast_correction_sim.png)

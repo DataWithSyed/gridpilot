@@ -2,7 +2,20 @@
 
 All notable changes to [DataWithSyed/gridpilot](https://github.com/DataWithSyed/gridpilot). Dates follow the git author date (box-local, Asia/Karachi). Built from `git log`; this file does not invent results.
 
-The package version in `pyproject.toml` is **0.29.0**. **Paper trading only** throughout.
+The package version in `pyproject.toml` is **0.30.0**. **Paper trading only** throughout.
+
+## 0.30.0 — 2027-01-01
+
+### Added
+
+- Opt-in causal forecast correction in the main simulator: `SimConfig.forecast_correction` and `--forecast-correction hourly|shape|level`, with configurable lookback and weight and optional warm-start history. Default off.
+- `packages/simulator/scripts/run_forecast_correction_sim.py` -> `FORECAST_CORRECTION_SIM.md`, json, daily csv and chart. 16 new tests.
+- Docs: `docs/FORECAST_CORRECTION.md`, RESULTS 5aa, README.
+
+### Results (paper only)
+
+- Pre-declared primary (W1, lock): hourly correction − uncorrected **+1.60 EUR/day [95 % CI −0.18, +3.23]**.
+- Pooled over 1,093 days: lock **+2.06 [+0.99, +3.20]**, Exclusive Links ext13 **+1.04 [+0.06, +2.23]**. Defaults unchanged.
 
 ## 0.29.0 — 2026-12-31
 
